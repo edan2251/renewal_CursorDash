@@ -73,9 +73,19 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     {
         timeline=null;age=ackAge=0;acknowledged=false;releaseToAcknowledge=true;quick=ringStarted=false;releaseToStart=true;newRecord=false;CursorDashSession.EnterGameOnLoad=false;CursorDashSession.CurrentMode=CursorDashSession.Mode.Normal;CursorDashSession.ReplayTutorial=false;
         stage.PrepareSpace();stage.SetSpaceState(StageManager.RoundState.Main);stage.Fever.Circuits?.ResetSpace();
-        bestNumber=CursorDashPointsRecord.Read(GameManager.instance.MapInformation.mapName);bestValue=bestNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        RefreshBest();
         SetMenuVisible(true);SetLogoPose(0,1);
         SetHud(false);SetNexus(0,0);SetCursor(false,stage.NexusPosition);GameManager.instance.CurrentSceneType=GameManager.SceneType.NotInGame;
+    }
+    public void RefreshBest()
+    {
+        if (!IsMenu && !IsReturning) return;
+        var map = GameManager.instance?.MapInformation;
+        if (map == null) return;
+        var best = CursorDashPointsRecord.ReadForPlayer(map.mapName);
+        bestNumber = best.GetValueOrDefault();
+        bestValue = best?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "—";
+        if (newRecord && bestNumber > CursorDashPointsRecord.Parse(roundValue)) newRecord = false;
     }
     public bool Begin(bool fast,Vector2 launchDirection)
     {
@@ -116,7 +126,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     }
     public bool RequestStart(Vector2 screen)
     {
-        if(!IsMenu||releaseToStart||CursorDashRuntimeUI.InputBlocked||CursorDashRuntimeUI.IsScreenPointBlocked(screen)||OverControl(screen))return false;
+        if(!IsMenu||releaseToStart||CursorDashGuestSession.Instance?.SigningIn==true||CursorDashRuntimeUI.InputBlocked||CursorDashRuntimeUI.IsScreenPointBlocked(screen)||OverControl(screen))return false;
         CursorDashSession.CurrentMode=CursorDashSession.FirstGuideNeeded?CursorDashSession.Mode.Tutorial:CursorDashSession.Mode.Normal;CursorDashTuning.EnableDev(false);
         Vector2 aim=(Vector2)Camera.main.ScreenToWorldPoint(screen)-stage.NexusPosition;return Begin(false,aim);
     }
@@ -161,7 +171,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         returnReveal=profile==null?.45f:Mathf.Clamp(profile.spaceReturnReveal,.2f,1);
         stage.SetSpaceState(StageManager.RoundState.Returning);SetHud(false);SetCursor(false,stage.NexusPosition);SetNexus(0,0);
         stage.Fever.Circuits?.ResetSpace();
-        bestNumber=CursorDashPointsRecord.Read(GameManager.instance.MapInformation.mapName);bestValue=bestNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        RefreshBest();
         SetMenuVisible(true);SetLogoPose(1,0);SetPromptAlpha(0);
         GameManager.instance.CurrentSceneType=GameManager.SceneType.NotInGame;
     }
@@ -206,7 +216,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
             }
         }
     }
-    private void SetMenuVisible(bool value){if(menuView!=null)menuView.SetVisible(value);else canvasRoot.SetActive(value);if(logoView!=null)logoView.SetVisible(value);}
+    private void SetMenuVisible(bool value){if(menuView!=null){menuView.SetVisible(value);menuView.PresentGuest(value && IsMenu);}else canvasRoot.SetActive(value);if(logoView!=null)logoView.SetVisible(value);}
     private void SetPromptAlpha(float alpha){if(menuView!=null)menuView.PresentPrompt(alpha);else prompt.color=new Color(.85f,.92f,1,alpha);}
     private void SetLogoPose(float travel,float alpha){if(logoView!=null)logoView.Present(travel,alpha);else if(logo!=null){logoRect.anchoredPosition=new Vector2(travel*150,0);logo.color=new Color(1,1,1,alpha);}}
     private void SetHud(bool value){if(pauseButton!=null)pauseButton.SetActive(value&&pauseWasActive);}

@@ -10,6 +10,11 @@ public static class CursorDashPointsRecord
     public static string Key(string map)=>"CursorDash_BestPoints_v1_"+map;
     public static BigInteger Parse(string text)=>BigInteger.TryParse(text,NumberStyles.None,CultureInfo.InvariantCulture,out var n)&&n>=0?n:BigInteger.Zero;
     public static BigInteger Read(string map)=>Parse(PlayerPrefs.GetString(Key(map),"0"));
+    public static BigInteger? ReadForPlayer(string map)
+    {
+        var session = CursorDashGuestSession.Instance;
+        return session != null && session.UsesGoogleBest(map) ? session.AccountBest : Read(map);
+    }
     public static void Save(string map,BigInteger points,bool eligible)
     {
         LastError=""; // A previous failed write must not label a later legitimate settlement as failed.

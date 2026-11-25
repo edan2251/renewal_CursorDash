@@ -11,6 +11,13 @@ public sealed class CursorDashGuideFlow
     public double ResetAge {get;private set;}
     public double FinishAge {get;private set;}
     private readonly Dictionary<int,ulong> accepted=new Dictionary<int,ulong>();
+    public CursorDashGuideFlow() { }
+    public CursorDashGuideFlow(int circleWins, int hexWins)
+    {
+        CircleWins = Math.Max(0, Math.Min(2, circleWins));
+        HexWins = Math.Max(0, Math.Min(2, hexWins));
+        if (CircleWins == 2 && HexWins == 2) Current = Phase.Settling;
+    }
     public bool Accept(int kind,int source,ulong execution)
     {
         if(execution==0||Current!=Phase.Practicing||kind<0||kind>1)return false;

@@ -318,9 +318,12 @@ public class StageManager : MonoBehaviour
             string key = "CursorDash_Best_" + map.mapName;
             PlayerPrefs.SetFloat(key, Mathf.Max(PlayerPrefs.GetFloat(key), map.highScore));
         }
-        var bestBefore=CursorDashPointsRecord.Read(map.mapName);bool eligible=RecordEligible&&!CursorDashSession.IsPractice&&!CursorDashTuning.DevEnabled;
+        var bestBefore=CursorDashPointsRecord.ReadForPlayer(map.mapName);bool eligible=RecordEligible&&!CursorDashSession.IsPractice&&!CursorDashTuning.DevEnabled;
         CursorDashPointsRecord.Save(map.mapName,Fever.Model.Points,eligible);
-        lastRoundPoints=Fever.Model.PointsText;lastRoundRecord=eligible&&Fever.Model.Points>bestBefore&&string.IsNullOrEmpty(CursorDashPointsRecord.LastError)&&CursorDashPointsRecord.Read(map.mapName)==Fever.Model.Points;
+        if (eligible) CursorDashGuestSession.Instance?.Settle(map.mapName, Fever.Model.Points);
+        lastRoundPoints=Fever.Model.PointsText;
+        bool stored=CursorDashGuestSession.Instance?.UsesGoogleBest(map.mapName)==true||string.IsNullOrEmpty(CursorDashPointsRecord.LastError);
+        lastRoundRecord=eligible&&stored&&bestBefore.HasValue&&Fever.Model.Points>bestBefore.Value&&CursorDashPointsRecord.ReadForPlayer(map.mapName)==Fever.Model.Points;
         Fever.SnapDisplayedScore();
         manager.soundManager.PullSound(manager.soundManager.BGMSource);
         Vector2 point=pendingLethal?lastContact:NexusPosition;

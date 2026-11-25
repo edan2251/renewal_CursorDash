@@ -24,7 +24,11 @@ public sealed partial class CursorDashSettingsView
     [SerializeField] private Graphic rankingDirection, settingsDirection;
     [SerializeField] private Button resetAudio, resetEffects, languageButton;
     [SerializeField] private CursorDashMenuIcon languageFlag;
-    [SerializeField] private TMP_Text languageLabel, rankingBest;
+    [SerializeField] private TMP_Text languageLabel, rankingBest, rankingBestCaption;
+    [SerializeField] private TMP_Text cloudPlayer, cloudScore, cloudStatus, guestActionLabel;
+    [SerializeField] private Button guestAction;
+    [SerializeField] private Button googleLink;
+    [SerializeField] private TMP_Text googleLinkLabel;
     [SerializeField] private MenuText[] menuTexts;
     [SerializeField,Tooltip("새 하단 버튼·랭킹·설정 패널만 번역합니다. 한국어 원문은 자식 TMP, 나머지 언어는 Menu Texts에서 편집합니다.")]
     private bool localizeMenuCopy;
@@ -32,6 +36,7 @@ public sealed partial class CursorDashSettingsView
     [SerializeField] private float navigationHeight=72;
     [SerializeField,Min(.05f)] private float panelTravelSeconds=.24f;
     private MenuPanel selectedPanel=MenuPanel.Settings;
+    private string deviceBestCaption;
     public MenuPanel SelectedPanel=>selectedPanel;
     public RectTransform NavigationPlacement=>navigationPlacement;
     public RectTransform RankingPlacement=>rankingPlacement;
@@ -44,6 +49,42 @@ public sealed partial class CursorDashSettingsView
     public bool HasMenuPanels=>navigationPlacement!=null&&rankingHeaderAnimation!=null&&settingsHeaderAnimation!=null&&rankingOpacity!=null&&resetAudio!=null&&resetEffects!=null&&languageButton!=null&&languageFlag!=null&&rankingBest!=null;
     public void SelectPanel(MenuPanel panel){selectedPanel=panel;}
     public void SetRankingBest(string value){if(rankingBest!=null)rankingBest.text=value;}
+    public void PresentGuestRecord(CursorDashGuestSession session)
+    {
+        if (cloudPlayer == null || cloudScore == null || cloudStatus == null || guestActionLabel == null) return;
+        bool signed = session != null && session.SignedIn;
+        if (rankingBestCaption != null && deviceBestCaption != null)
+            rankingBestCaption.text = signed && session.IsGoogle ? CursorDashGuestCopy.Text(CursorDashGuestCopy.Line.AccountBest) : deviceBestCaption;
+        if (googleLink != null)
+        {
+            googleLink.gameObject.SetActive(signed && !session.IsGoogle);
+            googleLink.interactable = signed && !session.SigningIn;
+            googleLinkLabel.text = CursorDashGuestCopy.Text(CursorDashGuestCopy.Line.GoogleLink);
+            UseRecordFont(googleLinkLabel);
+        }
+        if (guestAction != null) guestAction.interactable = session == null || !session.SigningIn;
+        cloudPlayer.richText = false;
+        cloudPlayer.parseCtrlCharacters = false;
+        cloudPlayer.text = signed ? CursorDashGuestCopy.Text(CursorDashGuestCopy.Line.MyRecord) + " · " + CursorDashGuestCopy.Name(session) : CursorDashGuestCopy.Name(session);
+        cloudScore.text = signed && session.ServerBest.HasValue ? session.ServerBest.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "—";
+        var message = CursorDashGuestCopy.Line.Offline;
+        if (signed)
+        {
+            switch (session.State)
+            {
+                case CursorDashGuestSession.SyncState.Saved: message = CursorDashGuestCopy.Line.Saved; break;
+                case CursorDashGuestSession.SyncState.Empty: message = CursorDashGuestCopy.Line.Empty; break;
+                case CursorDashGuestSession.SyncState.Retry: message = CursorDashGuestCopy.Line.Retry; break;
+                case CursorDashGuestSession.SyncState.OutOfRange: message = CursorDashGuestCopy.Line.Range; break;
+                default: message = CursorDashGuestCopy.Line.Checking; break;
+            }
+        }
+        if (signed && session.GuideSyncFailed) message = CursorDashGuestCopy.Line.Retry;
+        cloudStatus.text = !string.IsNullOrEmpty(session?.LoginError) ? session.LoginError :
+            CursorDashGuestCopy.Text(signed && session.SigningIn ? CursorDashGuestCopy.Line.Connecting : message);
+        guestActionLabel.text = CursorDashGuestCopy.Text(signed ? CursorDashGuestCopy.Line.Logout : CursorDashGuestCopy.Line.Login);
+        PresentLeaderboard(session);
+    }
     public bool ContainsNavigationPoint(Vector2 point)
     {
         if(navigationPlacement==null)return handle!=null&&RectTransformUtility.RectangleContainsScreenPoint(handle,point);
@@ -104,6 +145,7 @@ public sealed partial class CursorDashSettingsView
             if(regional!=null)fonts.Bind(entry.label,regional);
             else{entry.label.font=entry.originalFont;entry.label.fontSharedMaterial=entry.originalMaterial;}
         }
+        if (rankingBestCaption != null) deviceBestCaption = rankingBestCaption.text;
         if(languageLabel!=null)languageLabel.text=language=="en"?"EN":language=="ja"?"JP":language=="zh-Hans"?"CN":"KO";
         if(languageFlag!=null)languageFlag.Kind=language=="en"?CursorDashMenuIcon.Symbol.English:language=="ja"?CursorDashMenuIcon.Symbol.Japan:language=="zh-Hans"?CursorDashMenuIcon.Symbol.China:CursorDashMenuIcon.Symbol.Korea;
     }
@@ -112,10 +154,14 @@ public sealed partial class CursorDashSettingsView
         if(!HasMenuPanels)return;
         foreach(var grip in GetComponentsInChildren<CursorDashSheetHandle>(true))grip.owner=owner;
         resetAudio.onClick.AddListener(owner.ResetAudio);resetEffects.onClick.AddListener(owner.ResetEffects);languageButton.onClick.AddListener(owner.CycleMenuLanguage);
+        if (guestAction != null) guestAction.onClick.AddListener(owner.ReturnToLogin);
+        if (googleLink != null) googleLink.onClick.AddListener(owner.LinkGoogle);
     }
     private void UnbindNavigation()
     {
         if(navigationPlacement!=null)foreach(var grip in GetComponentsInChildren<CursorDashSheetHandle>(true))grip.owner=null;
         if(resetAudio!=null)resetAudio.onClick.RemoveListener(owner.ResetAudio);if(resetEffects!=null)resetEffects.onClick.RemoveListener(owner.ResetEffects);if(languageButton!=null)languageButton.onClick.RemoveListener(owner.CycleMenuLanguage);
+        if (guestAction != null) guestAction.onClick.RemoveListener(owner.ReturnToLogin);
+        if (googleLink != null) googleLink.onClick.RemoveListener(owner.LinkGoogle);
     }
 }

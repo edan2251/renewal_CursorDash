@@ -1,0 +1,159 @@
+// Run against disposable Firebase Auth and Realtime Database emulators.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+function emulator(variable) {
+    const value = process.env[variable];
+    if (!/^127\.0\.0\.1:\d+$/.test(value ?? '')) throw new Error('Set ' + variable + ' to a loopback emulator');
+    return 'http://' + value;
+}
+
+const auth = emulator('FIREBASE_AUTH_EMULATOR_HOST');
+const database = emulator('FIREBASE_DATABASE_EMULATOR_HOST');
+const project = 'demo-cursordash';
+
+async function guest() {
+    const result = await fetch(auth + '/identitytoolkit.googleapis.com/v1/accounts:signUp?key=local-test', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
+    });
+    assert.equal(result.status, 200, 'Anonymous Authentication is available');
+    return result.json();
+}
+
+function record(uid, token, method = 'GET', value, collection = 'scores') {
+    const url = new URL('/' + collection + '/' + uid + '.json', database);
+    url.searchParams.set('ns', project + '-default-rtdb');
+    if (token) url.searchParams.set('auth', token);
+    return fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
+}
+
+test('the same refresh credential signs in to the original anonymous player', async () => {
+    const player = await guest();
+    const response = await fetch(auth + '/securetoken.googleapis.com/v1/token?key=local-test', {
+        method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: player.refreshToken })
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).user_id, player.localId);
+});
+
+test('personal record belongs to the player and can only increase', async t => {
+    const a = await guest();
+    const b = await guest();
+    const name = '손님 ' + a.localId.slice(0, 6);
+    const save = (score, extra = {}) => record(a.localId, a.idToken, 'PUT', { name, score, ...extra });
+    for (const score of [0, 7, 7, 14]) assert.equal((await save(score)).status, 200);
+    const denied = [
+        ['lower score', () => save(13)], ['negative score', () => save(-1)],
+        ['fractional score', () => save(15.5)], ['score string', () => save('17')],
+        ['integer outside exact Web range', () => save(Number.MAX_SAFE_INTEGER + 1)],
+        ['empty guest name', () => save(16, { name: '' })], ['extra field', () => save(16, { other: true })],
+        ['another player', () => record(a.localId, b.idToken, 'PUT', { name, score: 20 })],
+        ['signed out', () => record(a.localId, null, 'PUT', { name, score: 20 })],
+        ['deletion', () => record(a.localId, a.idToken, 'DELETE')]
+    ];
+    for (const [label, run] of denied) {
+        await t.test(label, async () => assert.ok([401, 403].includes((await run()).status)));
+    }
+    const stored = await record(a.localId);
+    assert.equal(stored.status, 200);
+    assert.deepEqual(await stored.json(), { name, score: 14 });
+    assert.equal(await (await record(b.localId, b.idToken)).json(), null);
+});
+
+test('two guests see the same indexed top ten across existing score records', async () => {
+    const players = [];
+    for (let i = 0; i < 12; i++) {
+        const player = await guest();
+        const score = 100 + i;
+        const response = await record(player.localId, player.idToken, 'PUT', { name: 'Guest ' + i, score });
+        assert.equal(response.status, 200);
+        players.push(player);
+    }
+    async function topTen(token) {
+        const url = new URL('/scores.json', database);
+        url.search = new URLSearchParams({ ns: project + '-default-rtdb', orderBy: '"score"', limitToLast: '10' });
+        if (token) url.searchParams.set('auth', token);
+        const response = await fetch(url);
+        assert.equal(response.status, 200, 'score index is available');
+        return response.json();
+    }
+    const board = await topTen(players[0].idToken);
+    assert.deepEqual(board, await topTen(players[11].idToken));
+    assert.deepEqual(board, await topTen());
+    assert.equal(Object.keys(board).length, 10);
+    assert.equal(board[players[0].localId], undefined);
+    assert.deepEqual((await (await record(players[0].localId)).json()).score, 100);
+    assert.deepEqual(Object.values(board).map(row => row.score).sort((a,b) => b-a), [111,110,109,108,107,106,105,104,103,102]);
+});
+
+test('an existing guest links Google on its own UID and a second device reads the same score', async () => {
+    const first = await guest();
+    const other = await guest();
+    assert.equal((await record(first.localId,first.idToken,'PUT',{ name:'손님 '+first.localId.slice(0,6), score:37 })).status,200);
+    // The official local Auth emulator accepts JSON profile fixtures for manual IdP flows.
+    // emulator() above requires loopback and these fixtures never go to an external identity provider.
+    const credential = JSON.stringify({sub:'google-qa-account',name:'테스트 유저',email:'player@example.test',email_verified:true});
+    async function signIn(guestToken) {
+        const exchange = {postBody:new URLSearchParams({providerId:'google.com',id_token:credential}).toString(),
+            requestUri:'http://localhost/',returnSecureToken:true};
+        if (guestToken) exchange.idToken=guestToken;
+        return fetch(auth+'/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=local-test',{
+            method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(exchange)
+        });
+    }
+    const result = await signIn(first.idToken);
+    assert.equal(result.status,200);
+    const linked=await result.json();
+    assert.equal(linked.localId,first.localId);
+    assert.equal(linked.providerId,'google.com');
+    assert.equal(linked.displayName,'테스트 유저');
+    const progress = (token, method='GET', value) => record(linked.localId, token, method, value, 'progress');
+    assert.equal((await progress(linked.idToken, 'PATCH', { circle1:true, hex1:true })).status, 200);
+    assert.equal((await record(first.localId,linked.idToken,'PATCH',{name:linked.displayName})).status,200);
+    const second=await signIn();
+    assert.equal(second.status,200);
+    const returned=await second.json();
+    assert.equal(returned.localId,linked.localId);
+    assert.deepEqual(await (await progress(returned.idToken)).json(), {circle1:true, hex1:true});
+    const writes = await Promise.all([
+        progress(linked.idToken,'PATCH',{circle1:true,circle2:true}),
+        progress(returned.idToken,'PATCH',{hex1:true,hex2:true})
+    ]);
+    assert.ok(writes.every(r=>r.status===200));
+    assert.equal((await progress(returned.idToken,'PATCH',{tutorial:true,fever:true})).status,200);
+    assert.equal((await progress(linked.idToken,'PATCH',{circle1:true})).status,200);
+    assert.deepEqual(await (await progress(linked.idToken)).json(),{
+        circle1:true,circle2:true,hex1:true,hex2:true,tutorial:true,fever:true
+    });
+    assert.deepEqual(await (await record(returned.localId,returned.idToken)).json(),{name:'테스트 유저',score:37});
+    const collision=await signIn(other.idToken);
+    assert.equal(collision.status,400);
+    assert.match((await collision.json()).error.message,/FEDERATED_USER_ID_ALREADY_LINKED|EMAIL_EXISTS/);
+    assert.equal(await (await record(other.localId,other.idToken)).json(),null);
+    const lookup=await fetch(auth+'/identitytoolkit.googleapis.com/v1/accounts:lookup?key=local-test',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:linked.idToken})
+    });
+    assert.equal(lookup.status,200);
+    assert.ok((await lookup.json()).users[0].providerUserInfo.some(entry=>entry.providerId==='google.com'));
+});
+
+test('tutorial milestones are private, append-only, and keep completion tied to both objectives', async t => {
+    const player=await guest(), stranger=await guest();
+    const progress=(token,method='GET',body) => record(player.localId,token,method,body,'progress');
+    assert.equal((await progress(player.idToken,'PATCH',{circle1:true})).status,200);
+    for (const [name,call] of [
+        ['other player read',()=>progress(stranger.idToken)],
+        ['public read',()=>progress(null)],
+        ['other player write',()=>progress(stranger.idToken,'PATCH',{fever:true})],
+        ['missing first win',()=>progress(player.idToken,'PATCH',{hex2:true})],
+        ['incomplete checklist',()=>progress(player.idToken,'PATCH',{tutorial:true})],
+        ['unrecognized milestone',()=>progress(player.idToken,'PATCH',{mystery:true})],
+        ['undo',()=>progress(player.idToken,'PATCH',{circle1:false})],
+        ['remove milestone',()=>progress(player.idToken,'PATCH',{circle1:null})],
+        ['replace whole progress',()=>progress(player.idToken,'PUT',{fever:true})],
+        ['remove whole progress',()=>progress(player.idToken,'DELETE')]
+    ]) {
+        await t.test(name,async()=>assert.ok([401,403].includes((await call()).status)));
+    }
+    assert.deepEqual(await (await progress(player.idToken)).json(),{circle1:true});
+});

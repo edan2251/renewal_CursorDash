@@ -1,0 +1,4466 @@
+{
+  "generatedAt": "2026-10-13T13:06:27.390Z",
+  "root": "D:/renewal_CursorDash/Cursor-Dash-master",
+  "moves": [
+    [
+      "Assets/00.Scenes",
+      "Assets/Scenes"
+    ],
+    [
+      "Assets/01.Scripts",
+      "Assets/Scripts"
+    ],
+    [
+      "Assets/02.Sprites",
+      "Assets/Art"
+    ],
+    [
+      "Assets/03.Prefabs",
+      "Assets/Prefabs"
+    ],
+    [
+      "Assets/04.Animations",
+      "Assets/Animations"
+    ],
+    [
+      "Assets/05.Musics",
+      "Assets/Audio"
+    ],
+    [
+      "Assets/07.Shaders",
+      "Assets/Shaders"
+    ],
+    [
+      "Assets/Effect",
+      "Assets/VFX/Cyberpunk/Particles"
+    ],
+    [
+      "Assets/Flame map Particle",
+      "Assets/VFX/Fire/Particles"
+    ],
+    [
+      "Assets/Scripts/InGameScene",
+      "Assets/Scripts/Gameplay"
+    ],
+    [
+      "Assets/Scripts/MainScene",
+      "Assets/Scripts/Menu"
+    ],
+    [
+      "Assets/Scripts/Managers",
+      "Assets/Scripts/Services"
+    ],
+    [
+      "Assets/Scripts/Interface",
+      "Assets/Scripts/Shared"
+    ],
+    [
+      "Assets/Prefabs/Nodes/CynerFunk",
+      "Assets/Prefabs/Nodes/Cyberpunk"
+    ],
+    [
+      "Assets/Prefabs/Effect",
+      "Assets/Prefabs/VFX"
+    ],
+    [
+      "Assets/Prefabs/Pause UI.prefab",
+      "Assets/Prefabs/UI/Pause UI.prefab"
+    ],
+    [
+      "Assets/Animations/New_Animations",
+      "Assets/Animations/Nodes/Current"
+    ],
+    [
+      "Assets/Animations/Core.controller",
+      "Assets/Animations/Core/Core.controller"
+    ],
+    [
+      "Assets/Animations/CoreDeath.anim",
+      "Assets/Animations/Core/CoreDeath.anim"
+    ],
+    [
+      "Assets/Audio/BackgroundMusic",
+      "Assets/Audio/Music"
+    ],
+    [
+      "Assets/Audio/Node&Button/flameMapBGM.mp3",
+      "Assets/Audio/Music/flameMapBGM.mp3"
+    ],
+    [
+      "Assets/Audio/Node&Button/Lazer.mp3",
+      "Assets/Audio/SFX/Original/Lazer.mp3"
+    ],
+    [
+      "Assets/Audio/Node&Button",
+      "Assets/Audio/Reference"
+    ],
+    [
+      "Assets/Art/New_Resources/Charactor/Customize",
+      "Assets/Art/UI/CharacterSelect/Customize"
+    ],
+    [
+      "Assets/Art/New_Resources/Charactor",
+      "Assets/Art/Characters/Variants"
+    ],
+    [
+      "Assets/Art/Old_Resources/Character",
+      "Assets/Art/Characters/Player"
+    ],
+    [
+      "Assets/Art/Old_Resources/Character_Select/Character",
+      "Assets/Art/Characters/OriginalSelection"
+    ],
+    [
+      "Assets/Art/Old_Resources/Character_Select/Effect",
+      "Assets/VFX/CharacterSelect/Original"
+    ],
+    [
+      "Assets/Art/Old_Resources/Character_Select",
+      "Assets/Art/UI/CharacterSelect/Original"
+    ],
+    [
+      "Assets/Art/Old_Resources/Background",
+      "Assets/Art/Backgrounds/Original"
+    ],
+    [
+      "Assets/Art/Old_Resources/Cyberpunk/Background",
+      "Assets/Art/Backgrounds/Cyberpunk/Original"
+    ],
+    [
+      "Assets/Art/New_Resources/Stage/Cyberpunk/Background",
+      "Assets/Art/Backgrounds/Cyberpunk/Remake"
+    ],
+    [
+      "Assets/Art/New_Resources/Stage/Fire/Background",
+      "Assets/Art/Backgrounds/Fire"
+    ],
+    [
+      "Assets/Art/Old_Resources/Cyberpunk/Core",
+      "Assets/Art/Nodes/Cyberpunk/OriginalCore"
+    ],
+    [
+      "Assets/Art/New_Resources/Stage/Cyberpunk/Core",
+      "Assets/Art/Nodes/Cyberpunk/Core"
+    ],
+    [
+      "Assets/Art/New_Resources/Stage/Fire/Core",
+      "Assets/Art/Nodes/Fire/Core"
+    ],
+    [
+      "Assets/Art/Old_Resources/Cyberpunk/Node",
+      "Assets/Art/Nodes/Cyberpunk/OriginalNodes"
+    ],
+    [
+      "Assets/Art/New_Resources/Stage/Cyberpunk/Nood",
+      "Assets/Art/Nodes/Cyberpunk/Types"
+    ],
+    [
+      "Assets/Art/New_Resources/Stage/Fire/Nood",
+      "Assets/Art/Nodes/Fire/Types"
+    ],
+    [
+      "Assets/Art/Old_Resources/Objects",
+      "Assets/Art/Nodes/OriginalObjects"
+    ],
+    [
+      "Assets/Art/Old_Resources/Cyberpunk/Effect",
+      "Assets/VFX/Cyberpunk/Original"
+    ],
+    [
+      "Assets/Art/New_Resources/Stage/Cyberpunk/Effect",
+      "Assets/VFX/Cyberpunk/Remake"
+    ],
+    [
+      "Assets/Art/New_Resources/Stage/Fire/Effect",
+      "Assets/VFX/Fire/Sprites"
+    ],
+    [
+      "Assets/Art/New_Resources/Settings",
+      "Assets/Art/UI/Settings"
+    ],
+    [
+      "Assets/Art/New_Resources/Stage/MainSceneTipUI",
+      "Assets/Art/UI/TutorialPages"
+    ],
+    [
+      "Assets/Art/New_Resources/Tips",
+      "Assets/Art/UI/TutorialCards"
+    ],
+    [
+      "Assets/Art/Old_Resources/Main",
+      "Assets/Art/UI/OriginalMenu"
+    ],
+    [
+      "Assets/Art/New_Resources/Number",
+      "Assets/Art/UI/Numbers"
+    ],
+    [
+      "Assets/Art/cursordashICON.png",
+      "Assets/Art/UI/Branding/cursordashICON.png"
+    ],
+    [
+      "Assets/Art/Logo.png",
+      "Assets/Art/UI/Branding/Logo.png"
+    ],
+    [
+      "Assets/Art/joystick_IN.png",
+      "Assets/Art/UI/Controls/joystick_IN.png"
+    ],
+    [
+      "Assets/Art/joystick_OUT.png",
+      "Assets/Art/UI/Controls/joystick_OUT.png"
+    ],
+    [
+      "Assets/Art/Lock_Icon.png",
+      "Assets/Art/UI/Icons/Lock_Icon.png"
+    ],
+    [
+      "Assets/02_Circle.png",
+      "Assets/Art/Nodes/Common/02_Circle.png"
+    ],
+    [
+      "Assets/Animations/AttackNode.controller",
+      "Assets/Animations/Nodes/AttackNode.controller"
+    ],
+    [
+      "Assets/Animations/AttackNode_Destroy.anim",
+      "Assets/Animations/Nodes/AttackNode_Destroy.anim"
+    ],
+    [
+      "Assets/Animations/AttackNode_Destroy_new.anim",
+      "Assets/Animations/Nodes/AttackNode_Destroy_new.anim"
+    ],
+    [
+      "Assets/Animations/AttackNode_Execute.anim",
+      "Assets/Animations/Nodes/AttackNode_Execute.anim"
+    ],
+    [
+      "Assets/Animations/DefenseNode_Destroy.anim",
+      "Assets/Animations/Nodes/DefenseNode_Destroy.anim"
+    ],
+    [
+      "Assets/Animations/Fire_AttackNode_Effect_Burst_Sheet_0.controller",
+      "Assets/Animations/Nodes/Fire_AttackNode_Effect_Burst_Sheet_0.controller"
+    ],
+    [
+      "Assets/Animations/NormalNode.controller",
+      "Assets/Animations/Nodes/NormalNode.controller"
+    ],
+    [
+      "Assets/Animations/NormalNodeEffect.controller",
+      "Assets/Animations/Nodes/NormalNodeEffect.controller"
+    ],
+    [
+      "Assets/Animations/NormalNode_Execute.anim",
+      "Assets/Animations/Nodes/NormalNode_Execute.anim"
+    ],
+    [
+      "Assets/Animations/NormalNode_Interaction.anim",
+      "Assets/Animations/Nodes/NormalNode_Interaction.anim"
+    ]
+  ],
+  "createdDirs": [
+    "Assets/VFX",
+    "Assets/VFX/Cyberpunk",
+    "Assets/VFX/Fire",
+    "Assets/Prefabs/UI",
+    "Assets/Animations/Nodes",
+    "Assets/Animations/Core",
+    "Assets/Audio/SFX/Original",
+    "Assets/Art/UI",
+    "Assets/Art/UI/CharacterSelect",
+    "Assets/Art/Characters",
+    "Assets/VFX/CharacterSelect",
+    "Assets/Art/Backgrounds",
+    "Assets/Art/Backgrounds/Cyberpunk",
+    "Assets/Art/Nodes",
+    "Assets/Art/Nodes/Cyberpunk",
+    "Assets/Art/Nodes/Fire",
+    "Assets/Art/UI/Branding",
+    "Assets/Art/UI/Controls",
+    "Assets/Art/UI/Icons",
+    "Assets/Art/Nodes/Common"
+  ],
+  "retired": [
+    {
+      "from": "Assets/Art/Old_Resources/Cyberpunk.meta",
+      "to": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/Old_Resources/Cyberpunk.meta"
+    },
+    {
+      "from": "Assets/Art/Old_Resources.meta",
+      "to": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/Old_Resources.meta"
+    },
+    {
+      "from": "Assets/Art/New_Resources/Stage/Cyberpunk.meta",
+      "to": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/New_Resources/Stage/Cyberpunk.meta"
+    },
+    {
+      "from": "Assets/Art/New_Resources/Stage/Fire.meta",
+      "to": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/New_Resources/Stage/Fire.meta"
+    },
+    {
+      "from": "Assets/Art/New_Resources/Stage.meta",
+      "to": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/New_Resources/Stage.meta"
+    },
+    {
+      "from": "Assets/Art/New_Resources.meta",
+      "to": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/New_Resources.meta"
+    }
+  ],
+  "movedFiles": [
+    {
+      "old": "Assets/00.Scenes/00.StartScene.unity",
+      "new": "Assets/Scenes/00.StartScene.unity",
+      "guid": null
+    },
+    {
+      "old": "Assets/00.Scenes/00.StartScene.unity.meta",
+      "new": "Assets/Scenes/00.StartScene.unity.meta",
+      "guid": "2cda990e2423bbf4892e6590ba056729"
+    },
+    {
+      "old": "Assets/00.Scenes/01.StageSelectScene.unity",
+      "new": "Assets/Scenes/01.StageSelectScene.unity",
+      "guid": null
+    },
+    {
+      "old": "Assets/00.Scenes/01.StageSelectScene.unity.meta",
+      "new": "Assets/Scenes/01.StageSelectScene.unity.meta",
+      "guid": "9d5154c837b3d4d9dbc76f433a1a963d"
+    },
+    {
+      "old": "Assets/00.Scenes/Cyberpunk.unity",
+      "new": "Assets/Scenes/Cyberpunk.unity",
+      "guid": null
+    },
+    {
+      "old": "Assets/00.Scenes/Cyberpunk.unity.meta",
+      "new": "Assets/Scenes/Cyberpunk.unity.meta",
+      "guid": "8bb9b3500bda947a983e7dc9c2ab5071"
+    },
+    {
+      "old": "Assets/00.Scenes/Flame.unity",
+      "new": "Assets/Scenes/Flame.unity",
+      "guid": null
+    },
+    {
+      "old": "Assets/00.Scenes/Flame.unity.meta",
+      "new": "Assets/Scenes/Flame.unity.meta",
+      "guid": "62faa1fcdc65e4a9ebafb79c8bf874d8"
+    },
+    {
+      "old": "Assets/00.Scenes/ReplayScene.unity",
+      "new": "Assets/Scenes/ReplayScene.unity",
+      "guid": null
+    },
+    {
+      "old": "Assets/00.Scenes/ReplayScene.unity.meta",
+      "new": "Assets/Scenes/ReplayScene.unity.meta",
+      "guid": "86ef077b2997b644cb4d80ad61685f77"
+    },
+    {
+      "old": "Assets/00.Scenes.meta",
+      "new": "Assets/Scenes.meta",
+      "guid": "cc309050f66844c6ea4674191fe544d3"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Animator/RadialFill.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Animator/RadialFill.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Animator/RadialFill.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Animator/RadialFill.cs.meta",
+      "guid": "da6d3e8f79a54626adec651136084e45"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Animator/Rotator.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Animator/Rotator.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Animator/Rotator.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Animator/Rotator.cs.meta",
+      "guid": "a1178d1f64d9a9f498752df0fbcc98b1"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Animator.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Animator.meta",
+      "guid": "c321a6f73d63d964889e2c26228eb582"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Character/PlayerCharacterAfterImage.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Character/PlayerCharacterAfterImage.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Character/PlayerCharacterAfterImage.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Character/PlayerCharacterAfterImage.cs.meta",
+      "guid": "e5ca97a313d4d4dd9ad8e41b721925a3"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Character/PlayerCharacterController.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Character/PlayerCharacterController.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Character/PlayerCharacterController.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Character/PlayerCharacterController.cs.meta",
+      "guid": "4926dc68e552342148cecb1bd84778c2"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Character/SpecialOperation.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Character/SpecialOperation.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Character/SpecialOperation.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Character/SpecialOperation.cs.meta",
+      "guid": "5fc76d2635d249f98cfc0d2d0330f5e6"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Character/VirtualJoyStick.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Character/VirtualJoyStick.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Character/VirtualJoyStick.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Character/VirtualJoyStick.cs.meta",
+      "guid": "e921ebf31463c495aad355639a4d8cdb"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Character.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Character.meta",
+      "guid": "51dc6e49fdcb444bea9e19283c7b4333"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/ArrowNode.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Node/ArrowNode.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/ArrowNode.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Node/ArrowNode.cs.meta",
+      "guid": "dc2322773a58d48c3bb0e1a1a3243841"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/DeathNode.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Node/DeathNode.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/DeathNode.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Node/DeathNode.cs.meta",
+      "guid": "2ef5e35d30c88e04cac24b4f4dc8a9fd"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/DefenceNode.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Node/DefenceNode.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/DefenceNode.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Node/DefenceNode.cs.meta",
+      "guid": "db6d6e464acd85a429a81f3ac12d944b"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/LaserArea.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Node/LaserArea.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/LaserArea.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Node/LaserArea.cs.meta",
+      "guid": "321c3c6e01924d2eb1cc73e33297643d"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/LaserNode.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Node/LaserNode.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/LaserNode.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Node/LaserNode.cs.meta",
+      "guid": "e209e22650684efca22f6ed23c2d1e0c"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/Node.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Node/Node.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/Node.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Node/Node.cs.meta",
+      "guid": "723726646cd61423082b22405ffcd13b"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/NormalNode.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Node/NormalNode.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node/NormalNode.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Node/NormalNode.cs.meta",
+      "guid": "abd4f4f651cb544829bc51df70f0e8d9"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Node.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Node.meta",
+      "guid": "8fe971dd2493f4a33bdd48f91dea69ce"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Object/HoldAchivement.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Object/HoldAchivement.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Object/HoldAchivement.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Object/HoldAchivement.cs.meta",
+      "guid": "ea70d97efce54aa084d29ae23f7ae6e0"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Object/TipText.cs",
+      "new": "Assets/Scripts/Gameplay/Object/Object/TipText.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Object/TipText.cs.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Object/TipText.cs.meta",
+      "guid": "4f1f90743cdf4ddea6f5bd68ceb3b51e"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object/Object.meta",
+      "new": "Assets/Scripts/Gameplay/Object/Object.meta",
+      "guid": "4bd5ffccbb4b84c4eb08f31fd1ebcd1e"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/Object.meta",
+      "new": "Assets/Scripts/Gameplay/Object.meta",
+      "guid": "5313276d562dc40dda836a9c2dea9ad9"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/CameraFlash.cs",
+      "new": "Assets/Scripts/Gameplay/StageManager/CameraFlash.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/CameraFlash.cs.meta",
+      "new": "Assets/Scripts/Gameplay/StageManager/CameraFlash.cs.meta",
+      "guid": "d5859d4c323f94d699592e0185f2d8fb"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/CameraShake.cs",
+      "new": "Assets/Scripts/Gameplay/StageManager/CameraShake.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/CameraShake.cs.meta",
+      "new": "Assets/Scripts/Gameplay/StageManager/CameraShake.cs.meta",
+      "guid": "d9076ebbd57404097b8ea01d59def00f"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/DeathUIController.cs",
+      "new": "Assets/Scripts/Gameplay/StageManager/DeathUIController.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/DeathUIController.cs.meta",
+      "new": "Assets/Scripts/Gameplay/StageManager/DeathUIController.cs.meta",
+      "guid": "f286918978ce24940a4e5a582b52b55b"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/NodeCreator.cs",
+      "new": "Assets/Scripts/Gameplay/StageManager/NodeCreator.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/NodeCreator.cs.meta",
+      "new": "Assets/Scripts/Gameplay/StageManager/NodeCreator.cs.meta",
+      "guid": "96a42a198749d4e9cb7375ebebda0611"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/PatternReader.cs",
+      "new": "Assets/Scripts/Gameplay/StageManager/PatternReader.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/PatternReader.cs.meta",
+      "new": "Assets/Scripts/Gameplay/StageManager/PatternReader.cs.meta",
+      "guid": "fea8a7ebf9dbb4f26a4074edb30ea4c5"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/PauseHandler.cs",
+      "new": "Assets/Scripts/Gameplay/StageManager/PauseHandler.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/PauseHandler.cs.meta",
+      "new": "Assets/Scripts/Gameplay/StageManager/PauseHandler.cs.meta",
+      "guid": "9304c32a552742a9b6c657d5529037ec"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/ReplaySaver.cs",
+      "new": "Assets/Scripts/Gameplay/StageManager/ReplaySaver.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/ReplaySaver.cs.meta",
+      "new": "Assets/Scripts/Gameplay/StageManager/ReplaySaver.cs.meta",
+      "guid": "268300ae3f417478991ecff9801c7b9c"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/ScoreManager.cs",
+      "new": "Assets/Scripts/Gameplay/StageManager/ScoreManager.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/ScoreManager.cs.meta",
+      "new": "Assets/Scripts/Gameplay/StageManager/ScoreManager.cs.meta",
+      "guid": "71de97cb7ce5d4c37a1216c9d82f8005"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/StageManager.cs",
+      "new": "Assets/Scripts/Gameplay/StageManager/StageManager.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager/StageManager.cs.meta",
+      "new": "Assets/Scripts/Gameplay/StageManager/StageManager.cs.meta",
+      "guid": "96559621f65d54aee9359e3ea9d16f47"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene/StageManager.meta",
+      "new": "Assets/Scripts/Gameplay/StageManager.meta",
+      "guid": "e7178779e04224f3f97fe2c63e990a5b"
+    },
+    {
+      "old": "Assets/01.Scripts/InGameScene.meta",
+      "new": "Assets/Scripts/Gameplay.meta",
+      "guid": "eda81532f0da243a8b738bceacfa882d"
+    },
+    {
+      "old": "Assets/01.Scripts/Interface/ITouchUpDownObserver.cs",
+      "new": "Assets/Scripts/Shared/ITouchUpDownObserver.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/Interface/ITouchUpDownObserver.cs.meta",
+      "new": "Assets/Scripts/Shared/ITouchUpDownObserver.cs.meta",
+      "guid": "326be20547492443d887ddfd1124b249"
+    },
+    {
+      "old": "Assets/01.Scripts/Interface.meta",
+      "new": "Assets/Scripts/Shared.meta",
+      "guid": "d3ac5368f561a4b179860909a6fd45f0"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/PlayerSetting/CharacterSetting.cs",
+      "new": "Assets/Scripts/Menu/PlayerSetting/CharacterSetting.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/PlayerSetting/CharacterSetting.cs.meta",
+      "new": "Assets/Scripts/Menu/PlayerSetting/CharacterSetting.cs.meta",
+      "guid": "83f13cc7020684ed79b4d4b750349c09"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/PlayerSetting/LanguageSetting.cs",
+      "new": "Assets/Scripts/Menu/PlayerSetting/LanguageSetting.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/PlayerSetting/LanguageSetting.cs.meta",
+      "new": "Assets/Scripts/Menu/PlayerSetting/LanguageSetting.cs.meta",
+      "guid": "b0dfd03c2cddb419a8d9647cacd19631"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/PlayerSetting/PlayerData.cs",
+      "new": "Assets/Scripts/Menu/PlayerSetting/PlayerData.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/PlayerSetting/PlayerData.cs.meta",
+      "new": "Assets/Scripts/Menu/PlayerSetting/PlayerData.cs.meta",
+      "guid": "1f87e3a18960543fea1a5fbf01ed2df7"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/PlayerSetting.meta",
+      "new": "Assets/Scripts/Menu/PlayerSetting.meta",
+      "guid": "fd95f3512e56d40efb1fb06b09d7929d"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/ScriptableObjects/Achieve.cs",
+      "new": "Assets/Scripts/Menu/ScriptableObjects/Achieve.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/ScriptableObjects/Achieve.cs.meta",
+      "new": "Assets/Scripts/Menu/ScriptableObjects/Achieve.cs.meta",
+      "guid": "fb86c4a0655340d59df022b23ea38cb8"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/ScriptableObjects/AchieveData.cs",
+      "new": "Assets/Scripts/Menu/ScriptableObjects/AchieveData.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/ScriptableObjects/AchieveData.cs.meta",
+      "new": "Assets/Scripts/Menu/ScriptableObjects/AchieveData.cs.meta",
+      "guid": "4814b663185e49298acee6f0bc5c8031"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/ScriptableObjects/AchieveRequire.cs",
+      "new": "Assets/Scripts/Menu/ScriptableObjects/AchieveRequire.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/ScriptableObjects/AchieveRequire.cs.meta",
+      "new": "Assets/Scripts/Menu/ScriptableObjects/AchieveRequire.cs.meta",
+      "guid": "eb4f24b7a7cef4aafa84f91fb91ddb9e"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/ScriptableObjects/AchieveRequireData.cs",
+      "new": "Assets/Scripts/Menu/ScriptableObjects/AchieveRequireData.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/ScriptableObjects/AchieveRequireData.cs.meta",
+      "new": "Assets/Scripts/Menu/ScriptableObjects/AchieveRequireData.cs.meta",
+      "guid": "daa186897c394fef8d7ef8201b7dcefc"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/ScriptableObjects/MapInformation.cs",
+      "new": "Assets/Scripts/Menu/ScriptableObjects/MapInformation.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/ScriptableObjects/MapInformation.cs.meta",
+      "new": "Assets/Scripts/Menu/ScriptableObjects/MapInformation.cs.meta",
+      "guid": "ad64a5be85930464c946e2e971708c6d"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/ScriptableObjects.meta",
+      "new": "Assets/Scripts/Menu/ScriptableObjects.meta",
+      "guid": "bc1021ca449e74af18488c1d23887938"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/CharacterColorSetter.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/CharacterColorSetter.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/CharacterColorSetter.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/CharacterColorSetter.cs.meta",
+      "guid": "c87dd921489874a95859b0137ba5de53"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/CharacterSpriteSetter.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/CharacterSpriteSetter.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/CharacterSpriteSetter.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/CharacterSpriteSetter.cs.meta",
+      "guid": "31427f11f29c242e1a665046a5d13108"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/CharacterTextConverter.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/CharacterTextConverter.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/CharacterTextConverter.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/CharacterTextConverter.cs.meta",
+      "guid": "7fb17c377ed6c9949ba8085d7b9ac837"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/CharacterViewController.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/CharacterViewController.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/CharacterViewController.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/CharacterViewController.cs.meta",
+      "guid": "7490d53f589c14503a03e3485e2abc45"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/CreditButton.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/CreditButton.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/CreditButton.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/CreditButton.cs.meta",
+      "guid": "eccc52e13a78448509698411e62d3716"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/LanguageButton.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/LanguageButton.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/LanguageButton.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/LanguageButton.cs.meta",
+      "guid": "9509d5a1ae0504c2a85c488392de7e92"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/LanguageSettingButton.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/LanguageSettingButton.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/LanguageSettingButton.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/LanguageSettingButton.cs.meta",
+      "guid": "b6e7a72ac0ecd4d84b879808a0467523"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/MainSceneController.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/MainSceneController.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/MainSceneController.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/MainSceneController.cs.meta",
+      "guid": "40753438aa83380488b65caabee8f692"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/MapController.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/MapController.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/MapController.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/MapController.cs.meta",
+      "guid": "b32e5d253f0b34263ad66356ebcb02b1"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/SettingUI.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/SettingUI.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/SettingUI.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/SettingUI.cs.meta",
+      "guid": "e96ccc9173b5d491fbd0b68d7ba22fdd"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/StageSelectButton.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/StageSelectButton.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/StageSelectButton.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/StageSelectButton.cs.meta",
+      "guid": "e25638232041f4eebab554758b5d7d60"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/StageSelectSceneManager.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/StageSelectSceneManager.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/StageSelectSceneManager.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/StageSelectSceneManager.cs.meta",
+      "guid": "e0932cf380f234869828d126fea49c05"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/SwitchSetter.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/SwitchSetter.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/SwitchSetter.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/SwitchSetter.cs.meta",
+      "guid": "c96c97293d5624ff6bf7b2957aff807d"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/UIController.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/UIController.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/UIController.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/UIController.cs.meta",
+      "guid": "10638d9a946b441799cb4eea08b3ecd0"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/ValueSetter.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/ValueSetter.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/ValueSetter.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/ValueSetter.cs.meta",
+      "guid": "dc58a082032124d738ec2d529c98bbd6"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/ValueSettingButton.cs",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/ValueSettingButton.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager/ValueSettingButton.cs.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager/ValueSettingButton.cs.meta",
+      "guid": "5a59d166959814ce48b7dd4c84baaaf8"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene/StageSelectSceneManager.meta",
+      "new": "Assets/Scripts/Menu/StageSelectSceneManager.meta",
+      "guid": "d7d4949218bd44711a083725e49279c0"
+    },
+    {
+      "old": "Assets/01.Scripts/MainScene.meta",
+      "new": "Assets/Scripts/Menu.meta",
+      "guid": "f1c0fea7070b6463b95bc7dbb14a02e8"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/GameManager/FadeManager.cs",
+      "new": "Assets/Scripts/Services/GameManager/FadeManager.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/GameManager/FadeManager.cs.meta",
+      "new": "Assets/Scripts/Services/GameManager/FadeManager.cs.meta",
+      "guid": "739080fb73d124f59a93d19c063eda31"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/GameManager/GameManager.cs",
+      "new": "Assets/Scripts/Services/GameManager/GameManager.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/GameManager/GameManager.cs.meta",
+      "new": "Assets/Scripts/Services/GameManager/GameManager.cs.meta",
+      "guid": "3f7231f7dfa314d0ebf5c1ced00a39f9"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/GameManager/SoundManager.cs",
+      "new": "Assets/Scripts/Services/GameManager/SoundManager.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/GameManager/SoundManager.cs.meta",
+      "new": "Assets/Scripts/Services/GameManager/SoundManager.cs.meta",
+      "guid": "e0eba6e28f5b5408ba9b25be4309134f"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/GameManager/TouchManager.cs",
+      "new": "Assets/Scripts/Services/GameManager/TouchManager.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/GameManager/TouchManager.cs.meta",
+      "new": "Assets/Scripts/Services/GameManager/TouchManager.cs.meta",
+      "guid": "96a754a9eb146490982ef3eca5c9ac1a"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/GameManager.meta",
+      "new": "Assets/Scripts/Services/GameManager.meta",
+      "guid": "adbd98938f7c94dfa9a255958a755aaa"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/AudioClips.cs",
+      "new": "Assets/Scripts/Services/System/AudioClips.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/AudioClips.cs.meta",
+      "new": "Assets/Scripts/Services/System/AudioClips.cs.meta",
+      "guid": "df98f221deba8485c88660f2233a93e9"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/ExtensionMethods.cs",
+      "new": "Assets/Scripts/Services/System/ExtensionMethods.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/ExtensionMethods.cs.meta",
+      "new": "Assets/Scripts/Services/System/ExtensionMethods.cs.meta",
+      "guid": "7fc6fa3a9c8d24342be28dd70b646678"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/JsonReader.cs",
+      "new": "Assets/Scripts/Services/System/JsonReader.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/JsonReader.cs.meta",
+      "new": "Assets/Scripts/Services/System/JsonReader.cs.meta",
+      "guid": "5e6c66740467a452eb29785b6e91d20b"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/Singleton.cs",
+      "new": "Assets/Scripts/Services/System/Singleton.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/Singleton.cs.meta",
+      "new": "Assets/Scripts/Services/System/Singleton.cs.meta",
+      "guid": "c4ceb542a0647854f91ef9b809133d5b"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/UniEvent.cs",
+      "new": "Assets/Scripts/Services/System/UniEvent.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/UniEvent.cs.meta",
+      "new": "Assets/Scripts/Services/System/UniEvent.cs.meta",
+      "guid": "ef3640c0438466e4b81908efd6b9f671"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/YieldInstructionCache.cs",
+      "new": "Assets/Scripts/Services/System/YieldInstructionCache.cs",
+      "guid": null
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System/YieldInstructionCache.cs.meta",
+      "new": "Assets/Scripts/Services/System/YieldInstructionCache.cs.meta",
+      "guid": "3fc234a9cddb74c2eaa3298d31488862"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers/System.meta",
+      "new": "Assets/Scripts/Services/System.meta",
+      "guid": "85aa82f7805784b58b2b834550336be9"
+    },
+    {
+      "old": "Assets/01.Scripts/Managers.meta",
+      "new": "Assets/Scripts/Services.meta",
+      "guid": "4bf1cc89c863340c6b64c5a91e924851"
+    },
+    {
+      "old": "Assets/01.Scripts/Object.meta",
+      "new": "Assets/Scripts/Object.meta",
+      "guid": "1fe256ea047144749aa0f3665bea3dce"
+    },
+    {
+      "old": "Assets/01.Scripts.meta",
+      "new": "Assets/Scripts.meta",
+      "guid": "489e13ecef00a4438a4a12f22bd09aa5"
+    },
+    {
+      "old": "Assets/02.Sprites/cursordashICON.png",
+      "new": "Assets/Art/UI/Branding/cursordashICON.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/cursordashICON.png.meta",
+      "new": "Assets/Art/UI/Branding/cursordashICON.png.meta",
+      "guid": "dce3b14fc20914853a070af316fc409b"
+    },
+    {
+      "old": "Assets/02.Sprites/joystick_IN.png",
+      "new": "Assets/Art/UI/Controls/joystick_IN.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/joystick_IN.png.meta",
+      "new": "Assets/Art/UI/Controls/joystick_IN.png.meta",
+      "guid": "50c1771f9f05d4cad88c1f9314e63aff"
+    },
+    {
+      "old": "Assets/02.Sprites/joystick_OUT.png",
+      "new": "Assets/Art/UI/Controls/joystick_OUT.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/joystick_OUT.png.meta",
+      "new": "Assets/Art/UI/Controls/joystick_OUT.png.meta",
+      "guid": "f5e9db3dc44594572baebbca4ff3e214"
+    },
+    {
+      "old": "Assets/02.Sprites/Lock_Icon.png",
+      "new": "Assets/Art/UI/Icons/Lock_Icon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Lock_Icon.png.meta",
+      "new": "Assets/Art/UI/Icons/Lock_Icon.png.meta",
+      "guid": "e3ab217a5f4b14110ad33d81655997f1"
+    },
+    {
+      "old": "Assets/02.Sprites/Logo.png",
+      "new": "Assets/Art/UI/Branding/Logo.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Logo.png.meta",
+      "new": "Assets/Art/UI/Branding/Logo.png.meta",
+      "guid": "f8abf33bd82f6b742a3716e6bce57786"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/00_Arrow.png",
+      "new": "Assets/Art/Characters/Variants/#000000/00_Arrow.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/00_Arrow.png.meta",
+      "new": "Assets/Art/Characters/Variants/#000000/00_Arrow.png.meta",
+      "guid": "0d3b48a1d5b1f4b9d8a81bc18d160be9"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/01_square.png",
+      "new": "Assets/Art/Characters/Variants/#000000/01_square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/01_square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#000000/01_square.png.meta",
+      "guid": "edd2b5779e8ea44ab81bb29684208982"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/02_Circle.png",
+      "new": "Assets/Art/Characters/Variants/#000000/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/02_Circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#000000/02_Circle.png.meta",
+      "guid": "cee5ee98bdf834aa9b565eeff4fdcbc8"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/03_triangle.png",
+      "new": "Assets/Art/Characters/Variants/#000000/03_triangle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/03_triangle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#000000/03_triangle.png.meta",
+      "guid": "80c4af1e1bebb4e65828e24647280a6f"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/04_Pentagon.png",
+      "new": "Assets/Art/Characters/Variants/#000000/04_Pentagon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/04_Pentagon.png.meta",
+      "new": "Assets/Art/Characters/Variants/#000000/04_Pentagon.png.meta",
+      "guid": "ef746274b870346a8b93e52d8fc04065"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/05_Diamond.png",
+      "new": "Assets/Art/Characters/Variants/#000000/05_Diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/05_Diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#000000/05_Diamond.png.meta",
+      "guid": "b1ebeaaef33194f3dba3de628c3c0d1d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/06_setting.png",
+      "new": "Assets/Art/Characters/Variants/#000000/06_setting.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/06_setting.png.meta",
+      "new": "Assets/Art/Characters/Variants/#000000/06_setting.png.meta",
+      "guid": "8edac3fcfc1c54648b42239709ccc1a8"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/07_Perforated square.png",
+      "new": "Assets/Art/Characters/Variants/#000000/07_Perforated square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/07_Perforated square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#000000/07_Perforated square.png.meta",
+      "guid": "524a34505085249a2b7c56860ea52e65"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/08_Perforated circle.png",
+      "new": "Assets/Art/Characters/Variants/#000000/08_Perforated circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/08_Perforated circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#000000/08_Perforated circle.png.meta",
+      "guid": "731c5b9ef31c341dd8d65a82304b4ae7"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/09_A crooked diamond.png",
+      "new": "Assets/Art/Characters/Variants/#000000/09_A crooked diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000/09_A crooked diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#000000/09_A crooked diamond.png.meta",
+      "guid": "1edec471908744b7aa98333675bb5427"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#000000.meta",
+      "new": "Assets/Art/Characters/Variants/#000000.meta",
+      "guid": "00b5546bdf5ca4ca4a5f054edea4ecfb"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/00_Arrow.png",
+      "new": "Assets/Art/Characters/Variants/#00A99D/00_Arrow.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/00_Arrow.png.meta",
+      "new": "Assets/Art/Characters/Variants/#00A99D/00_Arrow.png.meta",
+      "guid": "1bfd8bc28981d4783abeaeff58dcf700"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/01_square.png",
+      "new": "Assets/Art/Characters/Variants/#00A99D/01_square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/01_square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#00A99D/01_square.png.meta",
+      "guid": "72f6c2d245d03418aa621da494621c59"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/02_Circle.png",
+      "new": "Assets/Art/Characters/Variants/#00A99D/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/02_Circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#00A99D/02_Circle.png.meta",
+      "guid": "849caeef2f74746c39e2bb9344fcb2d2"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/03_triangle.png",
+      "new": "Assets/Art/Characters/Variants/#00A99D/03_triangle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/03_triangle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#00A99D/03_triangle.png.meta",
+      "guid": "245fbfe3c8b3a4f5a90bd1d747aab457"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/04_Pentagon.png",
+      "new": "Assets/Art/Characters/Variants/#00A99D/04_Pentagon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/04_Pentagon.png.meta",
+      "new": "Assets/Art/Characters/Variants/#00A99D/04_Pentagon.png.meta",
+      "guid": "81a8f624d64b142c3b2cc63b9b3742d4"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/05_Diamond.png",
+      "new": "Assets/Art/Characters/Variants/#00A99D/05_Diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/05_Diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#00A99D/05_Diamond.png.meta",
+      "guid": "0ebfa2d146ee34e53a5384de2ed7ae67"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/06_Setting.png",
+      "new": "Assets/Art/Characters/Variants/#00A99D/06_Setting.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/06_Setting.png.meta",
+      "new": "Assets/Art/Characters/Variants/#00A99D/06_Setting.png.meta",
+      "guid": "61b6c184267544e82987254fa280bfce"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/07_Perforated square.png",
+      "new": "Assets/Art/Characters/Variants/#00A99D/07_Perforated square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/07_Perforated square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#00A99D/07_Perforated square.png.meta",
+      "guid": "2ab16a79ed7ed4eaab7c26e921cd04a2"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/08_Perforated circle.png",
+      "new": "Assets/Art/Characters/Variants/#00A99D/08_Perforated circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/08_Perforated circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#00A99D/08_Perforated circle.png.meta",
+      "guid": "48fc9769765da49718b16ac7a4960bfb"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/09_A crooked diamond.png",
+      "new": "Assets/Art/Characters/Variants/#00A99D/09_A crooked diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D/09_A crooked diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#00A99D/09_A crooked diamond.png.meta",
+      "guid": "0a393ee3ca0c6433f8cf630db6c8151f"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#00A99D.meta",
+      "new": "Assets/Art/Characters/Variants/#00A99D.meta",
+      "guid": "1b6b1635e031142878696073d8bcee87"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/00_Arrow.png",
+      "new": "Assets/Art/Characters/Variants/#2E3192/00_Arrow.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/00_Arrow.png.meta",
+      "new": "Assets/Art/Characters/Variants/#2E3192/00_Arrow.png.meta",
+      "guid": "7d30dde67f10240798c1f41002f93f69"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/01_square.png",
+      "new": "Assets/Art/Characters/Variants/#2E3192/01_square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/01_square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#2E3192/01_square.png.meta",
+      "guid": "8316825cb040c4e319af9ea84a77a083"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/02_Circle.png",
+      "new": "Assets/Art/Characters/Variants/#2E3192/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/02_Circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#2E3192/02_Circle.png.meta",
+      "guid": "4c657f7d246dd4584a2e81d169967986"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/03_triangle.png",
+      "new": "Assets/Art/Characters/Variants/#2E3192/03_triangle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/03_triangle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#2E3192/03_triangle.png.meta",
+      "guid": "72b4718378fd24d0599108d81ab74a5b"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/04_Pentagon.png",
+      "new": "Assets/Art/Characters/Variants/#2E3192/04_Pentagon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/04_Pentagon.png.meta",
+      "new": "Assets/Art/Characters/Variants/#2E3192/04_Pentagon.png.meta",
+      "guid": "551a0a279c51c4debb2e51b4beca4107"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/05_Diamond.png",
+      "new": "Assets/Art/Characters/Variants/#2E3192/05_Diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/05_Diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#2E3192/05_Diamond.png.meta",
+      "guid": "0483a968254204f318712cd63573de8c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/06_Setting.png",
+      "new": "Assets/Art/Characters/Variants/#2E3192/06_Setting.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/06_Setting.png.meta",
+      "new": "Assets/Art/Characters/Variants/#2E3192/06_Setting.png.meta",
+      "guid": "4d2beb3f937694259bb7d84ec70ec4cf"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/07_Perforated square.png",
+      "new": "Assets/Art/Characters/Variants/#2E3192/07_Perforated square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/07_Perforated square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#2E3192/07_Perforated square.png.meta",
+      "guid": "0aaf6dd71c2464413a2886234a607afa"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/08_Perforated circle.png",
+      "new": "Assets/Art/Characters/Variants/#2E3192/08_Perforated circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/08_Perforated circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#2E3192/08_Perforated circle.png.meta",
+      "guid": "9be3be7c093494f4fb9333d11e7f9cbf"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/09_A crooked diamond.png",
+      "new": "Assets/Art/Characters/Variants/#2E3192/09_A crooked diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192/09_A crooked diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#2E3192/09_A crooked diamond.png.meta",
+      "guid": "5dd981ceccbfb40d090c8da8d748786a"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#2E3192.meta",
+      "new": "Assets/Art/Characters/Variants/#2E3192.meta",
+      "guid": "35361d92f71af48318a13a6e3bd47274"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/00_Arrow.png",
+      "new": "Assets/Art/Characters/Variants/#39B54A/00_Arrow.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/00_Arrow.png.meta",
+      "new": "Assets/Art/Characters/Variants/#39B54A/00_Arrow.png.meta",
+      "guid": "64c52ae6fe64f474fa1b06e03965376c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/01_square.png",
+      "new": "Assets/Art/Characters/Variants/#39B54A/01_square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/01_square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#39B54A/01_square.png.meta",
+      "guid": "6d1e84aea13aa47fbb67be45db7a346f"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/02_Circle.png",
+      "new": "Assets/Art/Characters/Variants/#39B54A/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/02_Circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#39B54A/02_Circle.png.meta",
+      "guid": "4c151584d5bd14c80956ed69f475f99a"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/03_triangle.png",
+      "new": "Assets/Art/Characters/Variants/#39B54A/03_triangle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/03_triangle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#39B54A/03_triangle.png.meta",
+      "guid": "786c481137cc24992901c0de9fa9b52e"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/04_Pentagon.png",
+      "new": "Assets/Art/Characters/Variants/#39B54A/04_Pentagon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/04_Pentagon.png.meta",
+      "new": "Assets/Art/Characters/Variants/#39B54A/04_Pentagon.png.meta",
+      "guid": "dd2d3e122c2f348eaafc34dadfb0ce65"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/05_Diamond.png",
+      "new": "Assets/Art/Characters/Variants/#39B54A/05_Diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/05_Diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#39B54A/05_Diamond.png.meta",
+      "guid": "32121467521424498959d16de6a6898a"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/06_Setting.png",
+      "new": "Assets/Art/Characters/Variants/#39B54A/06_Setting.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/06_Setting.png.meta",
+      "new": "Assets/Art/Characters/Variants/#39B54A/06_Setting.png.meta",
+      "guid": "e926ae74e2224436e82b37da446dfcc4"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/07_Perforated square.png",
+      "new": "Assets/Art/Characters/Variants/#39B54A/07_Perforated square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/07_Perforated square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#39B54A/07_Perforated square.png.meta",
+      "guid": "62759c0693e304d53a21652360755285"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/08_Perforated circle.png",
+      "new": "Assets/Art/Characters/Variants/#39B54A/08_Perforated circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/08_Perforated circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#39B54A/08_Perforated circle.png.meta",
+      "guid": "32c66896c27e94b23b4c4bf3307ab89c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/09_A crooked diamond.png",
+      "new": "Assets/Art/Characters/Variants/#39B54A/09_A crooked diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A/09_A crooked diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#39B54A/09_A crooked diamond.png.meta",
+      "guid": "a92eaf48d2570456ea6951bdcdbb1aca"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#39B54A.meta",
+      "new": "Assets/Art/Characters/Variants/#39B54A.meta",
+      "guid": "8aaee739bc8f14740824c8efe84e1631"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/00_Arrow.png",
+      "new": "Assets/Art/Characters/Variants/#662D91/00_Arrow.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/00_Arrow.png.meta",
+      "new": "Assets/Art/Characters/Variants/#662D91/00_Arrow.png.meta",
+      "guid": "40ee34beb34ce44fead10017edd3873e"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/01_square.png",
+      "new": "Assets/Art/Characters/Variants/#662D91/01_square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/01_square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#662D91/01_square.png.meta",
+      "guid": "f3901ddaedaa54d3f8b7ad046f5aae2c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/02_Circle.png",
+      "new": "Assets/Art/Characters/Variants/#662D91/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/02_Circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#662D91/02_Circle.png.meta",
+      "guid": "acc8d745408694481bdf0c23bdcb4eb1"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/03_triangle.png",
+      "new": "Assets/Art/Characters/Variants/#662D91/03_triangle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/03_triangle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#662D91/03_triangle.png.meta",
+      "guid": "0665e3db91928452090084cbb5585b3d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/04_Pentagon.png",
+      "new": "Assets/Art/Characters/Variants/#662D91/04_Pentagon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/04_Pentagon.png.meta",
+      "new": "Assets/Art/Characters/Variants/#662D91/04_Pentagon.png.meta",
+      "guid": "2e9dd2e9aaacf4c43bd4c6cafb4c1e17"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/05_Diamond.png",
+      "new": "Assets/Art/Characters/Variants/#662D91/05_Diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/05_Diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#662D91/05_Diamond.png.meta",
+      "guid": "3d8ded137ac9849f6baf6a939f7ed2ba"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/06_Setting.png",
+      "new": "Assets/Art/Characters/Variants/#662D91/06_Setting.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/06_Setting.png.meta",
+      "new": "Assets/Art/Characters/Variants/#662D91/06_Setting.png.meta",
+      "guid": "13a91f9bb1ad943bea8f7347aa3b7419"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/07_Perforated square.png",
+      "new": "Assets/Art/Characters/Variants/#662D91/07_Perforated square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/07_Perforated square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#662D91/07_Perforated square.png.meta",
+      "guid": "45d3a0daf00ce4b42b6e8babb4ed67e1"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/08_Perforated circle.png",
+      "new": "Assets/Art/Characters/Variants/#662D91/08_Perforated circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/08_Perforated circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#662D91/08_Perforated circle.png.meta",
+      "guid": "a5e3ccdd2820e4db184df913efbcbb77"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/09_A crooked diamond.png",
+      "new": "Assets/Art/Characters/Variants/#662D91/09_A crooked diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91/09_A crooked diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#662D91/09_A crooked diamond.png.meta",
+      "guid": "f42d9aba673904c42b123c130c29f7bd"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#662D91.meta",
+      "new": "Assets/Art/Characters/Variants/#662D91.meta",
+      "guid": "e31baf4ccccaa442689eb765bf9675fb"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/00_Arrow.png",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/00_Arrow.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/00_Arrow.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/00_Arrow.png.meta",
+      "guid": "3a6ebc538b626402a9f85d68dd1e8dad"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/01_square.png",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/01_square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/01_square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/01_square.png.meta",
+      "guid": "5fb663a93cf0b4d958beebe392da0da0"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/02_Circle.png",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/02_Circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/02_Circle.png.meta",
+      "guid": "b10c9b3b03d084484a03b9837b08cf42"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/03_triangle.png",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/03_triangle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/03_triangle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/03_triangle.png.meta",
+      "guid": "96cd130faeeed4d80a9df3c25a43d192"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/04_Pentagon.png",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/04_Pentagon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/04_Pentagon.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/04_Pentagon.png.meta",
+      "guid": "6bae688e9c2f8477f96efa47b32e4043"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/05_Diamond.png",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/05_Diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/05_Diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/05_Diamond.png.meta",
+      "guid": "26d2adf7856c94955a145ec56592e2a7"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/06_Setting.png",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/06_Setting.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/06_Setting.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/06_Setting.png.meta",
+      "guid": "60172ebb6901249609238ec9354b4e13"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/07_Perforated square.png",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/07_Perforated square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/07_Perforated square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/07_Perforated square.png.meta",
+      "guid": "b8ea5f49f5b774a038cd7d99e6da1c61"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/08_Perforated circle.png",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/08_Perforated circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/08_Perforated circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/08_Perforated circle.png.meta",
+      "guid": "268f85a39cbcf40a2ba0a6b52eedb21d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/09_A crooked diamond.png",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/09_A crooked diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24/09_A crooked diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1C24/09_A crooked diamond.png.meta",
+      "guid": "ec05fba4307c648c5a91183340ec1fac"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1C24.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1C24.meta",
+      "guid": "45a0aaea3a1b4406e86ef0d2b342cd97"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/00_Arrow.png",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/00_Arrow.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/00_Arrow.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/00_Arrow.png.meta",
+      "guid": "899c0b499c1e14fc58849a8af3c29316"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/01_square.png",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/01_square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/01_square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/01_square.png.meta",
+      "guid": "626f7e08257b74d22b83331fab2b5a38"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/02_Circle.png",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/02_Circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/02_Circle.png.meta",
+      "guid": "dd5250e622f70429fae564555870f633"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/03_triangle.png",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/03_triangle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/03_triangle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/03_triangle.png.meta",
+      "guid": "b08943755560b4a6ba28b3228d25b11e"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/04_Pentagon.png",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/04_Pentagon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/04_Pentagon.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/04_Pentagon.png.meta",
+      "guid": "467963c0470b641f9b5c297ca87dfdcc"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/05_Diamond.png",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/05_Diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/05_Diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/05_Diamond.png.meta",
+      "guid": "f740c35b461e34d42a72230ea54a0193"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/06_Setting.png",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/06_Setting.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/06_Setting.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/06_Setting.png.meta",
+      "guid": "2334fdef7e0ff4e6a93b3b95b03daac3"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/07_Perforated square.png",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/07_Perforated square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/07_Perforated square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/07_Perforated square.png.meta",
+      "guid": "f62f60ecf368c41cbb8ae074d8a4c2d5"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/08_Perforated circle.png",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/08_Perforated circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/08_Perforated circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/08_Perforated circle.png.meta",
+      "guid": "159d064ac0349481084e72981386767c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/09_A crooked diamond.png",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/09_A crooked diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79/09_A crooked diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1E79/09_A crooked diamond.png.meta",
+      "guid": "ac099e6d51d8240db8c4404116a9c5bc"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#ED1E79.meta",
+      "new": "Assets/Art/Characters/Variants/#ED1E79.meta",
+      "guid": "731689b1351da4294b157b5ea80b1553"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/00_Arrow.png",
+      "new": "Assets/Art/Characters/Variants/#F15A24/00_Arrow.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/00_Arrow.png.meta",
+      "new": "Assets/Art/Characters/Variants/#F15A24/00_Arrow.png.meta",
+      "guid": "254c0d543712a4ad1bb7c35cf3f71a8c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/01_square.png",
+      "new": "Assets/Art/Characters/Variants/#F15A24/01_square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/01_square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#F15A24/01_square.png.meta",
+      "guid": "4ae70790642bc43b7b921929e97d6369"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/02_Circle.png",
+      "new": "Assets/Art/Characters/Variants/#F15A24/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/02_Circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#F15A24/02_Circle.png.meta",
+      "guid": "2944d66496bab4c74a5a9dbc5cb9d4c1"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/03_triangle.png",
+      "new": "Assets/Art/Characters/Variants/#F15A24/03_triangle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/03_triangle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#F15A24/03_triangle.png.meta",
+      "guid": "4d0e19c24e68449efb64534e54b60aad"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/04_Pentagon.png",
+      "new": "Assets/Art/Characters/Variants/#F15A24/04_Pentagon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/04_Pentagon.png.meta",
+      "new": "Assets/Art/Characters/Variants/#F15A24/04_Pentagon.png.meta",
+      "guid": "21b2c9a7831f2471d928e05eae932590"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/05_Diamond.png",
+      "new": "Assets/Art/Characters/Variants/#F15A24/05_Diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/05_Diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#F15A24/05_Diamond.png.meta",
+      "guid": "96a745a3218da4659addcc18f10e3256"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/06_Setting.png",
+      "new": "Assets/Art/Characters/Variants/#F15A24/06_Setting.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/06_Setting.png.meta",
+      "new": "Assets/Art/Characters/Variants/#F15A24/06_Setting.png.meta",
+      "guid": "f9557323c5f2842e98f4099e0e8a404a"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/07_Perforated square.png",
+      "new": "Assets/Art/Characters/Variants/#F15A24/07_Perforated square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/07_Perforated square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#F15A24/07_Perforated square.png.meta",
+      "guid": "fb5aab64c1dc3425eb87a7d7a9344db9"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/08_Perforated circle.png",
+      "new": "Assets/Art/Characters/Variants/#F15A24/08_Perforated circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/08_Perforated circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#F15A24/08_Perforated circle.png.meta",
+      "guid": "34475a92b370b41bd8be638d323c7a39"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/09_A crooked diamond.png",
+      "new": "Assets/Art/Characters/Variants/#F15A24/09_A crooked diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24/09_A crooked diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#F15A24/09_A crooked diamond.png.meta",
+      "guid": "4d0d17bff7e2c4f809b1ac1ba95e6745"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#F15A24.meta",
+      "new": "Assets/Art/Characters/Variants/#F15A24.meta",
+      "guid": "08e6a03d2049940b6b8da92bcda8ff6a"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/00_Arrow.png",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/00_Arrow.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/00_Arrow.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/00_Arrow.png.meta",
+      "guid": "232082a51bb9d4ea3812eab72101190c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/01_square.png",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/01_square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/01_square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/01_square.png.meta",
+      "guid": "2f4a30706d94646a89cb2a0b74e3c92d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/02_Circle.png",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/02_Circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/02_Circle.png.meta",
+      "guid": "ed357023dda764d70a274b1fc14c64ea"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/03_triangle.png",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/03_triangle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/03_triangle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/03_triangle.png.meta",
+      "guid": "f4b84bf3d9ba24222a414d3da95991e0"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/04_Pentagon.png",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/04_Pentagon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/04_Pentagon.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/04_Pentagon.png.meta",
+      "guid": "9e3869bdb534e4f519c1bc63e58f2b9e"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/05_Diamond.png",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/05_Diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/05_Diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/05_Diamond.png.meta",
+      "guid": "0be30d5b9e947475aa2c09c48f7c6a8f"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/06_Setting.png",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/06_Setting.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/06_Setting.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/06_Setting.png.meta",
+      "guid": "ae436c38dbdac4f518864c3ebd8838d3"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/07_Perforated square.png",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/07_Perforated square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/07_Perforated square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/07_Perforated square.png.meta",
+      "guid": "4bb973df413214c4fa81fa117d16154c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/08_Perforated circle.png",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/08_Perforated circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/08_Perforated circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/08_Perforated circle.png.meta",
+      "guid": "4cfc847db78d24a9d9c7e50464465a1b"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/09_A crooked diamond.png",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/09_A crooked diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21/09_A crooked diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FCEE21/09_A crooked diamond.png.meta",
+      "guid": "4caaa28df092340f9aa101837ffe5d20"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FCEE21.meta",
+      "new": "Assets/Art/Characters/Variants/#FCEE21.meta",
+      "guid": "105d09a03500a4206a216d900f361187"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/00_Arrow.png",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/00_Arrow.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/00_Arrow.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/00_Arrow.png.meta",
+      "guid": "17766b6fff7a84c0a8b7c87e07fc744e"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/01_square.png",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/01_square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/01_square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/01_square.png.meta",
+      "guid": "dfe6f3a6556d740b196a8737f853db26"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/02_Circle.png",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/02_Circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/02_Circle.png.meta",
+      "guid": "098419ee5a567c2449c15ac4281a0975"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/03_triangle.png",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/03_triangle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/03_triangle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/03_triangle.png.meta",
+      "guid": "7ad0b4b63f02a40d0a77183cdd12d141"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/04_Pentagon.png",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/04_Pentagon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/04_Pentagon.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/04_Pentagon.png.meta",
+      "guid": "675334345da144f82abeced73a12efb7"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/05_Diamond.png",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/05_Diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/05_Diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/05_Diamond.png.meta",
+      "guid": "4616c765fb6864714a94265aad13db95"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/06_Setting.png",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/06_Setting.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/06_Setting.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/06_Setting.png.meta",
+      "guid": "22e9fd42dab2a4e90b4572005dcb2a17"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/07_Perforated square.png",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/07_Perforated square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/07_Perforated square.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/07_Perforated square.png.meta",
+      "guid": "08f937adde23a4fab8944bd07c5e6981"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/08_Perforated circle.png",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/08_Perforated circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/08_Perforated circle.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/08_Perforated circle.png.meta",
+      "guid": "1ec49acd5a3154e109bd90edb42b396e"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/09_A crooked diamond.png",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/09_A crooked diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF/09_A crooked diamond.png.meta",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF/09_A crooked diamond.png.meta",
+      "guid": "17d96630751d44f2687c263c0214341d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/#FFFFFF.meta",
+      "new": "Assets/Art/Characters/Variants/#FFFFFF.meta",
+      "guid": "a699450d33249463b84df05ef0f5b57b"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/Customize/Character_color.png",
+      "new": "Assets/Art/UI/CharacterSelect/Customize/Character_color.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/Customize/Character_color.png.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Customize/Character_color.png.meta",
+      "guid": "75f8c2b360d4d5548b25db958852de08"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/Customize/Character_color_lock_effect.png",
+      "new": "Assets/Art/UI/CharacterSelect/Customize/Character_color_lock_effect.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/Customize/Character_color_lock_effect.png.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Customize/Character_color_lock_effect.png.meta",
+      "guid": "82f38b006be9d4d42b8e47ea612f272b"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/Customize/Character_type.png",
+      "new": "Assets/Art/UI/CharacterSelect/Customize/Character_type.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/Customize/Character_type.png.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Customize/Character_type.png.meta",
+      "guid": "1d4c03fb04e5ee848b2ee956d7783a75"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/Customize/Character_type_lock_effect.png",
+      "new": "Assets/Art/UI/CharacterSelect/Customize/Character_type_lock_effect.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/Customize/Character_type_lock_effect.png.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Customize/Character_type_lock_effect.png.meta",
+      "guid": "36f63addebc05d940bb4043bec92537b"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor/Customize.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Customize.meta",
+      "guid": "8801d7e8ee17d4c49b9c82e78ef17d97"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Charactor.meta",
+      "new": "Assets/Art/Characters/Variants.meta",
+      "guid": "f3cd3fd373d1c44f5bba141a205fe14d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Number/Number_0~9.png",
+      "new": "Assets/Art/UI/Numbers/Number_0~9.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Number/Number_0~9.png.meta",
+      "new": "Assets/Art/UI/Numbers/Number_0~9.png.meta",
+      "guid": "324075620818d441fb8f2a619f91d7db"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Number.meta",
+      "new": "Assets/Art/UI/Numbers.meta",
+      "guid": "d0b13ba15913e4e138b1d183422aeedd"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Credit/CLOSEBUTTON.png",
+      "new": "Assets/Art/UI/Settings/Credit/CLOSEBUTTON.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Credit/CLOSEBUTTON.png.meta",
+      "new": "Assets/Art/UI/Settings/Credit/CLOSEBUTTON.png.meta",
+      "guid": "e1b656484cf7c1f429a118ba4c6b2503"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Credit/Ui_Credit_All.png",
+      "new": "Assets/Art/UI/Settings/Credit/Ui_Credit_All.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Credit/Ui_Credit_All.png.meta",
+      "new": "Assets/Art/UI/Settings/Credit/Ui_Credit_All.png.meta",
+      "guid": "4777a47598565bd4f8ae8155d30bf818"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Credit/Ui_Credit_Back.png",
+      "new": "Assets/Art/UI/Settings/Credit/Ui_Credit_Back.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Credit/Ui_Credit_Back.png.meta",
+      "new": "Assets/Art/UI/Settings/Credit/Ui_Credit_Back.png.meta",
+      "guid": "17b76d8fbd9465047ba820b573c14a5c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Credit/Ui_Credit_front.png",
+      "new": "Assets/Art/UI/Settings/Credit/Ui_Credit_front.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Credit/Ui_Credit_front.png.meta",
+      "new": "Assets/Art/UI/Settings/Credit/Ui_Credit_front.png.meta",
+      "guid": "d62f54e458549ac478ae8db4735513d7"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Credit/_Example.png",
+      "new": "Assets/Art/UI/Settings/Credit/_Example.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Credit/_Example.png.meta",
+      "new": "Assets/Art/UI/Settings/Credit/_Example.png.meta",
+      "guid": "ba68ff5b7e61cf94d9f526b6efd32f4a"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Credit.meta",
+      "new": "Assets/Art/UI/Settings/Credit.meta",
+      "guid": "a4c44091598d6074481742e847b7d292"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Sample.png",
+      "new": "Assets/Art/UI/Settings/Sample.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Sample.png.meta",
+      "new": "Assets/Art/UI/Settings/Sample.png.meta",
+      "guid": "5b699909447cb9e44a109f0c25cc14d0"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/On Off/Ui_Center_Off_Activation.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/On Off/Ui_Center_Off_Activation.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/On Off/Ui_Center_Off_Activation.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/On Off/Ui_Center_Off_Activation.png.meta",
+      "guid": "30946320004945347892ea4f0f27c910"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/On Off/Ui_Center_Off_Not Activated.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/On Off/Ui_Center_Off_Not Activated.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/On Off/Ui_Center_Off_Not Activated.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/On Off/Ui_Center_Off_Not Activated.png.meta",
+      "guid": "e9d67672173ab4a41a2d2d562383d786"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/On Off/Ui_Center_On_Activation.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/On Off/Ui_Center_On_Activation.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/On Off/Ui_Center_On_Activation.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/On Off/Ui_Center_On_Activation.png.meta",
+      "guid": "583ed69ebdd1afb4788b2b3157998809"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/On Off/Ui_Center_On_Not Activation.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/On Off/Ui_Center_On_Not Activation.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/On Off/Ui_Center_On_Not Activation.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/On Off/Ui_Center_On_Not Activation.png.meta",
+      "guid": "0bd5ee3bb4c6d2049ae8de5d0800b484"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/On Off.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/On Off.meta",
+      "guid": "0b1692faae5c2fe4cb56ff8f2db70f79"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/UI_background Sound/Ui_Center_background sound.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/UI_background Sound/Ui_Center_background sound.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/UI_background Sound/Ui_Center_background sound.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/UI_background Sound/Ui_Center_background sound.png.meta",
+      "guid": "6090879673d7655488cc5533bfa7633e"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/UI_background Sound/Ui_Center_background sound_Off.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/UI_background Sound/Ui_Center_background sound_Off.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/UI_background Sound/Ui_Center_background sound_Off.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/UI_background Sound/Ui_Center_background sound_Off.png.meta",
+      "guid": "28dc7e61ce161b04f900b850bc61228c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/UI_background Sound.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/UI_background Sound.meta",
+      "guid": "361a54208dc7d4346b6287edc50f2081"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_Center_Minus volume.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_Center_Minus volume.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_Center_Minus volume.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_Center_Minus volume.png.meta",
+      "guid": "1e0d498120d87fb4787b448303b1aaf8"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_Center_Plus volume.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_Center_Plus volume.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_Center_Plus volume.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_Center_Plus volume.png.meta",
+      "guid": "f1598c4c8dbcf64498d668a3c1d107a3"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_Center_Volume phase 1.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_Center_Volume phase 1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_Center_Volume phase 1.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_Center_Volume phase 1.png.meta",
+      "guid": "787c93b66a3132f4cb9025edfa72f4bf"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_lighting century/Ui_Center_lighting century.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_lighting century/Ui_Center_lighting century.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_lighting century/Ui_Center_lighting century.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_lighting century/Ui_Center_lighting century.png.meta",
+      "guid": "c1b6c89e56fee3b4cb2220c5c3d5dbf6"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_lighting century/Ui_Center_lighting century_Off.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_lighting century/Ui_Center_lighting century_Off.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_lighting century/Ui_Center_lighting century_Off.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_lighting century/Ui_Center_lighting century_Off.png.meta",
+      "guid": "71d83a87bb3753043af86bd6130edb6d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_lighting century.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_lighting century.meta",
+      "guid": "63091dd7261867c42b7fe07e5bc2e572"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_Sound effect/Ui_Center_Sound effect.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_Sound effect/Ui_Center_Sound effect.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_Sound effect/Ui_Center_Sound effect.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_Sound effect/Ui_Center_Sound effect.png.meta",
+      "guid": "71b12f4cca7592f4e8aed16991a961bf"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_Sound effect/Ui_Center_Sound effect_Off.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_Sound effect/Ui_Center_Sound effect_Off.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_Sound effect/Ui_Center_Sound effect_Off.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_Sound effect/Ui_Center_Sound effect_Off.png.meta",
+      "guid": "0440557a55a60214f80002960333fadb"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_Sound effect.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_Sound effect.meta",
+      "guid": "19d5c03859a3d4b4db4658ba9343f413"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_vibrating century/Ui_Center_vibrating century.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_vibrating century/Ui_Center_vibrating century.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_vibrating century/Ui_Center_vibrating century.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_vibrating century/Ui_Center_vibrating century.png.meta",
+      "guid": "400be17f4c3b4444aa9b5c544c608d97"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_vibrating century/Ui_Center_vibrating century_Off.png",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_vibrating century/Ui_Center_vibrating century_Off.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_vibrating century/Ui_Center_vibrating century_Off.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_vibrating century/Ui_Center_vibrating century_Off.png.meta",
+      "guid": "a280c441c03d48143bf885d19e608af1"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center/Ui_vibrating century.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center/Ui_vibrating century.meta",
+      "guid": "415b27bc347b6d746bd28133c57bd4b0"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Center.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Center.meta",
+      "guid": "a7c9843963409fd458289bfcc94e010d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Character 1.png",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Character 1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Character 1.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Character 1.png.meta",
+      "guid": "810d1735dcbb26244b433f974d5f490b"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Character.png",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Character.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Character.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Character.png.meta",
+      "guid": "b5ea38b1b38d1404aa89404b9a72d2e7"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Design.png",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Design.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Design.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Design.png.meta",
+      "guid": "c658dded0eea5ef438872e21565be31c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Main 1.png",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Main 1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Main 1.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Main 1.png.meta",
+      "guid": "61b0a0c8951595340aef1afcddcf5a0c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Main.png",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Main.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Main.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Main.png.meta",
+      "guid": "47a9279042d8c654ebdc034d2b09a005"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Settings 1.png",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Settings 1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Settings 1.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Settings 1.png.meta",
+      "guid": "0b1db2580e919ba4fa76c65872fd2968"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Settings.png",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Settings.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down/Ui_Down_Settings.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Down/Ui_Down_Settings.png.meta",
+      "guid": "33cf7fad18d93d44da67282f8783585b"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Down.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Down.meta",
+      "guid": "eb871a99f279d29429eb1b0d047f2392"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Creator 1.png",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Creator 1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Creator 1.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Creator 1.png.meta",
+      "guid": "c109fec4fbf6a8843ab86b841c1cf330"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Creator.png",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Creator.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Creator.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Creator.png.meta",
+      "guid": "951f1fe8bd9e3e04b9a593f1a4338d7a"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Download page.png",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Download page.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Download page.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Download page.png.meta",
+      "guid": "60331454edc8c3d45a0bcf426138ceb7"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Facebook 1.png",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Facebook 1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Facebook 1.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Facebook 1.png.meta",
+      "guid": "768974e9325f3df43806324e283962a7"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Facebook.png",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Facebook.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Facebook.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Facebook.png.meta",
+      "guid": "7b9a9c79fef9ed04289687670dd97f05"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Language 1.png",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Language 1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top/Ui_Top_Language 1.png.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Top/Ui_Top_Language 1.png.meta",
+      "guid": "a0ffe98d2259b6445bfa7526a23bb32d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings/Ui_Top.meta",
+      "new": "Assets/Art/UI/Settings/Ui_Top.meta",
+      "guid": "641624ce72028084e9ccc6f62abd95f7"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Settings.meta",
+      "new": "Assets/Art/UI/Settings.meta",
+      "guid": "03a302905b458f74e9c47d380e633594"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Background/Cyberpunk_Background.png",
+      "new": "Assets/Art/Backgrounds/Cyberpunk/Remake/Cyberpunk_Background.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Background/Cyberpunk_Background.png.meta",
+      "new": "Assets/Art/Backgrounds/Cyberpunk/Remake/Cyberpunk_Background.png.meta",
+      "guid": "9119e1514ea384423889f193946e2dd7"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Background/Cyberpunk_Background_Flash.png",
+      "new": "Assets/Art/Backgrounds/Cyberpunk/Remake/Cyberpunk_Background_Flash.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Background/Cyberpunk_Background_Flash.png.meta",
+      "new": "Assets/Art/Backgrounds/Cyberpunk/Remake/Cyberpunk_Background_Flash.png.meta",
+      "guid": "5af4148e1d2c44c78b822b07b0cb022c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Background.meta",
+      "new": "Assets/Art/Backgrounds/Cyberpunk/Remake.meta",
+      "guid": "17b0a361c369349b6adc49565422d6fe"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Core/Central.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/Core/Central.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Core/Central.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Core/Central.png.meta",
+      "guid": "ec1d86f235fc243d79d832da2f740f8d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Core/Inside.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/Core/Inside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Core/Inside.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Core/Inside.png.meta",
+      "guid": "6e0e64a9504444d87a004e5859c1bef1"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Core/Outside.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/Core/Outside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Core/Outside.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Core/Outside.png.meta",
+      "guid": "95a19bcb27554417585dfdf102e8715b"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Core/_Example.gif",
+      "new": "Assets/Art/Nodes/Cyberpunk/Core/_Example.gif",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Core/_Example.gif.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Core/_Example.gif.meta",
+      "guid": "f1f0dff4e4a2a406ba98c6728d22f93f"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Core.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Core.meta",
+      "guid": "ed4c6ee19f2f3458384164d4c5fb870f"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_Burst_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_Burst_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_Burst_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_Burst_Sheet.png.meta",
+      "guid": "24c17601a0f3845c5b6d09f04e851973"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_clogging_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_clogging_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_clogging_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_clogging_Sheet.png.meta",
+      "guid": "c4cd4d18461f4456fb0dfe988beedec9"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_AttackNode_Effect/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png.meta",
+      "guid": "69c3548f4a69f46ffb9f5194f2a56c75"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect.meta",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_AttackNode_Effect.meta",
+      "guid": "b2dc2a2653c0a4920af31e8b3233d4b9"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_Core_Effect/Cyberpunk_Core_Effect_Burst_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_Core_Effect/Cyberpunk_Core_Effect_Burst_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_Core_Effect/Cyberpunk_Core_Effect_Burst_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_Core_Effect/Cyberpunk_Core_Effect_Burst_Sheet.png.meta",
+      "guid": "6eaafddb8d1cb46808bb29f39ed8b8d5"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_Core_Effect.meta",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_Core_Effect.meta",
+      "guid": "9cd18b53db5ac4fb68bb2bea558727a4"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_NormalNode_Effect/Cyberpunk_NormalNode_Effect_Burst_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_NormalNode_Effect/Cyberpunk_NormalNode_Effect_Burst_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_NormalNode_Effect/Cyberpunk_NormalNode_Effect_Burst_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_NormalNode_Effect/Cyberpunk_NormalNode_Effect_Burst_Sheet.png.meta",
+      "guid": "d4c7d2938dd994a5e987d107ddd57538"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_NormalNode_Effect/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_NormalNode_Effect/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_NormalNode_Effect/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_NormalNode_Effect/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png.meta",
+      "guid": "e15a448163a934b37ac56224a1e0a1d3"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/Cyberpunk_NormalNode_Effect.meta",
+      "new": "Assets/VFX/Cyberpunk/Remake/Cyberpunk_NormalNode_Effect.meta",
+      "guid": "a4cf7aa5283a943ca91c9c787847a4b4"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/stick color code.txt",
+      "new": "Assets/VFX/Cyberpunk/Remake/stick color code.txt",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect/stick color code.txt.meta",
+      "new": "Assets/VFX/Cyberpunk/Remake/stick color code.txt.meta",
+      "guid": "9e28a9fb6c80145ffaadc66bf2d3d95e"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Effect.meta",
+      "new": "Assets/VFX/Cyberpunk/Remake.meta",
+      "guid": "4172e80109ede458893f4d092b1f72e1"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Central.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Central.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Central.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Central.png.meta",
+      "guid": "bdb9c95572f5e4ee7b370e25405bec47"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Inside.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Inside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Inside.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Inside.png.meta",
+      "guid": "6e3101f2629a543c1a79f64302705c93"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Outside.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Outside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Outside.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Outside.png.meta",
+      "guid": "c295a65e0584c453ea2b4b142d7eb527"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Outside_2.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Outside_2.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Outside_2.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_AttackNode/Cyberpunk_AttackNode_Outside_2.png.meta",
+      "guid": "cb2971ecc5ac54a4aaab02fdc0b04b15"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_AttackNode/_Example.gif",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_AttackNode/_Example.gif",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_AttackNode/_Example.gif.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_AttackNode/_Example.gif.meta",
+      "guid": "f54dd402897f04c56ada883000a48939"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_AttackNode.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_AttackNode.meta",
+      "guid": "08acd18bfdac9479ea9e2899c5c1e283"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Central.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Central.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Central.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Central.png.meta",
+      "guid": "e4010ea0e228346039f971931deb011a"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Inside.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Inside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Inside.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Inside.png.meta",
+      "guid": "4cec17fdc5d49498cb26948055e4f6bc"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Outside.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Outside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Outside.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_NormalNode/Cyberpunk_NormalNode_Outside.png.meta",
+      "guid": "5df53a9a2988a484490683bbc7d56227"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_NormalNode/_Example.gif",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_NormalNode/_Example.gif",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_NormalNode/_Example.gif.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_NormalNode/_Example.gif.meta",
+      "guid": "8f70704d7bbf244909e08bbf66d602c0"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood/Cyberpunk_NormalNode.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types/Cyberpunk_NormalNode.meta",
+      "guid": "6460e0d0a9f0d44c190a4789d93fc9f3"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk/Nood.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/Types.meta",
+      "guid": "b250aede0048c4333a34c68caa219977"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Cyberpunk.meta",
+      "new": "Assets/Art/New_Resources/Stage/Cyberpunk.meta",
+      "guid": "fb588f5638695424d9e5bef67649caea"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Background/Fire_Background.png",
+      "new": "Assets/Art/Backgrounds/Fire/Fire_Background.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Background/Fire_Background.png.meta",
+      "new": "Assets/Art/Backgrounds/Fire/Fire_Background.png.meta",
+      "guid": "80740b5f75d4544f7809adf3a150ee70"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Background.meta",
+      "new": "Assets/Art/Backgrounds/Fire.meta",
+      "guid": "a66857c5cc16c491fab9e12990c59e73"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Core/Central.png",
+      "new": "Assets/Art/Nodes/Fire/Core/Central.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Core/Central.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Core/Central.png.meta",
+      "guid": "37c18fdf39e374e2197a20538935c075"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Core/Inside.png",
+      "new": "Assets/Art/Nodes/Fire/Core/Inside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Core/Inside.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Core/Inside.png.meta",
+      "guid": "bf246cc2dc93341c59ec9425b83eaef1"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Core/Outside_1.png",
+      "new": "Assets/Art/Nodes/Fire/Core/Outside_1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Core/Outside_1.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Core/Outside_1.png.meta",
+      "guid": "7668dcb0bc74242428182aafad43c3be"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Core/Outside_2.png",
+      "new": "Assets/Art/Nodes/Fire/Core/Outside_2.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Core/Outside_2.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Core/Outside_2.png.meta",
+      "guid": "90a82e50811d14f4b8836e83a5ac66c3"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Core/_Example.gif",
+      "new": "Assets/Art/Nodes/Fire/Core/_Example.gif",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Core/_Example.gif.meta",
+      "new": "Assets/Art/Nodes/Fire/Core/_Example.gif.meta",
+      "guid": "adef81b6cf4ef41e79e8d691115b36b6"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Core.meta",
+      "new": "Assets/Art/Nodes/Fire/Core.meta",
+      "guid": "320e43e9bafdf4e658798d647d954970"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Effect/Fire_AttackNode_Effect/Fire_AttackNode_Effect_Burst_Sheet.png",
+      "new": "Assets/VFX/Fire/Sprites/Fire_AttackNode_Effect/Fire_AttackNode_Effect_Burst_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Effect/Fire_AttackNode_Effect/Fire_AttackNode_Effect_Burst_Sheet.png.meta",
+      "new": "Assets/VFX/Fire/Sprites/Fire_AttackNode_Effect/Fire_AttackNode_Effect_Burst_Sheet.png.meta",
+      "guid": "b93af2f5a1c794b3581d2c5cd95a087d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Effect/Fire_AttackNode_Effect/Fire_AttackNode_Effect_clogging_Sheet.png",
+      "new": "Assets/VFX/Fire/Sprites/Fire_AttackNode_Effect/Fire_AttackNode_Effect_clogging_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Effect/Fire_AttackNode_Effect/Fire_AttackNode_Effect_clogging_Sheet.png.meta",
+      "new": "Assets/VFX/Fire/Sprites/Fire_AttackNode_Effect/Fire_AttackNode_Effect_clogging_Sheet.png.meta",
+      "guid": "cfe9f9e29bbce42cf88b75a8c9660e00"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Effect/Fire_AttackNode_Effect/Fire_AttackNode_Effect_Node Attack_Sheet.png",
+      "new": "Assets/VFX/Fire/Sprites/Fire_AttackNode_Effect/Fire_AttackNode_Effect_Node Attack_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Effect/Fire_AttackNode_Effect/Fire_AttackNode_Effect_Node Attack_Sheet.png.meta",
+      "new": "Assets/VFX/Fire/Sprites/Fire_AttackNode_Effect/Fire_AttackNode_Effect_Node Attack_Sheet.png.meta",
+      "guid": "5442b2e53d7a943e99d80d5e603e41a9"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Effect/Fire_AttackNode_Effect.meta",
+      "new": "Assets/VFX/Fire/Sprites/Fire_AttackNode_Effect.meta",
+      "guid": "de1b845341f8a4bd2a80e5cb6e231c21"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Effect/stick color code.txt",
+      "new": "Assets/VFX/Fire/Sprites/stick color code.txt",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Effect/stick color code.txt.meta",
+      "new": "Assets/VFX/Fire/Sprites/stick color code.txt.meta",
+      "guid": "fc6cfd7a219b14d7d9f45db485d76c8b"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Effect.meta",
+      "new": "Assets/VFX/Fire/Sprites.meta",
+      "guid": "eb625910665e848d1baebe4f1f6f65c9"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/Cyberpunk_DeathNode_Central.png",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/Cyberpunk_DeathNode_Central.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/Cyberpunk_DeathNode_Central.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/Cyberpunk_DeathNode_Central.png.meta",
+      "guid": "2db5c177e4c6c48399fadc3e0382d0bd"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/Fire_DeathNode_inside.png",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/Fire_DeathNode_inside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/Fire_DeathNode_inside.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/Fire_DeathNode_inside.png.meta",
+      "guid": "96a21d546d13842d0a6966108343954f"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/Fire_DeathNode_Outside.png",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/Fire_DeathNode_Outside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/Fire_DeathNode_Outside.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/Fire_DeathNode_Outside.png.meta",
+      "guid": "ee37fad51cacd4923b13a780d27ee77d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/Shape.png",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/Shape.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/Shape.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/Shape.png.meta",
+      "guid": "84bd0eef6ca342d4e803e37271f6a3b6"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/_Example.png",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/_Example.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/_Example.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/_Example.png.meta",
+      "guid": "0ec3de493d12848a39cb330dea8721d8"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/_Example_2.png",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/_Example_2.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode/_Example_2.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode/_Example_2.png.meta",
+      "guid": "63f10184399b5433b8202c80ab5d4194"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_DeathNode.meta",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_DeathNode.meta",
+      "guid": "df2aa75435ad641c0912dac7b045e564"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_NormalNode/Fire_NormalNode_Inside.png",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_NormalNode/Fire_NormalNode_Inside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_NormalNode/Fire_NormalNode_Inside.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_NormalNode/Fire_NormalNode_Inside.png.meta",
+      "guid": "b8aa7c76ba6dc471c985c0b9a44dd1ef"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_NormalNode/Fire_NormalNode_Outside.png",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_NormalNode/Fire_NormalNode_Outside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_NormalNode/Fire_NormalNode_Outside.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_NormalNode/Fire_NormalNode_Outside.png.meta",
+      "guid": "19c5698a53e434c32837ecfb9ea8359d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_NormalNode/_Example.png",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_NormalNode/_Example.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_NormalNode/_Example.png.meta",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_NormalNode/_Example.png.meta",
+      "guid": "a4229290f70b142c7948fbfc85173c9e"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood/Fire_NormalNode.meta",
+      "new": "Assets/Art/Nodes/Fire/Types/Fire_NormalNode.meta",
+      "guid": "fc38f2b05e22544e0bb16d33156b6148"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire/Nood.meta",
+      "new": "Assets/Art/Nodes/Fire/Types.meta",
+      "guid": "b5cf8695cfb5b47ecb77cef8010360f7"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/Fire.meta",
+      "new": "Assets/Art/New_Resources/Stage/Fire.meta",
+      "guid": "4486e5200e4a347cfa14c2f2f9a967c4"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/MainSceneTipUI/TIP_BUTTON_Left.png",
+      "new": "Assets/Art/UI/TutorialPages/TIP_BUTTON_Left.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/MainSceneTipUI/TIP_BUTTON_Left.png.meta",
+      "new": "Assets/Art/UI/TutorialPages/TIP_BUTTON_Left.png.meta",
+      "guid": "7f8e7d3034638e04284348ececee1703"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/MainSceneTipUI/TIP_BUTTON_RIght.png",
+      "new": "Assets/Art/UI/TutorialPages/TIP_BUTTON_RIght.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/MainSceneTipUI/TIP_BUTTON_RIght.png.meta",
+      "new": "Assets/Art/UI/TutorialPages/TIP_BUTTON_RIght.png.meta",
+      "guid": "a477f587eff25b04aa9640cf204b1f13"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/MainSceneTipUI/TIP_PAGE1.png",
+      "new": "Assets/Art/UI/TutorialPages/TIP_PAGE1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/MainSceneTipUI/TIP_PAGE1.png.meta",
+      "new": "Assets/Art/UI/TutorialPages/TIP_PAGE1.png.meta",
+      "guid": "b71ea17b88dfed948a6c4436c54578f2"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/MainSceneTipUI/TIP_PAGE2.png",
+      "new": "Assets/Art/UI/TutorialPages/TIP_PAGE2.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/MainSceneTipUI/TIP_PAGE2.png.meta",
+      "new": "Assets/Art/UI/TutorialPages/TIP_PAGE2.png.meta",
+      "guid": "f1c4a6ff6d4185145b78655295862174"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage/MainSceneTipUI.meta",
+      "new": "Assets/Art/UI/TutorialPages.meta",
+      "guid": "594e8d91f5bce9240852433f2663df66"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Stage.meta",
+      "new": "Assets/Art/New_Resources/Stage.meta",
+      "guid": "a8ee67435e53741c0bde62af24c7f21c"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Tips/Tutorial_Cyberpunk_00.png",
+      "new": "Assets/Art/UI/TutorialCards/Tutorial_Cyberpunk_00.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Tips/Tutorial_Cyberpunk_00.png.meta",
+      "new": "Assets/Art/UI/TutorialCards/Tutorial_Cyberpunk_00.png.meta",
+      "guid": "e0b3bd472a0f9934e83b65273b2369a0"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Tips/Tutorial_Cyberpunk_01.png",
+      "new": "Assets/Art/UI/TutorialCards/Tutorial_Cyberpunk_01.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Tips/Tutorial_Cyberpunk_01.png.meta",
+      "new": "Assets/Art/UI/TutorialCards/Tutorial_Cyberpunk_01.png.meta",
+      "guid": "5eab0048e6a634e4ba70a6913f4dd54a"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Tips/Tutorial_Cyberpunk_02.png",
+      "new": "Assets/Art/UI/TutorialCards/Tutorial_Cyberpunk_02.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Tips/Tutorial_Cyberpunk_02.png.meta",
+      "new": "Assets/Art/UI/TutorialCards/Tutorial_Cyberpunk_02.png.meta",
+      "guid": "4adfe4a09e922754d9e037abe166622a"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Tips/Tutorial_Fire_00.png",
+      "new": "Assets/Art/UI/TutorialCards/Tutorial_Fire_00.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Tips/Tutorial_Fire_00.png.meta",
+      "new": "Assets/Art/UI/TutorialCards/Tutorial_Fire_00.png.meta",
+      "guid": "7704f34fa98dfea48ba3f5c6d39dc98d"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources/Tips.meta",
+      "new": "Assets/Art/UI/TutorialCards.meta",
+      "guid": "118bef97350ff3c49937867611246e98"
+    },
+    {
+      "old": "Assets/02.Sprites/New_Resources.meta",
+      "new": "Assets/Art/New_Resources.meta",
+      "guid": "5a45ae4cf36ca4706bf25eaec97d13ee"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Background/background.png",
+      "new": "Assets/Art/Backgrounds/Original/background.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Background/background.png.meta",
+      "new": "Assets/Art/Backgrounds/Original/background.png.meta",
+      "guid": "511dd23aa724346129e7791f72954348"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Background/DeathBackground.png",
+      "new": "Assets/Art/Backgrounds/Original/DeathBackground.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Background/DeathBackground.png.meta",
+      "new": "Assets/Art/Backgrounds/Original/DeathBackground.png.meta",
+      "guid": "0a9ff38e1209b4511a85adb16d33ae71"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Background.meta",
+      "new": "Assets/Art/Backgrounds/Original.meta",
+      "guid": "6d3f94bfd90bc4ea0805b3a3bac3d554"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character/Circle.png",
+      "new": "Assets/Art/Characters/Player/Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character/Circle.png.meta",
+      "new": "Assets/Art/Characters/Player/Circle.png.meta",
+      "guid": "c10cec8a090d34ff9a6ee6c3ddc96f44"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character/cursor.png",
+      "new": "Assets/Art/Characters/Player/cursor.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character/cursor.png.meta",
+      "new": "Assets/Art/Characters/Player/cursor.png.meta",
+      "guid": "bdc8b538117d4401ca5c3a86324b77ca"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character/Square.png",
+      "new": "Assets/Art/Characters/Player/Square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character/Square.png.meta",
+      "new": "Assets/Art/Characters/Player/Square.png.meta",
+      "guid": "d2aea4cc2d6484ce8bc765f2765098e4"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character.meta",
+      "new": "Assets/Art/Characters/Player.meta",
+      "guid": "0be6241b5849041bc83a104f12121304"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/--.png",
+      "new": "Assets/Art/UI/CharacterSelect/Original/--.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/--.png.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Original/--.png.meta",
+      "guid": "424683321a2c58f43b0f36014a263b1d"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/00_Arrow.png",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/00_Arrow.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/00_Arrow.png.meta",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/00_Arrow.png.meta",
+      "guid": "2fb902be9e542da46997968eff1dbb8c"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/01_square.png",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/01_square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/01_square.png.meta",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/01_square.png.meta",
+      "guid": "20ea1a10c4095b74db9e40c84ac2b67c"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/02_Circle.png",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/02_Circle.png.meta",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/02_Circle.png.meta",
+      "guid": "a478a136e08f07a41842156828a7d74b"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/03_triangle.png",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/03_triangle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/03_triangle.png.meta",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/03_triangle.png.meta",
+      "guid": "cc7cd9ae193b29b4c90f5da40fb0af8e"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/04_Pentagon.png",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/04_Pentagon.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/04_Pentagon.png.meta",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/04_Pentagon.png.meta",
+      "guid": "7403881fde7869d4e9e2376dc61cfeed"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/05_Diamond.png",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/05_Diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/05_Diamond.png.meta",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/05_Diamond.png.meta",
+      "guid": "0a69bebe4c5edd44c9373a62143ac86b"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/06_Setting.png",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/06_Setting.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/06_Setting.png.meta",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/06_Setting.png.meta",
+      "guid": "e4b4728b76436f34facaba89a936d8e9"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/07_Perforated square.png",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/07_Perforated square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/07_Perforated square.png.meta",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/07_Perforated square.png.meta",
+      "guid": "8789e548540c45145b727580ee7a8570"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/08_Perforated circle.png",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/08_Perforated circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/08_Perforated circle.png.meta",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/08_Perforated circle.png.meta",
+      "guid": "73ee38f1155e3bb48aa3954fcf53569f"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/09_A crooked diamond.png",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/09_A crooked diamond.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF/09_A crooked diamond.png.meta",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF/09_A crooked diamond.png.meta",
+      "guid": "e01fa904f7f47fc439d483a47a08b91f"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character/#FFFFFF.meta",
+      "new": "Assets/Art/Characters/OriginalSelection/#FFFFFF.meta",
+      "guid": "e9fe362d71896eb4cb118988209de638"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character.meta",
+      "new": "Assets/Art/Characters/OriginalSelection.meta",
+      "guid": "88d60c29317462b45881f8b43c745d8f"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character_color.png",
+      "new": "Assets/Art/UI/CharacterSelect/Original/Character_color.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character_color.png.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Original/Character_color.png.meta",
+      "guid": "4d465c1eaea9afe4683dbf69f753d68d"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character_color_lock_effect.png",
+      "new": "Assets/Art/UI/CharacterSelect/Original/Character_color_lock_effect.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character_color_lock_effect.png.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Original/Character_color_lock_effect.png.meta",
+      "guid": "9a23d15926c510f46b0def8684eabd73"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character_color_unlock.png",
+      "new": "Assets/Art/UI/CharacterSelect/Original/Character_color_unlock.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character_color_unlock.png.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Original/Character_color_unlock.png.meta",
+      "guid": "6a455fa9ecc884b96a8615c2cfae9f21"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character_type.png",
+      "new": "Assets/Art/UI/CharacterSelect/Original/Character_type.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character_type.png.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Original/Character_type.png.meta",
+      "guid": "376fcc8b3b6754442a6bf8630e0d199a"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character_type_lock_effect.png",
+      "new": "Assets/Art/UI/CharacterSelect/Original/Character_type_lock_effect.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Character_type_lock_effect.png.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Original/Character_type_lock_effect.png.meta",
+      "guid": "777a5368e8e191948ba2743c0fc56d93"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_AttackNode_Effect_Burst_Sheet.png",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_AttackNode_Effect_Burst_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_AttackNode_Effect_Burst_Sheet.png.meta",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_AttackNode_Effect_Burst_Sheet.png.meta",
+      "guid": "3b3982ec68c9844f29a35a800680658c"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_AttackNode_Effect_clogging_Sheet.png",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_AttackNode_Effect_clogging_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_AttackNode_Effect_clogging_Sheet.png.meta",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_AttackNode_Effect_clogging_Sheet.png.meta",
+      "guid": "9cf583e186dba42f085cf412d4d6f156"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png.meta",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png.meta",
+      "guid": "0838dbc99728544cf92058b427f47250"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_Core_Effect_Burst_Sheet.png",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_Core_Effect_Burst_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_Core_Effect_Burst_Sheet.png.meta",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_Core_Effect_Burst_Sheet.png.meta",
+      "guid": "44dcb581a081448cea9328eee04214c5"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_NormalNode_Effect_Burst_Sheet.png",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_NormalNode_Effect_Burst_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_NormalNode_Effect_Burst_Sheet.png.meta",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_NormalNode_Effect_Burst_Sheet.png.meta",
+      "guid": "ba2af2aa7946b44b9a226d9b5c307dda"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png.meta",
+      "new": "Assets/VFX/CharacterSelect/Original/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png.meta",
+      "guid": "1dfaa53cc371e4f2caa6356762185e5c"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/stick color code.txt",
+      "new": "Assets/VFX/CharacterSelect/Original/stick color code.txt",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect/stick color code.txt.meta",
+      "new": "Assets/VFX/CharacterSelect/Original/stick color code.txt.meta",
+      "guid": "5a9709b72ddba4ef2882e0b8796d5049"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select/Effect.meta",
+      "new": "Assets/VFX/CharacterSelect/Original.meta",
+      "guid": "c17c99d9b0d154ef59d7dfc0486b19b7"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Character_Select.meta",
+      "new": "Assets/Art/UI/CharacterSelect/Original.meta",
+      "guid": "7508348f50b33aa4d92660aeb928e4ba"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Background/Cyberpunk_Background.png",
+      "new": "Assets/Art/Backgrounds/Cyberpunk/Original/Cyberpunk_Background.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Background/Cyberpunk_Background.png.meta",
+      "new": "Assets/Art/Backgrounds/Cyberpunk/Original/Cyberpunk_Background.png.meta",
+      "guid": "3b96dfaa22e4447c2bbd68221c50e5f4"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Background/Cyberpunk_Background_Flash.png",
+      "new": "Assets/Art/Backgrounds/Cyberpunk/Original/Cyberpunk_Background_Flash.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Background/Cyberpunk_Background_Flash.png.meta",
+      "new": "Assets/Art/Backgrounds/Cyberpunk/Original/Cyberpunk_Background_Flash.png.meta",
+      "guid": "f04ddfcc3b07b4bdfb99d6eef12f15e7"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Background.meta",
+      "new": "Assets/Art/Backgrounds/Cyberpunk/Original.meta",
+      "guid": "65cd89e7930d74bcc92a3ae9d2708cf0"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Core/Inside.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/OriginalCore/Inside.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Core/Inside.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/OriginalCore/Inside.png.meta",
+      "guid": "6f0fdacb3ae4c46e89e171aad544b9fd"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Core/Outside .png",
+      "new": "Assets/Art/Nodes/Cyberpunk/OriginalCore/Outside .png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Core/Outside .png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/OriginalCore/Outside .png.meta",
+      "guid": "9241ceb5974f2414ca1315c3546bc8aa"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Core.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/OriginalCore.meta",
+      "guid": "e5b5c4797655644f8a64437b76ab167a"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect_Burst_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_AttackNode_Effect_Burst_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect_Burst_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_AttackNode_Effect_Burst_Sheet.png.meta",
+      "guid": "4b907e2846c7e4ee8bc2e2cf4e74ac4b"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect_clogging_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_AttackNode_Effect_clogging_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect_clogging_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_AttackNode_Effect_clogging_Sheet.png.meta",
+      "guid": "35870cbadbaa84518a62779a8a779ca8"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_AttackNode_Effect_Nexus Attack_Sheet.png.meta",
+      "guid": "f580815db978e40b9bcc4026297f0c09"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_Core_Effect_Burst_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_Core_Effect_Burst_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_Core_Effect_Burst_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_Core_Effect_Burst_Sheet.png.meta",
+      "guid": "777be829a5e654dd7968d10240f0fdf9"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_NormalNode_Effect_Burst_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_NormalNode_Effect_Burst_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_NormalNode_Effect_Burst_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_NormalNode_Effect_Burst_Sheet.png.meta",
+      "guid": "a51aa1bc08f964d21986444f464943ee"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Original/Cyberpunk_NormalNode_Effect_Nexus Attack_Sheet.png.meta",
+      "guid": "f315bd8ddd0ed463c81fc3b65fccb681"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/stick color code.txt",
+      "new": "Assets/VFX/Cyberpunk/Original/stick color code.txt",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect/stick color code.txt.meta",
+      "new": "Assets/VFX/Cyberpunk/Original/stick color code.txt.meta",
+      "guid": "4dc4ef3cae3334ce7a4f0b8b04c79790"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Effect.meta",
+      "new": "Assets/VFX/Cyberpunk/Original.meta",
+      "guid": "da650d4ff03ae4603b09631c6541eda5"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Node/Cyberpunk_AttackNode_Sheet 1.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/OriginalNodes/Cyberpunk_AttackNode_Sheet 1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Node/Cyberpunk_AttackNode_Sheet 1.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/OriginalNodes/Cyberpunk_AttackNode_Sheet 1.png.meta",
+      "guid": "1bcf1a8b0d75f4dadb5f0c7f5690d80c"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Node/Cyberpunk_NormalNode_Sheet 1.png",
+      "new": "Assets/Art/Nodes/Cyberpunk/OriginalNodes/Cyberpunk_NormalNode_Sheet 1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Node/Cyberpunk_NormalNode_Sheet 1.png.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/OriginalNodes/Cyberpunk_NormalNode_Sheet 1.png.meta",
+      "guid": "43b5563cde8b24fc3ad1a914865c33ef"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk/Node.meta",
+      "new": "Assets/Art/Nodes/Cyberpunk/OriginalNodes.meta",
+      "guid": "85db39e785acb412e8acd22efc2495e7"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Cyberpunk.meta",
+      "new": "Assets/Art/Old_Resources/Cyberpunk.meta",
+      "guid": "4e87b228773ee49bb93fe1c1e9c69adf"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Mainbutton.png",
+      "new": "Assets/Art/UI/OriginalMenu/Mainbutton.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Mainbutton.png.meta",
+      "new": "Assets/Art/UI/OriginalMenu/Mainbutton.png.meta",
+      "guid": "21af34986ab554017bc2624081f4a0aa"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Map_image_border.png",
+      "new": "Assets/Art/UI/OriginalMenu/Map_image_border.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Map_image_border.png.meta",
+      "new": "Assets/Art/UI/OriginalMenu/Map_image_border.png.meta",
+      "guid": "badba6ed609f5194dbddb23adab0bde8"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Map_selection_bar_1.png",
+      "new": "Assets/Art/UI/OriginalMenu/Map_selection_bar_1.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Map_selection_bar_1.png.meta",
+      "new": "Assets/Art/UI/OriginalMenu/Map_selection_bar_1.png.meta",
+      "guid": "66edc073833a1d14c85a59e7c2822388"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Map_selection_bar_2.png",
+      "new": "Assets/Art/UI/OriginalMenu/Map_selection_bar_2.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Map_selection_bar_2.png.meta",
+      "new": "Assets/Art/UI/OriginalMenu/Map_selection_bar_2.png.meta",
+      "guid": "d5cc3e145f45a534c87c9f7b0884a89c"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Menu.png",
+      "new": "Assets/Art/UI/OriginalMenu/Menu.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Menu.png.meta",
+      "new": "Assets/Art/UI/OriginalMenu/Menu.png.meta",
+      "guid": "3ad58a710a561aa41b2703be5c48ee63"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Menu_selection_effect.png",
+      "new": "Assets/Art/UI/OriginalMenu/Menu_selection_effect.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Menu_selection_effect.png.meta",
+      "new": "Assets/Art/UI/OriginalMenu/Menu_selection_effect.png.meta",
+      "guid": "5d08ec45e1dde5848aad99eca89aa757"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/RetryButton.png",
+      "new": "Assets/Art/UI/OriginalMenu/RetryButton.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/RetryButton.png.meta",
+      "new": "Assets/Art/UI/OriginalMenu/RetryButton.png.meta",
+      "guid": "15420939f0f89436a839109bcc970937"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Square.png",
+      "new": "Assets/Art/UI/OriginalMenu/Square.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/Square.png.meta",
+      "new": "Assets/Art/UI/OriginalMenu/Square.png.meta",
+      "guid": "5770d37a4b6f941789ccbb527d218c63"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/_.png",
+      "new": "Assets/Art/UI/OriginalMenu/_.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main/_.png.meta",
+      "new": "Assets/Art/UI/OriginalMenu/_.png.meta",
+      "guid": "4860a017a576545428d3fe34be2d9cea"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Main.meta",
+      "new": "Assets/Art/UI/OriginalMenu.meta",
+      "guid": "8c0a4640e416825448f7fc0d95593b52"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Objects/NodeSheet.png",
+      "new": "Assets/Art/Nodes/OriginalObjects/NodeSheet.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Objects/NodeSheet.png.meta",
+      "new": "Assets/Art/Nodes/OriginalObjects/NodeSheet.png.meta",
+      "guid": "ffa2c06758d4c409ca03c1df24c3a107"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Objects/NormalMaterial.mat",
+      "new": "Assets/Art/Nodes/OriginalObjects/NormalMaterial.mat",
+      "guid": null
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Objects/NormalMaterial.mat.meta",
+      "new": "Assets/Art/Nodes/OriginalObjects/NormalMaterial.mat.meta",
+      "guid": "8f0f0d41fb97a4511a4f9951adba397f"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources/Objects.meta",
+      "new": "Assets/Art/Nodes/OriginalObjects.meta",
+      "guid": "34163548b80ce4d8891760c7d10247a7"
+    },
+    {
+      "old": "Assets/02.Sprites/Old_Resources.meta",
+      "new": "Assets/Art/Old_Resources.meta",
+      "guid": "750644e83dde7424f83587da90cab04c"
+    },
+    {
+      "old": "Assets/02.Sprites.meta",
+      "new": "Assets/Art.meta",
+      "guid": "71a739643aa9f4d2fbf39799403ca2be"
+    },
+    {
+      "old": "Assets/02_Circle.png",
+      "new": "Assets/Art/Nodes/Common/02_Circle.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/02_Circle.png.meta",
+      "new": "Assets/Art/Nodes/Common/02_Circle.png.meta",
+      "guid": "3b5b845cc9fbf400e8e1fd568eb714cc"
+    },
+    {
+      "old": "Assets/03.Prefabs/Effect/NodeEffect.prefab",
+      "new": "Assets/Prefabs/VFX/NodeEffect.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/03.Prefabs/Effect/NodeEffect.prefab.meta",
+      "new": "Assets/Prefabs/VFX/NodeEffect.prefab.meta",
+      "guid": "e2e632a848e3e45478048792a08a3f46"
+    },
+    {
+      "old": "Assets/03.Prefabs/Effect.meta",
+      "new": "Assets/Prefabs/VFX.meta",
+      "guid": "b2913572f1549481487dc49661187275"
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/CynerFunk/ArrowNode.prefab",
+      "new": "Assets/Prefabs/Nodes/Cyberpunk/ArrowNode.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/CynerFunk/ArrowNode.prefab.meta",
+      "new": "Assets/Prefabs/Nodes/Cyberpunk/ArrowNode.prefab.meta",
+      "guid": "04167456781364794abfd51e70545440"
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/CynerFunk/Death Effect.prefab",
+      "new": "Assets/Prefabs/Nodes/Cyberpunk/Death Effect.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/CynerFunk/Death Effect.prefab.meta",
+      "new": "Assets/Prefabs/Nodes/Cyberpunk/Death Effect.prefab.meta",
+      "guid": "1ce2006cea6b34b18a42ddaa8903077a"
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/CynerFunk/NoramlNode_Effect.prefab",
+      "new": "Assets/Prefabs/Nodes/Cyberpunk/NoramlNode_Effect.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/CynerFunk/NoramlNode_Effect.prefab.meta",
+      "new": "Assets/Prefabs/Nodes/Cyberpunk/NoramlNode_Effect.prefab.meta",
+      "guid": "f184f35e8e5eb4f34962e62dca978310"
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/CynerFunk/NormalNode.prefab",
+      "new": "Assets/Prefabs/Nodes/Cyberpunk/NormalNode.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/CynerFunk/NormalNode.prefab.meta",
+      "new": "Assets/Prefabs/Nodes/Cyberpunk/NormalNode.prefab.meta",
+      "guid": "a46563c05ec834c158b0ea40268a26d4"
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/CynerFunk/NormalNode_Explosion.prefab",
+      "new": "Assets/Prefabs/Nodes/Cyberpunk/NormalNode_Explosion.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/CynerFunk/NormalNode_Explosion.prefab.meta",
+      "new": "Assets/Prefabs/Nodes/Cyberpunk/NormalNode_Explosion.prefab.meta",
+      "guid": "8858f7959089842c98b8b46b404063bd"
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/CynerFunk.meta",
+      "new": "Assets/Prefabs/Nodes/Cyberpunk.meta",
+      "guid": "853eb688f1f03429fa99304cf0c31c67"
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/Flame/DeathNode.prefab",
+      "new": "Assets/Prefabs/Nodes/Flame/DeathNode.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/Flame/DeathNode.prefab.meta",
+      "new": "Assets/Prefabs/Nodes/Flame/DeathNode.prefab.meta",
+      "guid": "72032a5ff45c6ac4299e8f320e33679d"
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/Flame/DefenceNode.prefab",
+      "new": "Assets/Prefabs/Nodes/Flame/DefenceNode.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/Flame/DefenceNode.prefab.meta",
+      "new": "Assets/Prefabs/Nodes/Flame/DefenceNode.prefab.meta",
+      "guid": "25defe7c0a988f347b11fe1c71790930"
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes/Flame.meta",
+      "new": "Assets/Prefabs/Nodes/Flame.meta",
+      "guid": "8687279fc7f544541a4a1823c5867d38"
+    },
+    {
+      "old": "Assets/03.Prefabs/Nodes.meta",
+      "new": "Assets/Prefabs/Nodes.meta",
+      "guid": "5192dd89730404e1cab67e68a29e0e8d"
+    },
+    {
+      "old": "Assets/03.Prefabs/Pause UI.prefab",
+      "new": "Assets/Prefabs/UI/Pause UI.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/03.Prefabs/Pause UI.prefab.meta",
+      "new": "Assets/Prefabs/UI/Pause UI.prefab.meta",
+      "guid": "ca7a66680bbc83e41bc16c0beebb7454"
+    },
+    {
+      "old": "Assets/03.Prefabs.meta",
+      "new": "Assets/Prefabs.meta",
+      "guid": "de8f2e68282014a9bb4e6a0c88ed9a06"
+    },
+    {
+      "old": "Assets/04.Animations/AttackNode.controller",
+      "new": "Assets/Animations/Nodes/AttackNode.controller",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/AttackNode.controller.meta",
+      "new": "Assets/Animations/Nodes/AttackNode.controller.meta",
+      "guid": "fb41bf6a3647941808bb0a62ba250d43"
+    },
+    {
+      "old": "Assets/04.Animations/AttackNode_Destroy.anim",
+      "new": "Assets/Animations/Nodes/AttackNode_Destroy.anim",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/AttackNode_Destroy.anim.meta",
+      "new": "Assets/Animations/Nodes/AttackNode_Destroy.anim.meta",
+      "guid": "a5b955593cada4f8584364795be01e53"
+    },
+    {
+      "old": "Assets/04.Animations/AttackNode_Destroy_new.anim",
+      "new": "Assets/Animations/Nodes/AttackNode_Destroy_new.anim",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/AttackNode_Destroy_new.anim.meta",
+      "new": "Assets/Animations/Nodes/AttackNode_Destroy_new.anim.meta",
+      "guid": "e8633c142bb74da45b7f39d184f0ee21"
+    },
+    {
+      "old": "Assets/04.Animations/AttackNode_Execute.anim",
+      "new": "Assets/Animations/Nodes/AttackNode_Execute.anim",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/AttackNode_Execute.anim.meta",
+      "new": "Assets/Animations/Nodes/AttackNode_Execute.anim.meta",
+      "guid": "b260b57f686644a13b859279c80fe8bd"
+    },
+    {
+      "old": "Assets/04.Animations/Core.controller",
+      "new": "Assets/Animations/Core/Core.controller",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/Core.controller.meta",
+      "new": "Assets/Animations/Core/Core.controller.meta",
+      "guid": "8b1612d7b87f94c3590b06acabc5aae4"
+    },
+    {
+      "old": "Assets/04.Animations/CoreDeath.anim",
+      "new": "Assets/Animations/Core/CoreDeath.anim",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/CoreDeath.anim.meta",
+      "new": "Assets/Animations/Core/CoreDeath.anim.meta",
+      "guid": "225f7cc49e2f341eb8460e882e8e25a1"
+    },
+    {
+      "old": "Assets/04.Animations/DefenseNode_Destroy.anim",
+      "new": "Assets/Animations/Nodes/DefenseNode_Destroy.anim",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/DefenseNode_Destroy.anim.meta",
+      "new": "Assets/Animations/Nodes/DefenseNode_Destroy.anim.meta",
+      "guid": "60615f878db465f46b3b2d180169c163"
+    },
+    {
+      "old": "Assets/04.Animations/Fire_AttackNode_Effect_Burst_Sheet_0.controller",
+      "new": "Assets/Animations/Nodes/Fire_AttackNode_Effect_Burst_Sheet_0.controller",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/Fire_AttackNode_Effect_Burst_Sheet_0.controller.meta",
+      "new": "Assets/Animations/Nodes/Fire_AttackNode_Effect_Burst_Sheet_0.controller.meta",
+      "guid": "2fd1c9f8b1f7cdc438b784645dc3c24c"
+    },
+    {
+      "old": "Assets/04.Animations/New_Animations/NormalNode.controller",
+      "new": "Assets/Animations/Nodes/Current/NormalNode.controller",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/New_Animations/NormalNode.controller.meta",
+      "new": "Assets/Animations/Nodes/Current/NormalNode.controller.meta",
+      "guid": "9782e2c6cbf752644b35c3b0ac0a28bc"
+    },
+    {
+      "old": "Assets/04.Animations/New_Animations/NormalNode_Execute.anim",
+      "new": "Assets/Animations/Nodes/Current/NormalNode_Execute.anim",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/New_Animations/NormalNode_Execute.anim.meta",
+      "new": "Assets/Animations/Nodes/Current/NormalNode_Execute.anim.meta",
+      "guid": "ffd9212db2f75ec48b8ae3c56fe15335"
+    },
+    {
+      "old": "Assets/04.Animations/New_Animations.meta",
+      "new": "Assets/Animations/Nodes/Current.meta",
+      "guid": "8bc418eee34448745aeabccbb54f420f"
+    },
+    {
+      "old": "Assets/04.Animations/NormalNode.controller",
+      "new": "Assets/Animations/Nodes/NormalNode.controller",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/NormalNode.controller.meta",
+      "new": "Assets/Animations/Nodes/NormalNode.controller.meta",
+      "guid": "6ee0c7607b6e24baaa0c4a2bd22d9f57"
+    },
+    {
+      "old": "Assets/04.Animations/NormalNodeEffect.controller",
+      "new": "Assets/Animations/Nodes/NormalNodeEffect.controller",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/NormalNodeEffect.controller.meta",
+      "new": "Assets/Animations/Nodes/NormalNodeEffect.controller.meta",
+      "guid": "39082b1e5ec9e41c2ab2f21390f19237"
+    },
+    {
+      "old": "Assets/04.Animations/NormalNode_Execute.anim",
+      "new": "Assets/Animations/Nodes/NormalNode_Execute.anim",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/NormalNode_Execute.anim.meta",
+      "new": "Assets/Animations/Nodes/NormalNode_Execute.anim.meta",
+      "guid": "7c7de3fb8e0b14a5192ae4f39184f8c1"
+    },
+    {
+      "old": "Assets/04.Animations/NormalNode_Interaction.anim",
+      "new": "Assets/Animations/Nodes/NormalNode_Interaction.anim",
+      "guid": null
+    },
+    {
+      "old": "Assets/04.Animations/NormalNode_Interaction.anim.meta",
+      "new": "Assets/Animations/Nodes/NormalNode_Interaction.anim.meta",
+      "guid": "bfdbac478389445d0ae2baf5c30fdda2"
+    },
+    {
+      "old": "Assets/04.Animations.meta",
+      "new": "Assets/Animations.meta",
+      "guid": "b7f69e522da4a3242a87c4b154d47694"
+    },
+    {
+      "old": "Assets/05.Musics/BackgroundMusic/bensound-inspire.mp3",
+      "new": "Assets/Audio/Music/bensound-inspire.mp3",
+      "guid": null
+    },
+    {
+      "old": "Assets/05.Musics/BackgroundMusic/bensound-inspire.mp3.meta",
+      "new": "Assets/Audio/Music/bensound-inspire.mp3.meta",
+      "guid": "0d0f1fd88bd824524af01f98290aece6"
+    },
+    {
+      "old": "Assets/05.Musics/BackgroundMusic/bensound-summer.mp3",
+      "new": "Assets/Audio/Music/bensound-summer.mp3",
+      "guid": null
+    },
+    {
+      "old": "Assets/05.Musics/BackgroundMusic/bensound-summer.mp3.meta",
+      "new": "Assets/Audio/Music/bensound-summer.mp3.meta",
+      "guid": "6a059755edeff4d9582b2864f5c415fd"
+    },
+    {
+      "old": "Assets/05.Musics/BackgroundMusic.meta",
+      "new": "Assets/Audio/Music.meta",
+      "guid": "02bd2b74c5b73496fb8ef999906b1bb6"
+    },
+    {
+      "old": "Assets/05.Musics/Node&Button/flameMapBGM.mp3",
+      "new": "Assets/Audio/Music/flameMapBGM.mp3",
+      "guid": null
+    },
+    {
+      "old": "Assets/05.Musics/Node&Button/flameMapBGM.mp3.meta",
+      "new": "Assets/Audio/Music/flameMapBGM.mp3.meta",
+      "guid": "25ad78bfde8d8e14aa5d9eab965d06ec"
+    },
+    {
+      "old": "Assets/05.Musics/Node&Button/Lazer.mp3",
+      "new": "Assets/Audio/SFX/Original/Lazer.mp3",
+      "guid": null
+    },
+    {
+      "old": "Assets/05.Musics/Node&Button/Lazer.mp3.meta",
+      "new": "Assets/Audio/SFX/Original/Lazer.mp3.meta",
+      "guid": "0f6e1ba625aa8db4c845008008dd76c4"
+    },
+    {
+      "old": "Assets/05.Musics/Node&Button.meta",
+      "new": "Assets/Audio/Reference.meta",
+      "guid": "75aa6699b21de234fa12e774ede8e3ea"
+    },
+    {
+      "old": "Assets/05.Musics/SFX/attackdefence.mp3",
+      "new": "Assets/Audio/SFX/attackdefence.mp3",
+      "guid": null
+    },
+    {
+      "old": "Assets/05.Musics/SFX/attackdefence.mp3.meta",
+      "new": "Assets/Audio/SFX/attackdefence.mp3.meta",
+      "guid": "e8a2b5f9697894475b3a8791b61e0ecd"
+    },
+    {
+      "old": "Assets/05.Musics/SFX/button.wav",
+      "new": "Assets/Audio/SFX/button.wav",
+      "guid": null
+    },
+    {
+      "old": "Assets/05.Musics/SFX/button.wav.meta",
+      "new": "Assets/Audio/SFX/button.wav.meta",
+      "guid": "c229c38a09961d646ba0640552df566f"
+    },
+    {
+      "old": "Assets/05.Musics/SFX/coreAttack.mp3",
+      "new": "Assets/Audio/SFX/coreAttack.mp3",
+      "guid": null
+    },
+    {
+      "old": "Assets/05.Musics/SFX/coreAttack.mp3.meta",
+      "new": "Assets/Audio/SFX/coreAttack.mp3.meta",
+      "guid": "23075ebd442ce49c896f51d06a46ba0d"
+    },
+    {
+      "old": "Assets/05.Musics/SFX/Lazer.mp3",
+      "new": "Assets/Audio/SFX/Lazer.mp3",
+      "guid": null
+    },
+    {
+      "old": "Assets/05.Musics/SFX/Lazer.mp3.meta",
+      "new": "Assets/Audio/SFX/Lazer.mp3.meta",
+      "guid": "a9406590c11094344bbc29edb1dbd51f"
+    },
+    {
+      "old": "Assets/05.Musics/SFX/node_explosion.mp3",
+      "new": "Assets/Audio/SFX/node_explosion.mp3",
+      "guid": null
+    },
+    {
+      "old": "Assets/05.Musics/SFX/node_explosion.mp3.meta",
+      "new": "Assets/Audio/SFX/node_explosion.mp3.meta",
+      "guid": "1deb45db75586419b99d44f1dad2d5ef"
+    },
+    {
+      "old": "Assets/05.Musics/SFX/효과음 가이드.txt",
+      "new": "Assets/Audio/SFX/효과음 가이드.txt",
+      "guid": null
+    },
+    {
+      "old": "Assets/05.Musics/SFX/효과음 가이드.txt.meta",
+      "new": "Assets/Audio/SFX/효과음 가이드.txt.meta",
+      "guid": "0a2ff20f735ac8844b6f477ffcb0f077"
+    },
+    {
+      "old": "Assets/05.Musics/SFX.meta",
+      "new": "Assets/Audio/SFX.meta",
+      "guid": "23219c2ed1507418b903d1c693aa0123"
+    },
+    {
+      "old": "Assets/05.Musics.meta",
+      "new": "Assets/Audio.meta",
+      "guid": "0d67886873d0d46889fdd19f8636bc84"
+    },
+    {
+      "old": "Assets/07.Shaders/RadialFill.mat",
+      "new": "Assets/Shaders/RadialFill.mat",
+      "guid": null
+    },
+    {
+      "old": "Assets/07.Shaders/RadialFill.mat.meta",
+      "new": "Assets/Shaders/RadialFill.mat.meta",
+      "guid": "9c8ee38b773ff8b4189514e51e4f5b32"
+    },
+    {
+      "old": "Assets/07.Shaders/RadialFill.shader",
+      "new": "Assets/Shaders/RadialFill.shader",
+      "guid": null
+    },
+    {
+      "old": "Assets/07.Shaders/RadialFill.shader.meta",
+      "new": "Assets/Shaders/RadialFill.shader.meta",
+      "guid": "6dc1283ee8754d2c9a5bb96d4eb0d636"
+    },
+    {
+      "old": "Assets/07.Shaders.meta",
+      "new": "Assets/Shaders.meta",
+      "guid": "65aa710d08044af1a3070817379bb354"
+    },
+    {
+      "old": "Assets/Effect/Cyberpunk_Core.mat",
+      "new": "Assets/VFX/Cyberpunk/Particles/Cyberpunk_Core.mat",
+      "guid": null
+    },
+    {
+      "old": "Assets/Effect/Cyberpunk_Core.mat.meta",
+      "new": "Assets/VFX/Cyberpunk/Particles/Cyberpunk_Core.mat.meta",
+      "guid": "f89c54003475b15459d703ab0cb3667f"
+    },
+    {
+      "old": "Assets/Effect/Cyberpunk_Core.png",
+      "new": "Assets/VFX/Cyberpunk/Particles/Cyberpunk_Core.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/Effect/Cyberpunk_Core.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Particles/Cyberpunk_Core.png.meta",
+      "guid": "8edae721465cbb34f8ba235ed53c99f2"
+    },
+    {
+      "old": "Assets/Effect/Cyberpunk_NormalNode.mat",
+      "new": "Assets/VFX/Cyberpunk/Particles/Cyberpunk_NormalNode.mat",
+      "guid": null
+    },
+    {
+      "old": "Assets/Effect/Cyberpunk_NormalNode.mat.meta",
+      "new": "Assets/VFX/Cyberpunk/Particles/Cyberpunk_NormalNode.mat.meta",
+      "guid": "136f77736a140674889d42631f427a39"
+    },
+    {
+      "old": "Assets/Effect/Cyberpunk_NormalNode.png",
+      "new": "Assets/VFX/Cyberpunk/Particles/Cyberpunk_NormalNode.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/Effect/Cyberpunk_NormalNode.png.meta",
+      "new": "Assets/VFX/Cyberpunk/Particles/Cyberpunk_NormalNode.png.meta",
+      "guid": "912af388ae775054faed26a2f9b51f95"
+    },
+    {
+      "old": "Assets/Effect.meta",
+      "new": "Assets/VFX/Cyberpunk/Particles.meta",
+      "guid": "96ff98e08dd5b4fae8e6b28104a84b68"
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_AttackNode_particle_Resource.png",
+      "new": "Assets/VFX/Fire/Particles/Fire_AttackNode_particle_Resource.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_AttackNode_particle_Resource.png.meta",
+      "new": "Assets/VFX/Fire/Particles/Fire_AttackNode_particle_Resource.png.meta",
+      "guid": "8be04bd060f93c74ba835053a16f0419"
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_AttackNode_particle_Resource_Meterial.mat",
+      "new": "Assets/VFX/Fire/Particles/Fire_AttackNode_particle_Resource_Meterial.mat",
+      "guid": null
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_AttackNode_particle_Resource_Meterial.mat.meta",
+      "new": "Assets/VFX/Fire/Particles/Fire_AttackNode_particle_Resource_Meterial.mat.meta",
+      "guid": "e21a9675c89f02b4db7c17acdd1c99c5"
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_AttacNode_Particle_System.prefab",
+      "new": "Assets/VFX/Fire/Particles/Fire_AttacNode_Particle_System.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_AttacNode_Particle_System.prefab.meta",
+      "new": "Assets/VFX/Fire/Particles/Fire_AttacNode_Particle_System.prefab.meta",
+      "guid": "ecd399eae3be3e747876785aea6ba2d7"
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_Background_Particle_System.prefab",
+      "new": "Assets/VFX/Fire/Particles/Fire_Background_Particle_System.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_Background_Particle_System.prefab.meta",
+      "new": "Assets/VFX/Fire/Particles/Fire_Background_Particle_System.prefab.meta",
+      "guid": "932a352a68a23cd4aa6ed9e1a0254361"
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_Core_particle_Resource.png",
+      "new": "Assets/VFX/Fire/Particles/Fire_Core_particle_Resource.png",
+      "guid": null
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_Core_particle_Resource.png.meta",
+      "new": "Assets/VFX/Fire/Particles/Fire_Core_particle_Resource.png.meta",
+      "guid": "f785a45f93c406449aa15dd2fe248b68"
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_Core_particle_Resource_Meterial.mat",
+      "new": "Assets/VFX/Fire/Particles/Fire_Core_particle_Resource_Meterial.mat",
+      "guid": null
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_Core_particle_Resource_Meterial.mat.meta",
+      "new": "Assets/VFX/Fire/Particles/Fire_Core_particle_Resource_Meterial.mat.meta",
+      "guid": "15a8d54eef09c794ca38b3cf0526b2eb"
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_Core_Particle_System.prefab",
+      "new": "Assets/VFX/Fire/Particles/Fire_Core_Particle_System.prefab",
+      "guid": null
+    },
+    {
+      "old": "Assets/Flame map Particle/Fire_Core_Particle_System.prefab.meta",
+      "new": "Assets/VFX/Fire/Particles/Fire_Core_Particle_System.prefab.meta",
+      "guid": "19d9f667af01eca48a28d210c2da3622"
+    },
+    {
+      "old": "Assets/Flame map Particle.meta",
+      "new": "Assets/VFX/Fire/Particles.meta",
+      "guid": "51820030d54910a49b955579bfdf63e0"
+    }
+  ],
+  "changedText": [
+    "Assets/Editor/CursorDashRemakeSetup.cs",
+    "Assets/Editor/CursorDashWebGLSettings.cs",
+    "Assets/Tests/Editor/CursorDashSceneRegression.cs",
+    "ProjectSettings/EditorBuildSettings.asset"
+  ],
+  "startingGitCommit": "90ec8606fe859d302b7665047fc5676f23cdc153",
+  "textBackups": [
+    {
+      "current": "Assets/Editor/CursorDashRemakeSetup.cs",
+      "backup": "LegacyAssetArchive/ReorgTextBackup/Assets/Editor/CursorDashRemakeSetup.cs"
+    },
+    {
+      "current": "Assets/Editor/CursorDashWebGLSettings.cs",
+      "backup": "LegacyAssetArchive/ReorgTextBackup/Assets/Editor/CursorDashWebGLSettings.cs"
+    },
+    {
+      "current": "Assets/Tests/Editor/CursorDashSceneRegression.cs",
+      "backup": "LegacyAssetArchive/ReorgTextBackup/Assets/Tests/Editor/CursorDashSceneRegression.cs"
+    },
+    {
+      "current": "ProjectSettings/EditorBuildSettings.asset",
+      "backup": "LegacyAssetArchive/ReorgTextBackup/ProjectSettings/EditorBuildSettings.asset"
+    }
+  ],
+  "createdDirGuids": [
+    {
+      "path": "Assets/VFX",
+      "guid": "b1c699423e9e20142aabf9efa984df01"
+    },
+    {
+      "path": "Assets/VFX/Cyberpunk",
+      "guid": "d2c3e5a7b4f7f3c4bb331d9596be542b"
+    },
+    {
+      "path": "Assets/VFX/Fire",
+      "guid": "fba4c3c178fc53f4ca65eb9a61768fd5"
+    },
+    {
+      "path": "Assets/Prefabs/UI",
+      "guid": "8678a852690876f468c0249c1333144d"
+    },
+    {
+      "path": "Assets/Animations/Nodes",
+      "guid": "bda0404627a26114c878ffb3fae3ef24"
+    },
+    {
+      "path": "Assets/Animations/Core",
+      "guid": "6f8c6db9c51ceb744b6b9cac304ac272"
+    },
+    {
+      "path": "Assets/Audio/SFX/Original",
+      "guid": "dbf8eaf3764bd734e83e26fa6a261bed"
+    },
+    {
+      "path": "Assets/Art/UI",
+      "guid": "6416c3a6984c7a14ba4c9bcf01db8605"
+    },
+    {
+      "path": "Assets/Art/UI/CharacterSelect",
+      "guid": "8a7da33300054e34cb723493ab74b023"
+    },
+    {
+      "path": "Assets/Art/Characters",
+      "guid": "14207ebb82c780f41a762a4935debfe5"
+    },
+    {
+      "path": "Assets/VFX/CharacterSelect",
+      "guid": "c7399f1d9435d764f93e674f424c38d9"
+    },
+    {
+      "path": "Assets/Art/Backgrounds",
+      "guid": "fbee5aa756508434a9aebd7c9f1def65"
+    },
+    {
+      "path": "Assets/Art/Backgrounds/Cyberpunk",
+      "guid": "78a78d12a3366b0428ee1b83215ac28a"
+    },
+    {
+      "path": "Assets/Art/Nodes",
+      "guid": "5f93a3291b7e2d94abaf52ea6e6e28ab"
+    },
+    {
+      "path": "Assets/Art/Nodes/Cyberpunk",
+      "guid": "54214791f3f3a414683e1352c5e3ac4f"
+    },
+    {
+      "path": "Assets/Art/Nodes/Fire",
+      "guid": "b1a9a4261a1252f4b93354f615240cf1"
+    },
+    {
+      "path": "Assets/Art/UI/Branding",
+      "guid": "c31394b35155b1343b1850e77d8971cd"
+    },
+    {
+      "path": "Assets/Art/UI/Controls",
+      "guid": "8bfa2fa4d006f9044bfcaeaf81a49237"
+    },
+    {
+      "path": "Assets/Art/UI/Icons",
+      "guid": "39dc574ee8003044f9c724262e9a2a8d"
+    },
+    {
+      "path": "Assets/Art/Nodes/Common",
+      "guid": "b80563f2b7dc92543873e3ec4f54cc0a"
+    }
+  ],
+  "retiredFolderGuids": [
+    {
+      "path": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/Old_Resources/Cyberpunk.meta",
+      "guid": "4e87b228773ee49bb93fe1c1e9c69adf"
+    },
+    {
+      "path": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/Old_Resources.meta",
+      "guid": "750644e83dde7424f83587da90cab04c"
+    },
+    {
+      "path": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/New_Resources/Stage/Cyberpunk.meta",
+      "guid": "fb588f5638695424d9e5bef67649caea"
+    },
+    {
+      "path": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/New_Resources/Stage/Fire.meta",
+      "guid": "4486e5200e4a347cfa14c2f2f9a967c4"
+    },
+    {
+      "path": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/New_Resources/Stage.meta",
+      "guid": "a8ee67435e53741c0bde62af24c7f21c"
+    },
+    {
+      "path": "LegacyAssetArchive/ReorgEmptyFolders/Assets/Art/New_Resources.meta",
+      "guid": "5a45ae4cf36ca4706bf25eaec97d13ee"
+    }
+  ],
+  "notes": "기록 순서대로 옮겼습니다. 복구는 파일 백업을 먼저 확인하고 이동을 역순으로 적용하세요. 기존 Archive 자료는 별도입니다."
+}

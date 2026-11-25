@@ -12,6 +12,8 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     [SerializeField] private RectTransform captionAnimation;
     [SerializeField] private CanvasGroup captionOpacity;
     [SerializeField] private TMP_Text caption;
+    [SerializeField] private TMP_Text guestLabel;
+    private TMP_FontAsset authoredGuestFont;
     [SerializeField] private GameObject pauseButton;
     [SerializeField] private string bestLabel = "BEST";
     [SerializeField] private string newBestLabel = "NEW BEST";
@@ -33,9 +35,25 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     {
         if (fonts != null) return;
         fonts = new CursorDashViewFonts(); fonts.Bind(prompt); fonts.Bind(caption);
+        if (guestLabel != null) authoredGuestFont = guestLabel.font;
     }
 
     public void SetVisible(bool visible) => canvas.enabled = visible;
+    public void PresentGuest(bool main)
+    {
+        if (guestLabel == null) return;
+        var session = CursorDashGuestSession.Instance;
+        bool show = main && session != null && session.SignedIn;
+        guestLabel.gameObject.SetActive(show);
+        if (!show) return;
+        string lang = CursorDashTuning.MenuLanguage;
+        var regional = lang == "ja" ? Resources.Load<TMP_FontAsset>("CursorDash/Fonts/Sarasa UI J Menu SDF") :
+            lang == "zh-Hans" ? Resources.Load<TMP_FontAsset>("CursorDash/Fonts/Sarasa UI SC Menu SDF") : authoredGuestFont;
+        fonts?.Bind(guestLabel, regional);
+        guestLabel.richText = false;
+        guestLabel.parseCtrlCharacters = false;
+        guestLabel.text = CursorDashGuestCopy.Name(session);
+    }
     public void PresentPrompt(float alpha) => promptAnimation.alpha = Mathf.Clamp01(alpha);
 
     public void PresentCaption(Vector2 canvasPoint, bool final, bool eligible, bool record, float pulse, float alpha)

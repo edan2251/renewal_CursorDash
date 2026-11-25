@@ -104,3 +104,17 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local recovery copies, incoming reference material and deployment checkouts.
+/Backups/
+/_incoming/
+/Deployments/*/checkout/
+/Cursor-Dash-master/LegacyAssetArchive/
+/Cursor-Dash-master/Assets/_Recovery/
+/Cursor-Dash-master/Assets/_Recovery.meta
+.DS_Store
+
+# The fever preview reads the alignment capture. The other node captures are test output.
+/Cursor-Dash-master/Captures/node-*-runtime.png
+/Cursor-Dash-master/Captures/hex-*-runtime.png
+!/Cursor-Dash-master/Captures/node-alignment-runtime.png

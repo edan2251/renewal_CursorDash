@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "progress": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".validate": "(!newData.hasChild('circle2') || newData.hasChild('circle1')) && (!newData.hasChild('hex2') || newData.hasChild('hex1')) && (!newData.hasChild('tutorial') || newData.hasChildren(['circle2','hex2']))",
+        "$milestone": {
+          ".write": "auth != null && auth.uid === $uid && newData.val() === true && ($milestone === 'circle1' || $milestone === 'circle2' || $milestone === 'hex1' || $milestone === 'hex2' || $milestone === 'tutorial' || $milestone === 'fever')"
+        }
+      }
+    },
+    "scores": {
+      ".indexOn": ["score"],
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 'score'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32"
+        },
+        "score": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9007199254740991 && newData.val() % 1 === 0 && (!data.exists() || newData.val() >= data.val())"
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

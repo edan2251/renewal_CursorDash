@@ -29,7 +29,9 @@ public sealed class CursorDashSettingsUI : MonoBehaviour
 
     public void Initialize(StageManager owner)
     {
-        stage=owner;Instance=this;CursorDashRuntimeUI.Instance?.RefreshAudio();Build();CursorDashTuning.Changed+=Sync;Sync();Layout();
+        stage=owner;Instance=this;CursorDashRuntimeUI.Instance?.RefreshAudio();Build();CursorDashTuning.Changed+=Sync;
+        if (CursorDashGuestSession.Instance != null) CursorDashGuestSession.Instance.Changed += RefreshGuest;
+        Sync();Layout();
     }
     private CursorDashSettingsView view;
     private void Build()
@@ -73,12 +75,25 @@ public sealed class CursorDashSettingsUI : MonoBehaviour
     private static bool PointerHeld()=>Input.GetMouseButton(0)||Input.touchCount>0;
     private static bool SteeringHeld()=>Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.D);
     public static bool HitsHandle(Vector2 point)=>Instance!=null&&Instance.sheetRoot.activeInHierarchy&&Instance.view.ContainsNavigationPoint(point);
-    public void SetSheet(bool value){if(stage?.Space?.IsMenu!=true)return;open=value;releaseInput=true;stage.ResetPresentationInput();if(!value)Save();}
+    public void SetSheet(bool value)
+    {
+        if (stage?.Space?.IsMenu != true) return;
+        bool openingRanking = value && !open && view.SelectedPanel == CursorDashSettingsView.MenuPanel.Ranking;
+        open = value;
+        releaseInput = true;
+        stage.ResetPresentationInput();
+        if (openingRanking) CursorDashGuestSession.Instance?.RequestLeaderboard();
+        if (!value) Save();
+    }
     public void OpenPanel(CursorDashSettingsView.MenuPanel panel){if(stage?.Space?.IsMenu!=true)return;SelectPanel(panel);SetSheet(true);}
     private void SelectPanel(CursorDashSettingsView.MenuPanel panel)
     {
+        bool switched = view.SelectedPanel != panel;
         view.SelectPanel(panel);
-        if(panel==CursorDashSettingsView.MenuPanel.Ranking){var map=GameManager.instance?.MapInformation;view.SetRankingBest(map==null?"0":CursorDashPointsRecord.Read(map.mapName).ToString(System.Globalization.CultureInfo.InvariantCulture));}
+        if(panel==CursorDashSettingsView.MenuPanel.Ranking){
+            if (open && switched) CursorDashGuestSession.Instance?.RequestLeaderboard();
+            RefreshGuest();
+        }
     }
     public void BeginHandle(Vector2 screen){BeginHandle(screen,CursorDashSettingsView.MenuPanel.Settings);}
     public void BeginHandle(Vector2 screen,CursorDashSettingsView.MenuPanel panel)
@@ -103,7 +118,30 @@ public sealed class CursorDashSettingsUI : MonoBehaviour
     {
         foreach(var row in rows){float value=(float)CursorDashTuning.Requested(row.key);row.slider.SetValueWithoutNotify(value);row.value.text=Mathf.RoundToInt(value*100)+"%";}
         view.ApplyMenuLanguage(CursorDashTuning.MenuLanguage);
+        RefreshGuest();
     }
+    private void RefreshGuest()
+    {
+        stage.Space?.RefreshBest();
+        var map = GameManager.instance?.MapInformation;
+        if (map != null) view.SetRankingBest(CursorDashPointsRecord.ReadForPlayer(map.mapName)?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "—");
+        view.PresentGuestRecord(CursorDashGuestSession.Instance);
+        stage.MainMenuView?.PresentGuest(stage.Space != null && stage.Space.IsMenu);
+    }
+    public void LinkGoogle()
+    {
+        if (stage?.Space?.IsMenu == true && open && !loginRequested)
+            CursorDashGuestSession.Instance?.BeginGoogle();
+    }
+    public void ReturnToLogin()
+    {
+        if (stage?.Space?.IsMenu != true || !open || loginRequested) return;
+        loginRequested = true;
+        Save();
+        CursorDashGuestSession.Instance?.SignOut();
+        UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Login");
+    }
+    private bool loginRequested;
     public void Save(){if(!dirty)return;if(CursorDashTuning.SaveUser(out string error)){dirty=false;SaveError="";}else {SaveError=error;Debug.LogWarning("CursorDash settings: "+error);}}
     public void ResetSettings(){CursorDashTuning.ResetAudioVisual();dirty=true;Save();}
     public void ResetAudio(){CursorDashTuning.ResetAudio();dirty=true;Save();}
@@ -114,5 +152,5 @@ public sealed class CursorDashSettingsUI : MonoBehaviour
     public void Retry(){Save();releaseInput=true;stage.Retry();}
     public void Home(){Save();releaseInput=true;stage.ReturnHome();}
     private void OnApplicationPause(bool paused){if(paused)Save();}
-    private void OnDestroy(){view?.Unbind();Save();CursorDashTuning.Changed-=Sync;if(Instance==this)Instance=null;}
+    private void OnDestroy(){if(CursorDashGuestSession.Instance!=null)CursorDashGuestSession.Instance.Changed-=RefreshGuest;view?.Unbind();Save();CursorDashTuning.Changed-=Sync;if(Instance==this)Instance=null;}
 }

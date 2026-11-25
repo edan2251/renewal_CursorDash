@@ -1,5 +1,127 @@
 # CursorDash 현재 상태와 다음 한 작업
 
+## 2026-11-25 — 계정·랭킹 소스 정리
+
+시작 시 로컬과 원격 `main`은 `ad6a2c6`으로 같았다. 수정된 추적 파일 22개와 미추적 항목 9,793개를 확인했다. 로그인 씬, 공용 순위표, 계정 최고점·튜토리얼 동기화, Firebase 규칙·테스트, 해당 설정과 검수 문서를 선별했다. 참조 영상·복구 씬·작업 전 사본은 원래 경로에 보관했다. macOS Finder의 `.DS_Store` 두 개는 Git 추적에서 제외했다. 테스트 출력 중 피버 미리보기가 실제 읽는 `Captures/node-alignment-runtime.png`는 소스에 포함했다. 10월 검수 캡처 묶음 6개는 이 체크아웃의 로컬 제외 목록에만 등록했다.
+
+커밋 대상 검사 PASS. 등록된 빌드 씬 3개, 새 Unity 메타 14개, 로그인 씬과 메인·설정 프리팹의 외부 GUID 27개를 대조했다. Firebase 웹 설정은 운영 빌드의 공개 설정과 일치했다. 로컬 Auth·DB 에뮬레이터 회귀 검사 25/25 PASS. Git 공백 경고 85개는 Unity가 생성한 YAML의 값이 빈 필드에서만 발생했다. 이번 작업은 소스 체크포인트이며 Unity 재빌드·Play·운영 재배포는 NOT_RUN. 다음 사용자 검수는 같은 Google 계정으로 두 번째 기기에서 최고점과 튜토리얼 진행도를 대조하는 것이다.
+
+## 2026-11-25 — 10강 Google 계정 최고점과 튜토리얼 이어하기
+
+메인 BEST와 랭킹 상단, 신기록 판정을 Google 계정 최고점에 연결했다. 튜토리얼 원형·육각 실습 횟수와 완료 여부, 첫 피버 안내 완료를 같은 계정으로 복원한다. 격리 Unity EditMode 33/33 PASS, Firebase Auth·DB 에뮬레이터 25/25 PASS. 첫 운영 규칙 검사 두 번은 FAIL. 사용자가 규칙을 다시 게시한 뒤 본인 진행도 조회 200, 미인증·타 UID 조회 거부 PASS. 세 임시 익명 계정은 각각 정리했고 운영 DB에는 쓰지 않았다. [사용 방법](FIREBASE_GUEST_WEBGL.md)
+
+WebGL 빌드 PASS. Unity 6000.3.23f1, 38분 50초, 오류 0·경고 7, Brotli 핵심 파일 및 로더 13,040,369바이트. 같은 빌드로 격리 Chrome 네 개와 로컬 Firebase 사이에서 실제 표시·입력을 확인했다. 기기 최고점 0인 새 브라우저에 메인·랭킹 계정 최고점 37을 표시했고, 육각 1/2로 재개해 실제 조이스틱으로 원형을 파괴하자 세 번째 브라우저가 원형 1/2·육각 1/2를 복원했다. 완료된 서버 검수 데이터를 받은 네 번째 브라우저는 곧바로 일반 전투를 시작했다. Google 자격은 로컬 에뮬레이터용이었다. [계정 최고점 화면](evidence/lecture10-account-best.png), [이어서 시작한 체크리스트](evidence/lecture10-account-checklist.png)
+
+사용자 최종 지시로 배포 대상을 10강 별칭에서 실제 운영 주소로 변경했다. Firebase에 운영 도메인이 등록됐고 해당 원본에서 Google 공식 계정 선택 화면 진입을 확인했다. Worker 버전 `bcbe902e-fe1c-465a-95de-a006454032ae`, 운영 배포 `88eb2c94-0f8d-465f-8261-dee940e7419a`의 트래픽 100%를 확인했다. 버전 고정 주소와 운영 주소의 빌드 ID, 파일 일곱 개의 SHA-256, Brotli·WASM MIME이 모두 일치했다. 10강 제출 별칭은 D-089를 유지한다. 직전 9강 버전 고정 주소에서 이전 빌드 ID도 확인했다. [현재 운영판](https://cursordash.edan2251.workers.dev/), [이전 9강판](https://ee508255-cursordash.edan2251.workers.dev/), [10강 제출판](https://lecture10-guest-cursordash.edan2251.workers.dev/)
+
+운영 WebGL PASS. 격리 Chrome에서 실제 게스트로 랭킹을 열고 Google 계정 선택 화면을 확인했다. 로그인을 취소한 뒤 같은 게스트로 복귀했다. 운영 DB에 검수 기록을 쓰지 않았고 임시 인증 계정을 삭제했다. 이번 Cloudflare CLI 세션도 로그아웃했다. 실제 개인 Google 계정의 최종 동의, 두 휴대폰 사이의 복원, 모바일 성능은 NOT_RUN. 다음 사용자 검수는 같은 Google 계정으로 두 번째 기기에 로그인해 최고점과 진행 중이던 체크리스트를 대조하는 것이다.
+
+## 2026-11-25 — 10강 Google 로그인과 기존 손님 기록 연결
+
+게스트·오프라인 입장을 유지하고 로그인 화면에 Google 로그인, 랭킹 패널에 손님의 Google 계정 연결 버튼을 추가했다. 연결한 손님의 서버 경로와 최고점은 보존하며 기존 점수가 있으면 표시 이름만 갱신한다. 인증을 취소하거나 이미 다른 손님이 사용한 Google 계정을 선택해도 기존 손님으로 계속 플레이할 수 있다. [사용 순서와 콘솔 설정](FIREBASE_GUEST_WEBGL.md)
+
+격리 Unity 6000.3.23f1 EditMode 29/29 PASS. 로컬 Firebase Auth·Realtime Database 14/14 PASS. 37점인 손님의 UID 보존, 이름 변경, 다른 로그인 세션에서 같은 기록 복원, 이미 연결된 계정 충돌 시 기록 분리를 확인했다. 사용자가 Firebase 도메인과 OAuth 원본을 추가한 뒤 승인 도메인을 조회했다. 등록한 10강 원본에서 배포 후보 인증 화면을 열어 한국어·영어·일본어·중국어 공식 버튼 표시와 취소를 확인했다. 버튼을 누르면 Google의 이메일·휴대전화 입력 화면이 열렸다. 초기 검사가 이메일 입력의 HTML 타입을 잘못 가정해 시간 초과됐고 실제 페이지를 확인해 검사 조건을 수정한 후 전체 통과했다.
+
+WebGL 빌드 PASS. Unity 6000.3.23f1, 오류 0·경고 7, 1시간 4분 29초, Brotli 핵심 파일과 로더 합계 13,039,881바이트. 같은 WebGL을 로컬 Auth·DB 에뮬레이터에 연결했다. 게스트로 입장해 랭킹에서 Google을 연결하자 기존 37점 행의 이름이 ‘민지 Kim’으로 바뀌었다. 새 손님의 11점 기록과 충돌하는 연결을 시도한 뒤에도 두 행이 보존됐고, 독립 Chrome에서 Google 로그인으로 원래 37점을 불러왔다. 화면 버튼부터 Firebase까지 실행했으며 Google 자격은 로컬 검수용 응답을 사용했다.
+
+10강 빌드 ID `cursordash-lecture10-google`, Worker 버전 `009f0a5e-4ef1-45d0-9306-e2ced7110613`. 배포 직후 인증 HTML이 한 차례 HTTP 404를 반환했다. 같은 별칭에서 다시 조회해 리디렉션·쿼리 전달과 최종 200, 공개 파일 일곱 개의 SHA-256 및 Brotli·WASM MIME을 확인했다. 업로드 전후 9강의 배포 `832665f3-2c1b-4252-8007-b79d0ff6b28d`와 운영 버전 `ee508255-07d0-40bb-a856-addc345e4378`의 트래픽 100%를 대조했다. [10강 WebGL](https://lecture10-guest-cursordash.edan2251.workers.dev/)
+
+공개 WebGL PASS. 격리 Chrome에서 실제 Firebase 게스트 로그인, 공용 랭킹, 로그인·연결 양쪽의 공식 Google 버튼을 확인했다. 랭킹에서 버튼을 누르자 Google 로그인 페이지가 열렸으며, 계정 정보를 입력하기 전에 닫아도 같은 손님으로 돌아왔다. 공개 DB에는 검수 점수를 등록하지 않았다. 전용 Cloudflare CLI 세션은 로그아웃했다. 실제 개인 Google 계정 동의 완료와 휴대폰 실기기 동작은 NOT_RUN. 다음 사용자 검수는 원래 기록을 낸 브라우저에서 게스트를 Google에 연결하고, 다른 브라우저에서 같은 Google 계정으로 로그인해 랭킹의 **내 기록**을 비교하는 것이다. [배포판의 Google 연결 화면](evidence/lecture10-google-link.png)
+
+## 2026-11-24 — 10강 공용 상위 10명과 내 행 강조
+
+기존 랭킹은 로그인한 손님의 `scores/{uid}`만 조회했다. 서로 다른 브라우저에서 기록을 남겨도 상대방의 기록이 패널에 표시되지 않았던 원인이다. D-088은 같은 데이터를 서버 점수순으로 최대 10개 조회한다. 패널을 열면 미전송 개인 최고점부터 동기화하고 순위표를 갱신한다. [규칙과 사용 방법](FIREBASE_GUEST_WEBGL.md)
+
+사용자가 `score` 인덱스를 게시한 뒤 실제 Firebase의 제한 조회가 HTTP 400에서 200으로 바뀌었고 기존 기록 3개가 반환됐다. 로컬 Auth·DB 에뮬레이터 13/13 PASS. 임시 손님 12명의 점수에서 두 계정이 같은 상위 10개를 받고 10위 밖 개인 기록도 보존됨을 확인했다. 격리 Unity 6000.3.23f1의 게스트·하단 패널 EditMode 검사 23/23 PASS. 동점 순위와 전체 UID 기준 강조, 10개 화면 행의 참조·배치를 포함한다.
+
+10강 별칭 업로드를 사용자가 승인했다. 게시 전 10강은 `cursordash-lecture10-guest`, 9강은 `cursordash-20261110-cloudflare-62c7d31-wasm-size`를 제공했다. 기본 씬과 경량 배포 복사본 사이에 있던 글꼴·배경음 참조 차이를 기존 경량화 절차와 대조했다. 이번 런타임 입력·메타 28개는 그 기존 치환을 반영한 양쪽 격리 프로젝트와 일치하고, 편집기 전용 검사·메타 2개는 실제 검사한 프로젝트와 일치한다.
+
+11월 25일 WebGL 빌드 PASS. Unity 6000.3.23f1, 오류 0·경고 7, 1시간 13분 28초, Brotli 핵심 파일과 로더 합계 12,996,901바이트. 실제 WebGL과 로컬 Firebase에서 두 독립 브라우저가 서로 다른 UID로 로그인해 동일한 10개 행을 표시했다. 12명의 임시 기록에서 1위(91점)와 2위(63점)의 로그인 주체만 바꾸자 청록색 행이 각각 1위와 2위로 이동했다. 10개 행 전부 양쪽 캡처에서 글자 위치와 강조를 픽셀로 대조했다. 검수 점수는 로컬 에뮬레이터에만 기록했다.
+
+10강 전용 Worker 버전 `b0aca474-c423-46d4-8786-9daec83e2fc9`, 빌드 ID `cursordash-lecture10-ranking`. 고정 별칭에서 HTML·로더·Firebase 설정·압축 파일 3개의 SHA-256 및 Brotli·WASM MIME을 확인했다. 업로드 전후 9강 운영 배포 `832665f3-2c1b-4252-8007-b79d0ff6b28d`, 운영 버전 `ee508255-07d0-40bb-a856-addc345e4378`의 트래픽 100%가 일치했다. [10강 공용 순위표](https://lecture10-guest-cursordash.edan2251.workers.dev/)
+
+공개 WebGL·실제 Firebase PASS. 별도 저장 공간의 Chrome 두 개에서 실제 게스트 로그인과 랭킹 버튼을 눌렀다. 두 UID가 서로 달랐고 양쪽 화면에 기존 손님 3명의 기록이 같은 순서로 표시됐다. 캡처에서 세 행과 빈 일곱 행을 대조했다. 검수 중 실제 DB의 점수 쓰기는 차단했고 기록을 수정하지 않았다. 과제 전용 Cloudflare CLI 로그아웃을 확인했다. 실제 휴대폰·Android·서로 다른 브라우저 엔진 간 비교는 NOT_RUN. 다음 사용자 확인은 원래 점수를 남긴 브라우저에서 랭킹을 다시 열고 자기 행을 확인하는 것이다. [공개판 화면](evidence/lecture10-webgl-top10.png)
+
+## 2026-11-24 — 10강 WebGL 게스트와 서버 최고점
+
+Login 씬, 메인 손님 번호, 기존 랭킹 패널의 서버 최고점 행·로그아웃을 연결했다. 정상 라운드 정산 시 기존 최고점 저장과 같은 지점에서 손님의 최고점을 전송한다. 같은 주소로 재로그인 시 익명 UID를 복구하며, 손님을 묵시적으로 새로 발급하지 않는다. [콘솔 설정 · UI 편집 · 과제 확인 절차](FIREBASE_GUEST_WEBGL.md)
+
+공식 로컬 Firebase Auth·Realtime Database 에뮬레이터 12/12 PASS. 원래 UID 복원, 0→7→14 정수 기록, 감소·타인·비로그인·잘못된 자료형·삭제 거부를 확인했다. 격리된 Unity 6000.3.23f1에서 최종 로그인 씬 및 양쪽 하단 패널 검사 20/20 PASS. 첫 WebGL 빌드와 로컬 Firebase를 연결해 일반 판에서 실제 1점 획득 → 정산 → 같은 손님 재로그인·새로고침 → 랭킹에서 1점 재조회까지 확인했다.
+
+사용자가 `cursordash` 익명 인증과 싱가포르 RTDB 규칙 게시를 완료했다. 지정한 DB에 대한 읽기 응답은 게시 전 401에서 게시 후 200이 됐다. 로컬 WebGL에서 정산 순간 DB 연결을 끊고 새로고침·재로그인해도 그 판의 실제 1점이 복구됐다.
+
+최종 WebGL 빌드 PASS(오류 0, 경고 7, 39분 41초). Brotli 압축 핵심 파일과 로더 합계 12,959,786바이트. 10강 전용 Worker 버전 `fbd0fcef-5735-4ae6-afa7-55b99b71f414`의 고정 별칭에서 HTML·로더·Firebase 설정과 압축 파일 3개의 SHA-256, 실제 WASM MIME·Brotli 헤더를 확인했다. Cloudflare의 `/index.html`은 `/`로 307 이동한다. 업로드 전후 9강 운영 배포 `832665f3-2c1b-4252-8007-b79d0ff6b28d` 및 버전 `ee508255-07d0-40bb-a856-addc345e4378` 트래픽 100%가 일치한다. [10강 WebGL](https://lecture10-guest-cursordash.edan2251.workers.dev/)
+
+공개 주소 + 실제 Firebase PASS. 전용 Chrome 프로필에서 손님 `hObCTD`로 일반 게임을 조작해 1점을 얻었고, 다음 판 0점 후에도 DB와 랭킹에 최고점 1이 표시됐다. 로그아웃·새로고침 후 전체 UID 동일, 최종 검사 중 익명 신규 발급 1회·토큰 복원 4회·기록 쓰기 1회. 실제 점수를 주입하지 않았고 새 검사 프로필에서만 튜토리얼 완료 표식을 사용했다. 첫 공개 화면 검사는 로그아웃 직후 대기가 부족해 후속 입력이 다른 화면에 전달됐다. 임의 좌표 재클릭을 없애고 실제 프레임·씬 전환을 기다린 뒤 최종 6개 항목 모두 PASS. 과제 전용 Cloudflare 인증은 종료했다. Android·실제 휴대폰 및 Firebase 관리자 콘솔 캡처 NOT_RUN. 다음은 사용자가 데이터 탭에서 `name`·`score`를 함께 캡처해 URL과 제출하는 것이다. [캡처할 기록과 제출 안내](FIREBASE_GUEST_WEBGL.md#10강-제출-자료)
+
+## 2026-11-24 — 10강 과제와 Android 서비스 검토
+
+강의 5.1(31쪽)은 Cloudflare의 `workers.dev` 주소와 Firebase 콘솔 캡처 한 장을 요구한다. 게스트로 다시 로그인했을 때 같은 손님 번호가 표시되고 `scores/{uid}`에서 최고점이 확인되어야 한다. CursorDash에는 `StageManager.Death()`에서 기록 대상 판의 정수 점수를 확정하는 지점이 있다. 기존 로컬 기록을 살리고 여기에 서버 동기화를 연결하는 방안을 제안했다.
+
+정적 조회 PASS. 프로젝트 버전 6000.3.23f1의 로컬 설치에는 Android 빌드 모듈이 없고, 저장된 Android 설정은 대상 API 29 및 ARMv7이다. Unity 실행, Firebase 연결, Android 빌드와 실기 검수는 NOT_RUN. 권장 순서는 과제용 WebGL에 게스트 로그인과 최고점 저장을 먼저 적용하고 같은 프로젝트에 Android 실기용 APK를 추가하는 것이다. 다음 구현을 선택하면 게스트 재로그인 후 동일한 UID가 복원되는지부터 확인한다.
+
+## 2026-11-10 — GitHub Pages 경량 빌드 게시와 로딩 비교
+
+**GITHUB_PAGES_DEPLOY_PASS / PUBLIC_FILES_MATCH / SAME_BUILD_CHROME_COMPARISON_PASS.** [GitHub Pages 비교판](https://edan2251.github.io/renewal_CursorDash/wasm-size/)에 Cloudflare 운영판과 동일한 최종 빌드의 게임 파일 24개를 게시했다. `gh-pages` `683a99b`, [Pages 배포 42823268311](https://github.com/edan2251/renewal_CursorDash/actions/runs/42823268311) 성공. 공개 파일 24개 전부 산출물과 바이트 일치. 기존 루트와 `/web/`의 빌드 ID, 과제용 [Cloudflare 운영판](https://cursordash.edan2251.workers.dev/)의 빌드 ID 유지 확인. Cloudflare 운영 자동 빌드는 이미 비활성화 상태였다.
+
+같은 PC의 Chrome에서 매회 새 컨텍스트를 열고 브라우저 캐시를 끈 상태로 페이지 이동부터 Unity `ready`까지 측정했다. GitHub Pages 3.18초·1.99초, Cloudflare 11.89초·7.04초. 두 사이트 모두 네 번의 실행에서 각각 해당 핵심 파일이 HTTP 200으로 전달됐으며 브라우저 오류가 없었다. Cloudflare 요청은 모두 LAX였고, 별도 IPv4 trace에서도 LAX를 확인했다. 이 PC에서 IPv6 trace는 연결 불가였다. 새 비교의 실기 휴대폰 시간은 미측정이다. 측정 원본은 `Builds/LocalDevPreview/cloudflare-wasm-size-20261110/pages-benchmark.json`에 있다.
+
+## 2026-11-10 — WASM 최적화판 운영 배포와 과제 6.1
+
+**PRODUCTION_DEPLOY_PASS / PUBLIC_CHROME_TOUCH_EMULATION_PASS / MOBILE_COMPLETION_USER_CONFIRMED.** 사용자 요청으로 기존 Cloudflare Worker `cursordash`에 검증한 빌드를 다시 빌드하지 않고 업로드했다. [운영 주소](https://cursordash.edan2251.workers.dev/)의 버전 `ee508255-07d0-40bb-a856-addc345e4378`에 100%를 연결했다. 배포 ID `832665f3-2c1b-4252-8007-b79d0ff6b28d`, 직전 운영 버전 `b6244022-170f-40f1-a9b2-90fbdffebefc`. `wrangler versions upload`와 `versions deploy`로 직접 반영했다. `gh-pages`의 Git 연동 빌드 입력은 기존 `9ca5555`다.
+
+운영 HTML과 버전 파일 SHA256 일치. 공개 주소를 새 Chrome 터치 에뮬레이션 세션에서 열어 로더·프레임워크·WASM·데이터 HTTP 200, 압축 3개 Brotli와 MIME, 게임 준비 완료와 튜토리얼 진입을 확인했다. 브라우저 오류 0건. 이 검사는 휴대폰 완주나 휴대폰 로딩 시간 측정을 포함하지 않는다.
+
+6.1 보고서는 `Builds/LocalDevPreview/cloudflare-wasm-size-20261110/report-6-1/CursorDash_과제_6.1_보고서.pdf`에 있다. 기존 `Cursor-Dash-master/docs/play` 17개 파일 68,614,728 B와 최종 `web` 25개 파일 16,923,940 B를 비교했다. 시작 핵심 4개는 12,696,161 B다. Unity Build Report의 초기 배포판과 에셋 정리판 로그 캡처를 첨부했다. 2026-11-10 사용자가 운영판에서 실제 휴대폰으로 한 판을 완주했다고 확인했으며, 이 결과를 6.1 보고서에 반영했다.
+
+## 2026-11-10 — WASM 용량 우선 WebGL 비교 빌드
+
+**ISOLATED_BUILD_PASS / LOCAL_CHROME_AND_TOUCH_EMULATION_PASS / PREVIEW_PUBLISHED / MOBILE_TIMING_PENDING.** 13.31 MB 경량판의 격리 빌드에서 Unity Web Code Optimization만 `BuildTimes`에서 `DiskSizeLTO`로 바꿨다. Unity 6000.3.23f1, 1,754.36초, 오류·경고 0. Brotli와 브라우저 압축 해제 대체 경로를 유지했다. 실제 빌드 입력에서 스레드, WebAssembly 2023, BigInt, 엔진 코드 제거, 예외 설정이 이전과 동일하다. 효과음 4개의 해시도 같다. 압축 WASM은 8,011,242→7,398,699 B, 시작 핵심 4개는 13,306,285→12,696,161 B다.
+
+로컬 Chrome에서 시작 화면과 설정 4개 언어를 확인했다. Android 화면·터치 에뮬레이션에서 탭으로 튜토리얼에 진입하고 드래그로 흰 커서와 궤적이 움직이는 것을 확인했다. 두 실행에서 브라우저 오류는 없었다. 실제 휴대폰·Safari·전체 전투 및 프레임 성능은 미검증이다. 로그와 캡처는 `Builds/LocalDevPreview/cloudflare-wasm-size-20261110`에 있다. 격리 빌드 입력 5개를 복원했다. 원본 Unity 프로젝트와 Git 브랜치는 변경하지 않았다.
+
+새 로그인 승인 후 재빌드 없이 [WASM 최적화 미리보기](https://wasm-size-phone-test-cursordash.edan2251.workers.dev/)에 업로드했다. 배포 `6e9ffda1`, HTML·버전·프레임워크 전체 해시 일치. WASM HTTP 200, `application/wasm`, `Content-Encoding: br` 확인. 원격 WASM·데이터 전송은 검사 시간 안에 완료되지 않았고 수신 구간은 각각 로컬 파일과 일치했다. 데이터 HEAD는 시간 초과였다. 운영 `b6244022` 100% 확인, 배포용 로그인 종료. 다음은 같은 폰과 회선에서 이전 13.31 MB 미리보기와 시작 시간 및 조작감을 비교하는 것이다.
+
+## 2026-11-10 — 구형 크레딧·글꼴 제외 WebGL 비교 빌드
+
+**ISOLATED_BUILD_PASS / LOCAL_CHROME_FOUR_LANGUAGES_PASS / PREVIEW_PUBLISHED / MOBILE_TIMING_PENDING.** 구형 `01.StageSelectScene`의 비활성 크레딧 이미지 참조 2곳을 비우고, 두 빌드 씬의 Paperlogy 글꼴·재질 참조 23쌍을 기존 이사만루 View 글꼴·재질로 바꿨다. 격리 빌드에서만 적용했다. Unity 의존성 검사와 Build Report에서 이미지 2개·Paperlogy 4096 아틀라스 2개가 제외됐음을 확인했다. 새로 연결된 라벨의 기존 문자와 숫자 및 로컬 Chrome 시작 화면과 한국어·영어·일본어·중국어 설정 화면 확인. 원본 파일에는 구형 씬·복구본 참조가 있어 보존했다.
+
+Unity 6000.3.23f1, 오류 0·경고 1, Brotli + Decompression Fallback. 배경음 제외판 대비 `.data` 13,039,032→5,098,145 B, 초기 핵심 4개 21,247,172→13,306,285 B. 효과음 4개 및 해제한 WASM·프레임워크 동일. 기록 `Builds/LocalDevPreview/cloudflare-lean-20261110`. 격리 빌드 입력 5개 복원 확인. 새 로그인 승인 후 기존 산출물을 [경량 Cloudflare 미리보기](https://lean-phone-test-cursordash.edan2251.workers.dev/)에 업로드했다. 배포 `4bff3bf6`, HTML·버전 HTTP 200 및 해시 일치, 핵심 응답 Brotli와 WASM MIME 확인. 프레임워크 전체와 데이터·WASM의 받은 부분은 검증 파일과 일치했다. 원격 검사에서 큰 파일 2개 전송은 각각 24초 이내에 끝나지 않았다. 운영 `b6244022` 100% 유지 확인. 다음은 같은 폰·회선에서 배경음 제외판과 첫 로딩을 비교하는 것이다.
+
+## 2026-11-10 — 미사용 배경음 제외 WebGL 비교 빌드
+
+**ISOLATED_BUILD_PASS / SFX_AND_WASM_IDENTICAL / PREVIEW_PUBLISHED / MOBILE_TIMING_PENDING.** `SoundManager.PlayBGM()`은 배경음 재생 대신 정지를 호출한다. 격리 Web 빌드 입력에서만 두 등록 씬의 `m_Resource`와 두 맵의 `audioClip` 참조 4곳을 비워, 이전 빌드에 들어 있던 배경음 3곡을 제외했다. Unity 6000.3.23f1 WebGL, Brotli + Decompression Fallback, 212.65초, 오류 0·경고 1. `.data` 24,970,939→13,039,032 B, 시작 핵심 4개 33,179,079→21,247,172 B. AAC 컨테이너에서 효과음 4개 해시 동일과 배경음 제외를 확인했다. 해제한 WASM·프레임워크도 동일하다.
+
+작업 증거와 빌드 산출물은 `Builds/LocalDevPreview/cloudflare-no-bgm-20261110`에 있다. 격리 빌드 입력 파일 5개를 해시 확인 후 복원했다. 원본 Unity 소스·음원·배포 브랜치 변경 없음. [배경음 제외 미리보기](https://no-bgm-phone-test-cursordash.edan2251.workers.dev/) `af67a63a`, HTML·버전·핵심 응답 HTTP 200과 Brotli/WASM 헤더 확인. 프레임워크 전체 및 데이터·WASM의 받은 부분은 원본과 일치했으나, 큰 파일 2개는 원격 검사 16초 내 전송이 끝나지 않았다. 기존 운영 `b6244022` 100% 확인. 로컬 및 실제 폰 플레이는 미실행. 다음은 이전 Brotli 미리보기와 같은 폰·회선에서 모바일 로딩 비교다.
+
+## 2026-11-10 — Web 빌드 오디오·텍스처 용량 조사
+
+**AUDIO_PAYLOAD_INSPECTED / OPTIMIZED_BUILD_NOT_RUN.** 사용자 폰에서 모바일 데이터가 Wi-Fi보다 조금 빠르다고 확인했다. 기존 `.data.unityweb`의 실제 AAC 컨테이너를 읽어 배경음 3곡 약 9분 56초가 12,034,859 B, 효과음 4개가 42,453 B임을 확인했다. `Flame` 씬은 빌드 목록에 없지만 `Resources/Maps/Flame.asset` 참조가 3,340,395 B의 배경음을 포함시킨다. 해당 AAC를 별도로 재압축하면 3,319,347 B이며 이는 정리 시 절감량의 추정 근거다. 현재 Web 배경음은 AAC, 품질 70, 스테레오다. 이전 100→70 비교에서 `.data`는 27,348,067 B→24,970,939 B였다.
+
+Build Report에서 Paperlogy 4096 아틀라스 2개가 압축 전 각 16.8 MB이며, 레거시 `01.StageSelectScene`의 크레딧 이미지 2장은 합계 약 5.8 MB로 기록됐다. 첫 실험 후보는 별도 Web 빌드 사본에서 미사용 Flame 배경음 참조 확인 및 배경음 품질 50·모노 비교, 다음 후보는 레거시 씬 의존성과 글꼴 아틀라스 정리다. 절감 실측·청감·문자 검수는 새 빌드 이후에 가능하다. 코드·에셋·배포 변경과 과제 보고서는 미실행이다.
+
+## 2026-11-10 — Cloudflare 첫 로딩 병목 재검사
+
+**SAME_BUILD_TRANSFER_BOTTLENECK_REPRODUCED.** 사용자 폰 Wi-Fi/Chrome 시크릿에서 비교 미리보기의 로딩 막대가 차는 중 2분 이상 대기했다. 같은 폰과 Wi-Fi의 미리보기 trace는 `colo=LAX`, `http=http/2`로 사용자 확인했다. [GitHub Pages 동일 빌드](https://edan2251.github.io/renewal_CursorDash/web/)의 buildId, WASM 및 게임 데이터 SHA256이 Cloudflare 배포본과 일치한다. 직접 HTTP/2 검사의 동일 WASM 8,011,242 B는 GitHub에서 0.969초에 완료했고 Cloudflare 운영과 미리보기는 각각 12초 시점 376,809 B(MISS)와 294,908 B(HIT)였다. HTTP/1.1에서도 GitHub는 동일 데이터 24,970,939 B를 1.75~1.90초에 완료했고 Cloudflare 운영·미리보기는 11초 내 완료하지 못했다. Cloudflare 두 배포 요청은 LAX, Cloudflare 자체 속도 측정은 ICN에서 8,000,000 B를 0.14~0.26초에 전송했다. LAX 선택의 내부 원인은 미확인이다.
+
+현재 첫 다운로드는 데이터·WASM만 약 33 MB다. 빌드 데이터의 오디오 컨테이너 두 개는 약 12.08 MB이며 별도 Brotli 재압축 검사에서도 약 12 MB다. 신규 빌드·배포 없이 원인 조사만 했다. 다음은 다른 네트워크에서 같은 미리보기의 `colo`와 첫 로딩을 대조하고, 필요시 기존 배포와 분리된 시작 파일 경량화를 실험하는 것이다. 과제 보고서는 보류한다.
+
+## 2026-11-10 — Cloudflare Brotli 비교 미리보기
+
+**PREVIEW_HEADERS_PASS / PRODUCTION_UNCHANGED / MOBILE_TIMING_PENDING.** [비교 미리보기](https://brotli-phone-test-cursordash.edan2251.workers.dev/) 배포 `2e2d5f39`. `gh-pages` `9ca5555`의 게임 파일 24개를 SHA256으로 대조해 그대로 사용했다. 게임 빌드 설정은 Brotli + Decompression Fallback이다. 작업용 사본 `Builds/LocalDevPreview/cloudflare-native-brotli-20261110`에서만 세 압축 파일의 응답을 수정했다. 브라우저가 `br`을 지원하면 원래 Brotli 바이트에 `Content-Encoding: br`과 각 MIME을 제공하고, 지원하지 않으면 Unity fallback에 원본을 넘긴다. 이 빌드의 로더는 WASM을 다 받은 뒤 실행한다.
+
+미리보기 HTML·버전·세 응답 헤더 HTTP 200, 프레임워크 원본 SHA256·한 번 해제·fallback 확인. WASM과 데이터는 각각 55초 내에 전체 전송이 완료되지 않았으며 받은 앞부분은 원본과 일치했다. 기존 Cloudflare 활성 버전 `b6244022` 100%와 기존 응답 유지 확인. Git 커밋·푸시 및 Unity 빌드는 미실행. 다음 한 작업은 같은 폰에서 미리보기와 GitHub Pages의 첫 화면 시간 및 Cloudflare 한 판을 확인하고 6.1 보고서에 반영하는 것이다.
+
+## 최신 — D-085 과제용 Cloudflare 배포 완료 (2026-11-10)
+
+**CLOUDFLARE_DEPLOY_PASS / PUBLIC_VERSION_CHROME_PASS / USER_PLAY_PENDING.** 대시보드에서 이전 실패 실행이 `main`을 읽었음을 확인했다. 사용자가 GitHub 본인 확인을 마친 뒤 Git 연결과 빌드 토큰이 유효해졌다. 별도 사용자 승인으로 파일이 동일한 빈 커밋 `9ca5555` 한 개를 `gh-pages`에 정상 푸시해 `gh-pages`의 새 Cloudflare 빌드를 시작했다. Worker 버전 `b6244022` 활성 100%, Chrome 공개 `version.json`에서 `cursordash-20261110-cloudflare-62c7d31-audio70` 확인. 자동 HTTP 전체 파일 대조는 Cloudflare 1010으로 BLOCKED, 실제 게임 실행과 폰 완주는 NOT_RUN. 같은 계정의 `starlit-camp`는 전체 목록에서 Pages 프로젝트로 확인했다. [공개 게임](https://cursordash.molphone0328.workers.dev/) · [배포 기록](CLOUDFLARE_ASSIGNMENT_20261110.md). 다음 한 작업은 사용자가 공개 주소를 폰에서 열고 한 판, 배경음, 로딩 시간을 확인하는 것이다.
+
+### 과제용 최초 빌드 및 푸시
+
+**WEBGL_BUILD_PASS / GH_PAGES_PUSH_PASS.** 사용자 승인으로 기존 `gh-pages`에 `web/`과 `wrangler.jsonc`만 추가해 `033d6c0`을 푸시했다. 기존 루트 25개 파일의 Git blob과 Unity 원본 입력 1,680개 해시 일치. Brotli + Decompression Fallback, 최종 `web/` 약 37.41 MB, 최대 `.data` 23.81 MiB로 한도 통과. 첫 압축 `.data` 26.08 MiB는 보존했고 과제용 사본의 Web 배경음 3개 품질 70%로 재빌드했다. 최종 오류 0건, 셰이더 경고 1건. [용량 비교·설정·검증](CLOUDFLARE_ASSIGNMENT_20261110.md).
+
+기존 공개 파일 25개 HTTP 200 및 SHA256 일치. 이번 GitHub Pages 작업 `42780739390`은 build 성공 및 deploy 진행 중에 마지막 확인했다. `main`에는 인계 문서만 로컬 변경으로 남겼다.
+
 ## 최신 — D-084 현본 WebGL 릴리스 완료 (2026-11-05)
 
 **RELEASE_COMPLETE / WEBGL_BUILD_PASS / PUBLIC_ARTIFACTS_PASS / USER_PLAY_PENDING.** D081/082 하단 고정 버튼과 D083 배율 난이도 현본을 선별소스 main `62c7d31`(32파일) / gh-pages `cd36b3f`로 정상 푸시했다. buildId `cursordash-20261105-difficulty-f70fb565edb7`, Unity6000.3.23f1/234.413초/오류0·기존경고8, Pages41861139546 success/built·동일SHA. 공개25파일 HTTP200·Git SHA256·WASM MIME 일치. [릴리스·보존·미검증](RELEASE_DIFFICULTY_20261105.md).

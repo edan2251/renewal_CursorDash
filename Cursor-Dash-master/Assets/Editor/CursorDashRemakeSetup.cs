@@ -32,7 +32,7 @@ public static class CursorDashRemakeSetup
         if (medium == null || bold == null) throw new InvalidOperationException("The two installed Paperlogy SDF fonts are required.");
         SetupPlay();
         SetupMain();
-        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(MainPath, true), new EditorBuildSettingsScene(PlayPath, true) };
+        CursorDashWebGLSettings.RegisterScenes();
         PlayerSettings.defaultScreenWidth = 540;
         PlayerSettings.defaultScreenHeight = 960;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;

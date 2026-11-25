@@ -13,6 +13,13 @@ public sealed partial class CursorDashSettingsView
     }
     /// <summary>Explicit, idempotent authoring revision; never reapplies authored positions per frame.</summary>
     public void RefineBottomPanelsForAuthoring(){new MenuLayout(this,null).Refine();}
+    public void AddLeaderboardForAuthoring()
+    {
+        if (rankingNotice == null && rankingAnimation != null && cloudPlayer != null)
+            new MenuLayout(this, cloudPlayer.font).AddLeaderboard();
+        if (googleLink == null && guestAction != null && rankingAnimation != null)
+            new MenuLayout(this, cloudPlayer.font).AddGoogleLink();
+    }
     private sealed class MenuLayout
     {
         private readonly CursorDashSettingsView view;
@@ -86,21 +93,85 @@ public sealed partial class CursorDashSettingsView
             view.rankingAnimation=Rect("Ranking content",view.rankingPlacement,Vector2.zero,Vector2.zero,Vector2.zero);view.rankingAnimation.anchorMin=Vector2.zero;view.rankingAnimation.anchorMax=Vector2.one;view.rankingAnimation.pivot=new Vector2(.5f,1);
             view.rankingOpacity=view.rankingAnimation.gameObject.AddComponent<CanvasGroup>();view.rankingOpacity.alpha=0;view.rankingOpacity.blocksRaycasts=false;
             var rank=view.rankingAnimation;
-            Label("Best score caption",rank,"내 최고 점수","PERSONAL BEST","自己ベスト","我的最高分",16,new Vector2(460,32),new Vector2(0,-42),Muted,TextAlignmentOptions.Center);
+            view.rankingBestCaption=Label("Best score caption",rank,"기기 최고 점수","DEVICE BEST","端末ベスト","本机最高分",16,new Vector2(460,32),new Vector2(0,-42),Muted,TextAlignmentOptions.Center);
             view.rankingBest=Label("Local best score",rank,"0","0","0","0",76,new Vector2(440,100),new Vector2(0,-123),Ink,TextAlignmentOptions.Center);texts.RemoveAt(texts.Count-1);
             var bold=Resources.Load<TMP_FontAsset>("CursorDash/Fonts/esamanru Bold View SDF");if(bold!=null)view.rankingBest.font=bold;
             view.rankingBest.fontSizeMin=14;
             Image(Rect("Best score rule",rank,new Vector2(460,1),new Vector2(0,-214)),new Color(.34f,.43f,.5f,.35f));
-            Label("Rank column",rank,"순위","RANK","順位","排名",13,new Vector2(80,36),new Vector2(-190,-253),Muted);
-            Label("Player column",rank,"플레이어","PLAYER","プレイヤー","玩家",13,new Vector2(245,36),new Vector2(-26,-253),Muted);
-            Label("Score column",rank,"점수","SCORE","スコア","分数",13,new Vector2(100,36),new Vector2(180,-253),Muted,TextAlignmentOptions.Right);
-            Icon("Ranking empty state",rank,CursorDashMenuIcon.Symbol.Trophy,new Vector2(52,52),new Vector2(0,-16),new Color(.45f,.57f,.63f,.7f));
-            Label("Ranking status",rank,"온라인 랭킹 준비 중","Online rankings coming soon","オンラインランキング準備中","在线排行榜即将开放",20,new Vector2(450,46),new Vector2(0,-485),Ink,TextAlignmentOptions.Center);
-            Label("Ranking service",rank,"Google Play Games","Google Play Games","Google Play Games","Google Play Games",15,new Vector2(450,36),new Vector2(0,-530),Muted,TextAlignmentOptions.Center);
-            Label("Ranking placeholder note",rank,"연동 후 순위가 표시됩니다","Rankings will appear here","連携後に順位を表示します","连接后将在此显示排名",15,new Vector2(450,40),new Vector2(0,-720),Muted,TextAlignmentOptions.Center);
+            Label("Player column",rank,"플레이어","PLAYER","プレイヤー","玩家",14,new Vector2(225,36),new Vector2(-117,-259),Muted);
+            Label("Score column",rank,"서버 최고 점수","CLOUD BEST","サーバーベスト","云端最高分",14,new Vector2(205,36),new Vector2(127,-259),Muted,TextAlignmentOptions.Right);
+            view.cloudPlayer=Label("Ranking status",rank,"손님","Guest","ゲスト","游客",22,new Vector2(235,48),new Vector2(-112,-307),Ink);
+            view.cloudScore=Label("Ranking service",rank,"—","—","—","—",27,new Vector2(211,48),new Vector2(124,-307),Accent,TextAlignmentOptions.Right);
+            view.cloudStatus=Label("Ranking placeholder note",rank,"첫 기록을 기다리는 중","Waiting for your first score","最初の記録を待っています","等待首次得分",15,new Vector2(455,44),new Vector2(0,-379),Muted);
+            view.guestAction=HitButton("Guest account action",rank,new Vector2(192,54),new Vector2(0,-634));
+            var buttonImage=view.guestAction.GetComponent<Image>();buttonImage.color=new Color(.12f,.18f,.23f,1);
+            var actionColors=view.guestAction.colors;actionColors.normalColor=Color.white;actionColors.highlightedColor=Accent;view.guestAction.colors=actionColors;
+            view.guestActionLabel=Label("Guest action label",view.guestAction.transform,"로그아웃","Log out","ログアウト","退出登录",18,new Vector2(183,46),new Vector2(0,-27),Ink,TextAlignmentOptions.Center);
+            AddLeaderboard();
+            AddGoogleLink();
             view.menuTexts=texts.ToArray();view.sheetTopInset=95;
             view.japaneseMenuFont=Resources.Load<TMP_FontAsset>("CursorDash/Fonts/Sarasa UI J Menu SDF");view.chineseMenuFont=Resources.Load<TMP_FontAsset>("CursorDash/Fonts/Sarasa UI SC Menu SDF");view.localizeMenuCopy=view.japaneseMenuFont!=null&&view.chineseMenuFont!=null;
             Refine();
+        }
+
+        public void AddGoogleLink()
+        {
+            var button = UnityEngine.Object.Instantiate(view.guestAction, view.rankingAnimation, false);
+            button.name = "Link Google account";
+            var rect = (RectTransform)button.transform;
+            rect.anchoredPosition = new Vector2(0, -698);
+            rect.sizeDelta = new Vector2(246,54);
+            var label = button.GetComponentInChildren<TMP_Text>();
+            label.text = "Google 계정 연결";
+            view.googleLink = button;
+            view.googleLinkLabel = label;
+        }
+
+        public void AddLeaderboard()
+        {
+            var rank = view.rankingAnimation;
+            SetY((RectTransform)rank.Find("Best score caption"), -25);
+            var best = view.rankingBest;
+            SetY(best.rectTransform, -88);
+            best.fontSize = best.fontSizeMax = 62;
+            SetY((RectTransform)rank.Find("Best score rule"), -148);
+            var playerColumn = (RectTransform)rank.Find("Player column");
+            playerColumn.anchoredPosition = new Vector2(-45,-178);
+            playerColumn.sizeDelta = new Vector2(240,32);
+            var scoreColumn = (RectTransform)rank.Find("Score column");
+            scoreColumn.anchoredPosition = new Vector2(155,-178);
+            scoreColumn.sizeDelta = new Vector2(150,32);
+            TableLabel("Top ten",rank,"TOP 10",14,new Vector2(72,32),new Vector2(-194,-178),Muted,TextAlignmentOptions.Left);
+
+            view.rankingRows = new RankingRow[CursorDashGuestSession.LeaderboardLimit];
+            for (int i = 0; i < view.rankingRows.Length; i++)
+            {
+                var line = Rect("Rank row " + (i + 1),rank,new Vector2(460,30),new Vector2(0,-211 - 31*i));
+                view.rankingRows[i] = new RankingRow {
+                    place = TableLabel("Place",line,"—",17,new Vector2(52,30),new Vector2(-204,-15),Muted,TextAlignmentOptions.Left),
+                    player = TableLabel("Player",line,"—",18,new Vector2(240,30),new Vector2(-45,-15),Ink,TextAlignmentOptions.Left),
+                    score = TableLabel("Best",line,"—",19,new Vector2(150,30),new Vector2(155,-15),Ink,TextAlignmentOptions.Right)
+                };
+                line.gameObject.SetActive(false);
+            }
+            view.rankingNotice = TableLabel("Leaderboard status",rank,"로그인하면 랭킹을 볼 수 있습니다.",15,new Vector2(460,46),new Vector2(0,-225),Muted,TextAlignmentOptions.Left);
+            Image(Rect("Personal record rule",rank,new Vector2(460,1),new Vector2(0,-513)),new Color(.34f,.43f,.5f,.35f));
+            view.cloudPlayer.rectTransform.anchoredPosition = new Vector2(-83,-546);
+            view.cloudPlayer.rectTransform.sizeDelta = new Vector2(294,40);
+            view.cloudPlayer.fontSize = view.cloudPlayer.fontSizeMax = 18;
+            view.cloudScore.rectTransform.anchoredPosition = new Vector2(155,-546);
+            view.cloudScore.rectTransform.sizeDelta = new Vector2(150,40);
+            view.cloudScore.fontSize = view.cloudScore.fontSizeMax = 22;
+            SetY(view.cloudStatus.rectTransform,-578);
+        }
+
+        private TMP_Text TableLabel(string name, Transform parent, string value, float size, Vector2 dimensions, Vector2 position, Color color, TextAlignmentOptions alignment)
+        {
+            var label = Label(name,parent,value,value,value,value,size,dimensions,position,color,alignment);
+            texts.RemoveAt(texts.Count-1);
+            label.richText = false;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            return label;
         }
         public void Refine()
         {

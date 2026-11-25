@@ -24,15 +24,17 @@ public sealed partial class CursorDashPractice
     public void Initialize(StageManager owner)
     {
         if(guideInitialized)return;guideInitialized=true;stage=owner;Guided=CursorDashSession.CurrentMode==CursorDashSession.Mode.Tutorial;IsReplay=CursorDashSession.ReplayTutorial;
-        movementOrigin=PlayerCharacterController.instance.transform.position;Step=Guided?1:3;Flow=new CursorDashGuideFlow();
-        if(!Guided)return;
+        movementOrigin=PlayerCharacterController.instance.transform.position;Step=Guided?1:3;
+        if(!Guided){Flow=new CursorDashGuideFlow();return;}
         stage.PracticeInvulnerable=true;stage.Fever.Model.PracticeOnly=true;
         PlayerCharacterAfterImage.instance?.ClearTrail();
         if(!IsReplay&&!CursorDashSession.FirstGuideNeeded)CursorDashSession.ReplayTutorial=IsReplay=true;
+        var previous = IsReplay ? default : CursorDashSession.SavedChecklist;
+        Flow = new CursorDashGuideFlow(previous.CircleWins, previous.HexWins);
         practiceRandom=new System.Random(unchecked(System.Environment.TickCount^GetInstanceID()));demoRandom=new System.Random(practiceRandom.Next());
         footprints[0]=(stage.NodeCreator.PracticeTemplate(0) as NormalNode)?.TutorialFootprint??.45f;
         footprints[1]=(stage.NodeCreator.PracticeTemplate(1) as ArrowNode)?.TutorialFootprint??.45f;
-        nextSpawn=PracticeGap;nextPracticeKind=0;ghost=new CursorDashGhostDemonstration(stage,this);
+        nextSpawn=PracticeGap;nextPracticeKind=Flow.CircleWins>Flow.HexWins?1:0;ghost=new CursorDashGhostDemonstration(stage,this);
         stage.Fever.GuideView?.ShowHint(GuideInstruction,true);
     }
     private void UpdateGuide()
@@ -62,6 +64,7 @@ public sealed partial class CursorDashPractice
     {
         if(!Guided||!CanAccept(source,kind))return;
         bool accepted=Flow.Accept(kind,source.GetInstanceID(),source.ExecutionId);
+        if (accepted && !IsReplay) CursorDashSession.SaveChecklist(Flow.CircleWins, Flow.HexWins);
         TraceBeam(source,accepted?"practice credited":"practice already complete",source.transform.position);targets.Remove(source);if(targets.Count==0)nextSpawn=guideClock+PracticeGap;RefreshLastTarget();
     }
     private void RefreshLastTarget(){LastSpawned=null;foreach(var pair in targets)if(pair.Key!=null&&pair.Key.gameObject.activeSelf)LastSpawned=pair.Key;WaitingForAction=targets.Count>0;}

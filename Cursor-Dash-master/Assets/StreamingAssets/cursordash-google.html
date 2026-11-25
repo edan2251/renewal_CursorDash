@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>CursorDash · Google</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #101b27; color: #edf4f7; }
+    body { font: 15px/1.5 system-ui, sans-serif; }
+    main { margin: auto; max-width: 352px; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: 21px; line-height: 1.3; }
+    p { min-height: 66px; margin: 0 0 16px; color: #c4d6dd; overflow-wrap: anywhere; }
+    #provider { min-height: 44px; }
+    button { display: block; margin: 10px auto 0; padding: 10px 24px; min-height: 44px; border: 0; background: transparent; color: #83dcd6; font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid #83dcd6; }
+  </style>
+</head>
+<body>
+  <main><h1 id="heading"></h1><p id="notice" role="status"></p><div id="provider"></div><button id="cancel" type="button"></button></main>
+  <script>
+    "use strict";
+    const args = new URLSearchParams(location.search);
+    const copy = {
+      ko: ["Google 로그인", "Google 계정 연결", "Google 계정의 표시 이름이 랭킹에 공개됩니다. 이전 손님 기록은 게스트 로그인 후 랭킹에서 연결할 수 있습니다.", "지금 손님의 최고점을 유지하고, 랭킹에 Google 계정의 표시 이름을 공개합니다.", "닫기", "Google을 불러올 수 없습니다. 닫은 뒤 다시 시도해 주세요."],
+      en: ["Google sign-in", "Link Google account", "Your Google display name will appear on the leaderboard. To keep a guest record, sign in as that guest and link from Rankings.", "Keep this guest’s best score and use your Google display name on the leaderboard.", "Close", "Could not load Google. Close this window and try again."],
+      ja: ["Google ログイン", "Google アカウント連携", "ランキングには Google の表示名が公開されます。ゲストの記録はゲストでログインし、ランキングから連携できます。", "このゲストのベストスコアを引き継ぎ、Google の表示名をランキングに公開します。", "閉じる", "Google を読み込めません。閉じてから再試行してください。"],
+      "zh-Hans": ["Google 登录", "关联 Google 账号", "排行榜会公开显示您的 Google 名称。若要保留游客纪录，请先以游客登录，再从排行榜关联。", "保留此游客的最高分，并在排行榜上公开您的 Google 显示名称。", "关闭", "无法加载 Google，请关闭后重试。"]
+    };
+    const lang = Object.prototype.hasOwnProperty.call(copy,args.get("lang")) ? args.get("lang") : "ko";
+    const text = copy[lang], linking = args.get("flow") === "link";
+    document.documentElement.lang = lang;
+    document.getElementById("heading").textContent = text[linking ? 1 : 0];
+    const notice = document.getElementById("notice"), cancel = document.getElementById("cancel");
+    notice.textContent = text[linking ? 3 : 2];
+    cancel.textContent = text[4];
+    const client = args.get("client") || "";
+    function send(result, credential) {
+      if (parent !== window) parent.postMessage({type:"cursordash-google", result, credential}, location.origin);
+    }
+    cancel.onclick = () => send("cancel");
+    window.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); send("cancel"); } });
+    if (parent !== window && /^[0-9]+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(client)) {
+      const library = document.createElement("script");
+      library.src = "https://accounts.google.com/gsi/client";
+      library.async = true;
+      const unavailable = () => { notice.textContent = text[5]; };
+      const timeout = setTimeout(unavailable, 15000);
+      library.onerror = () => { clearTimeout(timeout); unavailable(); };
+      library.onload = () => {
+        clearTimeout(timeout);
+        try {
+          const id = window.google.accounts.id;
+          id.initialize({client_id:client, ux_mode:"popup", auto_select:false, callback:res => {
+            if (typeof res.credential === "string" && res.credential) send("ok", res.credential);
+            else send("error");
+          }});
+          const slot = document.getElementById("provider");
+          notice.textContent = text[linking ? 3 : 2];
+          id.renderButton(slot,{type:"standard",theme:"outline",size:"large",shape:"rectangular",text:"continue_with",
+            width:Math.min(300,slot.clientWidth),locale:lang === "zh-Hans" ? "zh-CN" : lang});
+        } catch { unavailable(); }
+      };
+      document.head.appendChild(library);
+    } else notice.textContent = text[5];
+  </script>
+</body>
+</html>
