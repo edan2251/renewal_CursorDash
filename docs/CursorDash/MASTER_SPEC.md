@@ -1,5 +1,9 @@
 # CursorDash — 개발 기준 v0.1
 
+## D-091 소스 체크아웃과 패키지 복원 (2026-11-26)
+
+데스크탑과 노트북은 같은 Unity `6000.3.23f1` 및 Git에 있는 `Packages/manifest.json`과 `Packages/packages-lock.json`을 사용한다. MCP for Unity `10.0.0`은 `CoplayDev/unity-mcp`의 `MCPForUnity` 하위 폴더에서, Newtonsoft Json `3.2.1`은 Unity 레지스트리에서 복원한다. [체크아웃과 작업 인계](../../README.md)
+
 ## D-090 Google 계정 최고점과 튜토리얼 이어하기 (2026-11-25)
 
 Google 로그인 중에는 메인 BEST, 랭킹 상단의 **계정 최고 점수**, 정식 라운드의 신기록 판정에 같은 계정의 최고점을 쓴다. 게스트와 오프라인의 큰 숫자는 해당 브라우저의 **기기 최고 점수**다. Google 계정의 튜토리얼은 성공한 원형·육각 횟수, 튜토리얼 종료, 첫 피버 안내 완료를 본인만 읽을 수 있는 Firebase 경로에 저장한다. 직접 Google 로그인하면 기존 서버 기록과 해당 UID의 기기 내 대기 기록을 합친다. [저장 및 복원 기준](FIREBASE_GUEST_WEBGL.md)

@@ -40,7 +40,8 @@ public static class CursorDashLocalPreviewBuild
     [MenuItem("Tools/CursorDash Graphics/9 Build Current Release (No Play)")]
     public static void BuildCurrentRelease()
     {
-        if(Path.GetFullPath(Application.dataPath).Replace('\\','/')!="D:/renewal_CursorDash/Cursor-Dash-master/Assets")throw new InvalidOperationException("Unexpected project");
+        if (!CursorDashEditorProject.IsSourceCheckout())
+            throw new InvalidOperationException("Unexpected project");
         string id=CursorDashTuning.BuildId;
         if(!id.StartsWith("cursordash-20261105-difficulty-")||id.IndexOfAny(Path.GetInvalidFileNameChars())>=0)throw new InvalidOperationException("Explicit current release identity required");
         Begin(Path.GetFullPath(Path.Combine(Application.dataPath,"../../Builds/LocalDevPreview",id)));
@@ -48,7 +49,8 @@ public static class CursorDashLocalPreviewBuild
     [MenuItem("Tools/CursorDash Graphics/7 Build Circle Punch Release (No Play)")]
     public static void BuildCirclePunchRelease()
     {
-        if(Path.GetFullPath(Application.dataPath).Replace('\\','/')!="D:/renewal_CursorDash/Cursor-Dash-master/Assets")throw new InvalidOperationException("Unexpected project");
+        if (!CursorDashEditorProject.IsSourceCheckout())
+            throw new InvalidOperationException("Unexpected project");
         string id=CursorDashTuning.BuildId;
         if(!id.StartsWith("circlefx-20261025-")||id.IndexOfAny(Path.GetInvalidFileNameChars())>=0)throw new InvalidOperationException("Explicit release identity required");
         string destination=ValidateOutput(Path.GetFullPath(Path.Combine(Application.dataPath,"../../Builds/LocalDevPreview",id)));

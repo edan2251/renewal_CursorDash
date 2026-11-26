@@ -13,7 +13,10 @@ public static class CursorDashBottomPanelsSetup
     public static void RefineSavedMenu()
     {
         var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-        if(Application.dataPath.Replace('\\','/')!="D:/renewal_CursorDash/Cursor-Dash-master/Assets"||EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||scene.isDirty||scene.path!="Assets/Scenes/Cyberpunk.unity"||PrefabStageUtility.GetCurrentPrefabStage()!=null)throw new InvalidOperationException("Saved idle CursorDash required");
+        if (!CursorDashEditorProject.IsSourceCheckout() || EditorApplication.isPlayingOrWillChangePlaymode ||
+            EditorApplication.isCompiling || scene.isDirty || scene.path != "Assets/Scenes/Cyberpunk.unity" ||
+            PrefabStageUtility.GetCurrentPrefabStage() != null)
+            throw new InvalidOperationException("Saved idle CursorDash required");
         CursorDashUIAuthoringPreview.Stop();
         var root=PrefabUtility.LoadPrefabContents(SettingsPrefab);
         try{
@@ -26,7 +29,8 @@ public static class CursorDashBottomPanelsSetup
     }
     public static void UpgradeCurrentScene()
     {
-        if(Application.dataPath.Replace('\\','/')!="D:/renewal_CursorDash/Cursor-Dash-master/Assets")throw new InvalidOperationException("Unexpected project");
+        if (!CursorDashEditorProject.IsSourceCheckout())
+            throw new InvalidOperationException("Unexpected project");
         var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         if(EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||scene.isDirty||scene.path!="Assets/Scenes/Cyberpunk.unity"||PrefabStageUtility.GetCurrentPrefabStage()!=null)throw new InvalidOperationException("Saved, idle Cyberpunk required; user work is never saved/discarded automatically.");
         CursorDashUIAuthoringPreview.Stop();ImportMenuIcons();
@@ -52,7 +56,9 @@ public static class CursorDashBottomPanelsSetup
     public static void InstallMenuFonts()
     {
         var scene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-        if(Application.dataPath.Replace('\\','/')!="D:/renewal_CursorDash/Cursor-Dash-master/Assets"||EditorApplication.isPlayingOrWillChangePlaymode||scene.isDirty||scene.path!="Assets/Scenes/Cyberpunk.unity")throw new InvalidOperationException("Saved target Edit Mode required");
+        if (!CursorDashEditorProject.IsSourceCheckout() || EditorApplication.isPlayingOrWillChangePlaymode ||
+            scene.isDirty || scene.path != "Assets/Scenes/Cyberpunk.unity")
+            throw new InvalidOperationException("Saved target Edit Mode required");
         CursorDashUIAuthoringPreview.Stop();
         var root=PrefabUtility.LoadPrefabContents(SettingsPrefab);
         try

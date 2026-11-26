@@ -18,8 +18,8 @@ public static class CursorDashFeverPreview
     [MenuItem("Tools/CursorDash Graphics/9 Fever C GPU Preview (No Play)")]
     public static void Capture()
     {
-        if(EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||
-            !string.Equals(Path.GetFullPath(Application.dataPath),@"D:\renewal_CursorDash\Cursor-Dash-master\Assets",StringComparison.OrdinalIgnoreCase)){
+        if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
+            !CursorDashEditorProject.IsSourceCheckout()) {
             Debug.LogWarning("Fever C GPU preview not run: requires idle EditMode in the intended project.");return;
         }
         string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../Logs/fever-contact-polish-20261026/GPU"));Directory.CreateDirectory(folder);

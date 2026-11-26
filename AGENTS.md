@@ -14,7 +14,7 @@
 
 - 최신 D-074(2026-11-02): Tools→CursorDash→화면편집은 실제Cyberpunk Scene 상태버튼(Main/옵션/InGame/Pause/최종점수대기+튜토리얼/첫피버) 방식. 실제View/Placement/TMP/Image편집과임시표시복원분리, BoardView의실제배경Mesh/재질+profile 재사용·NexusBody기본shader·SceneView회로localUV/runtime0. Remake Flash는실제성공타격용유지, 옛기본PNG/배경회로표시슬롯만제외/비교fallback·다른씬/기하참조/기존사용자작업보존. Editor/GPU27·NativePlay9고유PASS(분리run/낡은검사경로·시점정정이력), 최종PlayOFF/timeScale1/clean/표시OFF/임시root0/missing0·fixture6문자열3float동일. 사용자저장회신뒤외부사본D:/CursorDash_Backups/scene-screen-authoring-20261102/1701manifest+Delta1/baseD073Final·Final증분. STATUS→EDITOR_REFACTOR_STATUS/EDITOR_AUTHORING_GUIDE. main9121b78/index빈·삭제0·미커밋/빌드Git게시없음·Project_Brawl/서버불변. 다음은사용자상태버튼실제편집/Save/Play검수, 추가자동구현·게시승인없음. 아래D073및과거권한을새작업에재사용하지않는다.
 
-- Git 루트는 `D:\renewal_CursorDash`, Unity 루트는 `Cursor-Dash-master/`이다. 한국어로 보고한다.
+- Git 루트는 현재 체크아웃에서 `git rev-parse --show-toplevel`로 확인한다. Unity 루트는 그 아래 `Cursor-Dash-master/`이다. 한국어로 보고한다. 두 PC 간 인계는 [README](README.md)를 따른다.
 - 시작할 때 적용되는 전역·상위·하위 `AGENTS.md`/`AGENTS.override.md`와 현재 사용자 요청을 확인한다.
 - 문서는 `docs/CursorDash/STATUS.md` → `MASTER_SPEC.md` → 작업에 필요한
   `DECISIONS.md`, `ENVIRONMENT.md`, `VALIDATION.md`, `SOURCES.md` 순서로 읽는다.
