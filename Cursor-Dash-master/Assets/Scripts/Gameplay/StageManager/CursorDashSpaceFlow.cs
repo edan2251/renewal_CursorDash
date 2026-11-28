@@ -165,7 +165,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         CursorDashSession.CurrentMode=CursorDashSession.FirstGuideNeeded?CursorDashSession.Mode.Tutorial:CursorDashSession.Mode.Normal;CursorDashTuning.EnableDev(false);
         Vector2 aim=(Vector2)Camera.main.ScreenToWorldPoint(screen)-stage.NexusPosition;
         if (CursorDashSession.IsPractice || stage.Ads == null) return Begin(false,aim);
-        stage.Ads.BeforeReplay(() => Begin(false,aim));
+        stage.StartAfterInterstitial(() => Begin(false,aim));
         return true;
     }
     public void Restart()
@@ -173,7 +173,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         if(stage.AdInputBlocked||rewardScore.Counting)return;
         if(IsMenu){RequestStart(new Vector2(Screen.width*.5f,Screen.height*.5f));return;}
         if(IsStarting&&quick)return;
-        if(stage.IsDeath && stage.Ads != null) stage.Ads.BeforeReplay(LaunchSelectedMode);
+        if(stage.IsDeath && stage.Ads != null) stage.StartAfterInterstitial(LaunchSelectedMode);
         else LaunchSelectedMode();
     }
     // Explicit existing tool commands retain their selected mode, including from Main before first guide.

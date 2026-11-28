@@ -13,6 +13,7 @@ public partial class StageManager
     private string roundAdOwner;
     private bool previousAudioPause, waitForAdRelease;
     private int adCloseFrame;
+    private Action pendingAdStart;
     private EventSystem pausedEventSystem;
 
     public CursorDashRoundAds Ads { get; private set; }
@@ -43,7 +44,28 @@ public partial class StageManager
             });
     }
 
-    private void OnDisable() => Ads?.Dispose();
+    public void StartAfterInterstitial(Action start)
+    {
+        Ads.BeforeReplay(() =>
+        {
+            if (waitForAdRelease) pendingAdStart = start;
+            else start();
+        });
+    }
+
+    private void RestoreAdInput()
+    {
+        if (pausedEventSystem != null) pausedEventSystem.enabled = true;
+        pausedEventSystem = null;
+        waitForAdRelease = false;
+    }
+
+    private void OnDisable()
+    {
+        Ads?.Dispose();
+        pendingAdStart = null;
+        RestoreAdInput();
+    }
 
     private void BlockForAd(bool visible)
     {
@@ -58,8 +80,6 @@ public partial class StageManager
         else
         {
             AudioListener.pause = previousAudioPause;
-            if (pausedEventSystem != null) pausedEventSystem.enabled = true;
-            pausedEventSystem = null;
             waitForAdRelease = true;
             adCloseFrame = Time.frameCount;
         }
@@ -70,10 +90,13 @@ public partial class StageManager
     {
         if (Ads?.IsShowing == true) return true;
         if (!waitForAdRelease) return false;
-        if (Time.frameCount == adCloseFrame || Input.GetMouseButton(0) || Input.touchCount > 0 || Input.GetKey(KeyCode.Escape))
+        if (Time.frameCount == adCloseFrame || Input.GetMouseButton(0) || Input.GetMouseButtonUp(0) || Input.touchCount > 0 || Input.GetKey(KeyCode.Escape))
             return true;
-        waitForAdRelease = false;
-        return false;
+        RestoreAdInput();
+        var start = pendingAdStart;
+        pendingAdStart = null;
+        start?.Invoke();
+        return start != null;
     }
 
     private bool SettleFinalPoints(string map, BigInteger points, bool eligible)
