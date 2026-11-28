@@ -177,7 +177,7 @@ public sealed class FeverBackgroundScore
                 mainFontSize=MeasureFont(space.BestText,true);roundFontSize=MeasureFont(space.RoundText,true);combatFontSize=MeasureFont(space.RoundText,false);zeroFontSize=MeasureFont("0",false);
             }
             float travel=space.ScoreTravel,mainScale=authored==null?Value(v==null?.68f:v.spaceMainScoreScale,.68f,.5f,.95f):authored.MainGlyphScale;
-            float from=space.IsReturning?Mathf.Lerp(roundFontSize,mainFontSize,space.ReturnRevealProgress):mainFontSize;
+            float from=space.IsReturning?roundFontSize:mainFontSize;
             desiredFont=Mathf.Lerp(from*mainScale,space.IsReturning?combatFontSize:zeroFontSize,travel);
             presentationScale=1;glyphScale=space.FinalScoreScale;text.text=space.DisplayedPoints;
             root.transform.position=Vector2.Lerp(mainPosition,destination,travel);

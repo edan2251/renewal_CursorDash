@@ -15,10 +15,10 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     [SerializeField] private CanvasGroup captionOpacity;
     [SerializeField] private TMP_Text caption;
     [SerializeField] private TMP_Text guestLabel;
-    [SerializeField] private Button resultRetry;
     [SerializeField] private Button resultReward;
     [SerializeField] private TMP_Text rewardLabel;
     private int presentedMultiplier;
+    private float rewardLineWidth;
     private TMP_FontAsset authoredGuestFont;
     [SerializeField] private GameObject pauseButton;
     [SerializeField] private string bestLabel = "BEST";
@@ -44,31 +44,51 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
         if (guestLabel != null) authoredGuestFont = guestLabel.font;
     }
 
-    public void BindResultActions(UnityAction retry, UnityAction reward)
+    public void BindResultReward(UnityAction reward)
     {
-        if (resultRetry != null)
-        {
-            resultRetry.onClick.AddListener(retry);
-            var label = resultRetry.GetComponentInChildren<TMP_Text>(true);
-            if (label != null) fonts?.Bind(label);
-        }
         if (resultReward != null) resultReward.onClick.AddListener(reward);
         if (rewardLabel != null) fonts?.Bind(rewardLabel);
-        PresentResultActions(false, false, 0);
+        PresentResultReward(false, 0);
     }
 
-    public void PresentResultActions(bool visible, bool rewardReady, int multiplier)
+    public void PresentResultReward(bool ready, int multiplier)
     {
-        if (resultRetry != null && resultRetry.gameObject.activeSelf != visible)
-            resultRetry.gameObject.SetActive(visible);
-        if (resultReward != null && resultReward.gameObject.activeSelf != rewardReady)
-            resultReward.gameObject.SetActive(rewardReady);
-        if (rewardReady && rewardLabel != null && multiplier != presentedMultiplier)
+        if (resultReward != null && resultReward.gameObject.activeSelf != ready)
+            resultReward.gameObject.SetActive(ready);
+        if (ready && rewardLabel != null && multiplier != presentedMultiplier)
         {
-            rewardLabel.text = $"광고 보고 점수 {multiplier}배";
+            rewardLabel.text = $"▷  광고 보고 점수 ×{multiplier}";
+            rewardLineWidth = rewardLabel.preferredWidth + 48f;
             presentedMultiplier = multiplier;
         }
     }
+
+    public void PlaceResultReward(Vector2 scoreBottom, Rect safePixels)
+    {
+        if (resultReward == null || !resultReward.gameObject.activeSelf) return;
+        var root = (RectTransform)canvas.transform;
+        var camera = EventCamera;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(root, scoreBottom, camera, out var bottom);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(root, safePixels.min, camera, out var min);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(root, safePixels.max, camera, out var max);
+        if (max.x <= min.x || max.y <= min.y) return;
+
+        // The transparent hit area follows the lettering and leaves the rest of the score screen tappable.
+        var box = (RectTransform)resultReward.transform;
+        float width = Mathf.Min(rewardLineWidth, max.x - min.x);
+        float height = Mathf.Min(144f, max.y - min.y);
+        box.sizeDelta = new Vector2(width, height);
+        box.anchoredPosition = new Vector2(
+            Mathf.Clamp(bottom.x, min.x + width * .5f, max.x - width * .5f),
+            Mathf.Clamp(bottom.y - captionScoreGap, min.y + height, max.y)) - root.rect.center;
+    }
+
+    private Camera EventCamera => canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+
+    // The board reads pointer-down directly; the selected reward consumes its click on pointer-up.
+    public bool HitsResultReward(Vector2 screen) =>
+        resultReward != null && resultReward.isActiveAndEnabled && resultReward.IsInteractable() && rewardLabel != null &&
+        RectTransformUtility.RectangleContainsScreenPoint(rewardLabel.rectTransform, screen, EventCamera);
 
     public void SetVisible(bool visible) => canvas.enabled = visible;
     public void PresentGuest(bool main)

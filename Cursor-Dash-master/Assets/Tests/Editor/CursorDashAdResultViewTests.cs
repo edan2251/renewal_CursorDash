@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Reflection;
@@ -6,7 +7,10 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
+using Vector2 = UnityEngine.Vector2;
 
 namespace CursorDashTests
 {
@@ -51,33 +55,78 @@ namespace CursorDashTests
             finally { EditorSceneManager.ClosePreviewScene(scene); }
         }
 
-        [Test] public void ResultButtonsFollowReadinessAndUseIndependentTapTargets()
+        [TestCase(390, 844)] [TestCase(844, 390)]
+        public void OnlyTheReadyRewardLineTakesTapsBelowTheScore(int width, int height)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/MainMenuView.prefab");
             var instance = Object.Instantiate(prefab);
+            var events = new GameObject("Result pointer", typeof(EventSystem));
+            var cameraObject = new GameObject("Result test camera", typeof(Camera));
+            var camera = cameraObject.GetComponent<Camera>();
+            var target = RenderTexture.GetTemporary(width, height, 16);
             try
             {
+                camera.targetTexture = target;
+                camera.enabled = false;
+                var canvas = instance.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1;
                 var view = instance.GetComponent("CursorDashMainMenuView");
                 var serialized = new SerializedObject(view);
-                var retry = (Component)serialized.FindProperty("resultRetry").objectReferenceValue;
-                var reward = (Component)serialized.FindProperty("resultReward").objectReferenceValue;
-                var label = (Component)serialized.FindProperty("rewardLabel").objectReferenceValue;
-                Assert.IsNotNull(instance.GetComponent("GraphicRaycaster"));
-                Assert.IsFalse(retry.gameObject.activeSelf);
+                var reward = (Button)serialized.FindProperty("resultReward").objectReferenceValue;
+                var label = (Graphic)serialized.FindProperty("rewardLabel").objectReferenceValue;
+                CollectionAssert.AreEqual(new[] { reward }, instance.GetComponentsInChildren<Button>(true));
+                Assert.IsNull(reward.GetComponent<Image>());
+                Assert.IsTrue(label.raycastTarget);
+                var raycaster = instance.GetComponent<GraphicRaycaster>();
+                int watched = 0;
+                view.GetType().GetMethod("PrepareRendering").Invoke(view, null);
+                view.GetType().GetMethod("BindResultReward").Invoke(view, new object[] { (UnityEngine.Events.UnityAction)(() => watched++) });
+                var present = view.GetType().GetMethod("PresentResultReward");
                 Assert.IsFalse(reward.gameObject.activeSelf);
-                var present = view.GetType().GetMethod("PresentResultActions");
-                present.Invoke(view, new object[] { true, false, 2 });
-                Assert.IsTrue(retry.gameObject.activeSelf);
-                Assert.IsFalse(reward.gameObject.activeSelf);
-                present.Invoke(view, new object[] { true, true, 3 });
+                present.Invoke(view, new object[] { true, 3 });
                 Assert.IsTrue(reward.gameObject.activeSelf);
-                Assert.AreEqual("광고 보고 점수 3배", label.GetType().GetProperty("text").GetValue(label));
-                Assert.Greater(((RectTransform)reward.transform).anchorMin.y, ((RectTransform)retry.transform).anchorMax.y);
-                present.Invoke(view, new object[] { false, false, 3 });
-                Assert.IsFalse(retry.gameObject.activeSelf);
+                Assert.AreEqual("▷  광고 보고 점수 ×3", label.GetType().GetProperty("text").GetValue(label));
+                Canvas.ForceUpdateCanvases();
+                var safe = new Rect(0, 0, width, height);
+                var scoreBottom = new Vector2(safe.center.x, safe.height * .42f);
+                view.GetType().GetMethod("PlaceResultReward").Invoke(view, new object[] { scoreBottom, safe });
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                var rect = (RectTransform)reward.transform;
+                Vector2 center = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center));
+                var pointer = new PointerEventData(events.GetComponent<EventSystem>()) { position = center };
+                var hits = new List<RaycastResult>();
+                raycaster.Raycast(pointer, hits);
+                var blocksReturn = view.GetType().GetMethod("HitsResultReward");
+                Assert.IsTrue((bool)blocksReturn.Invoke(view, new object[] { center }));
+                Assert.IsTrue(hits.Any(h => h.gameObject == label.gameObject),
+                    $"Reward line hit at {center} in {canvas.pixelRect}, depth {label.depth}, culled {label.canvasRenderer.cull}.");
+                Assert.Less(RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.max)).y, scoreBottom.y);
+                ExecuteEvents.ExecuteHierarchy(hits.First(h => h.gameObject == label.gameObject).gameObject, pointer, ExecuteEvents.pointerClickHandler);
+                Assert.AreEqual(1, watched);
+
+                foreach (var outside in new[]{ scoreBottom, new Vector2(safe.width * .05f, center.y), new Vector2(safe.center.x, safe.height * .08f) })
+                {
+                    pointer.position = outside; hits.Clear(); raycaster.Raycast(pointer, hits);
+                    Assert.IsFalse(hits.Any(h => h.gameObject.GetComponentInParent<Selectable>() != null));
+                    Assert.IsFalse((bool)blocksReturn.Invoke(view, new object[] { outside }));
+                }
+                present.Invoke(view, new object[] { false, 3 });
                 Assert.IsFalse(reward.gameObject.activeSelf);
+                hits.Clear(); pointer.position = center; raycaster.Raycast(pointer, hits);
+                Assert.IsFalse(hits.Any(h => h.gameObject == label.gameObject));
+                Assert.IsFalse((bool)blocksReturn.Invoke(view, new object[] { center }));
             }
-            finally { Object.DestroyImmediate(instance); }
+            finally
+            {
+                camera.targetTexture = null;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(cameraObject);
+                Object.DestroyImmediate(events);
+                Object.DestroyImmediate(instance);
+            }
         }
 
         [Test] public void FinalRewardChangesOnlyTheFinishedScore()
