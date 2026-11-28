@@ -5269,6 +5269,7 @@ MonoBehaviour:
   askSeconds: 0.5
   interstitialSeconds: 3
   rewardedSeconds: 5
+  creativeArtwork: {fileID: 2800000, guid: f8abf33bd82f6b742a3716e6bce57786, type: 3}
 --- !u!4 &1040675966
 Transform:
   m_ObjectHideFlags: 0

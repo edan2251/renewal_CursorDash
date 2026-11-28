@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 
 /// <summary>One captured presentation clock. No score, enemy, input or fever rule clock.</summary>
 public sealed class CursorDashStartTimeline
@@ -54,6 +55,69 @@ public sealed class CursorDashScoreRoll
     public void Award(System.Numerics.BigInteger delta,System.Numerics.BigInteger total,double duration){if(delta<=1&&!Active)Snap(total);else Aim(total,duration);}
     public void Aim(System.Numerics.BigInteger value,double duration){if(value<=Value){Snap(value);return;}if(age>=seconds){from=Value;age=0;seconds=Math.Max(.05,Math.Min(.6,duration));}Target=value;}
     public void Advance(double delta){if(delta<=0||double.IsNaN(delta)||double.IsInfinity(delta)||age>=seconds)return;age=Math.Min(seconds,age+delta);double t=1-Math.Pow(1-age/seconds,2);var next=from+(Target-from)*(long)(t*1000000)/1000000;Value=System.Numerics.BigInteger.Max(Value,next);if(age>=seconds)Value=Target;}
+}
+
+/// <summary>Present a settled reward with the same integer roll and spring used by combat scoring.</summary>
+public sealed class CursorDashResultScore
+{
+    private enum Phase { Idle, Hold, Roll, Land }
+    private readonly CursorDashScoreRoll roll = new CursorDashScoreRoll();
+    private readonly ScoreProjectionPulse pulse = new ScoreProjectionPulse();
+    private Phase phase;
+    private BigInteger target, gain;
+    private double remaining, rollSeconds, rollSpeed, springSeconds;
+
+    public BigInteger Value => roll.Value;
+    public bool Counting => phase == Phase.Hold || phase == Phase.Roll;
+    public double Scale(double strength, double cap) => pulse.Scale(strength, cap);
+
+    public void Clear()
+    {
+        phase = Phase.Idle;
+        pulse.Clear();
+    }
+
+    public void Begin(BigInteger previous, BigInteger final, double combatRollSeconds, double combatSpringSeconds)
+    {
+        Clear();
+        roll.Snap(previous);
+        gain = final - previous;
+        if (gain <= 0) { roll.Snap(final); return; }
+        target = final;
+        rollSeconds = Math.Max(.05, Math.Min(.6, combatRollSeconds));
+        springSeconds = Math.Max(.15, Math.Min(.65, combatSpringSeconds));
+        // Give the larger result number time to be read while preserving the combat roll's easing.
+        rollSpeed = rollSeconds / Math.Max(.55, Math.Min(1.05, rollSeconds * 3.5));
+        remaining = .16;
+        phase = Phase.Hold;
+    }
+
+    public void Advance(double delta)
+    {
+        if (phase == Phase.Idle || !(delta > 0) || double.IsInfinity(delta)) return;
+        // A long first frame after an ad must not consume the entire visible award.
+        double step = Math.Min(delta, .08);
+        if (phase == Phase.Land)
+        {
+            pulse.Advance(step, springSeconds);
+            remaining -= step;
+            if (remaining <= 0) Clear();
+            return;
+        }
+        if (phase == Phase.Hold)
+        {
+            remaining -= step;
+            if (remaining > 0) return;
+            step = -remaining;
+            roll.Award(gain, target, rollSeconds);
+            phase = Phase.Roll;
+        }
+        roll.Advance(step * rollSpeed);
+        if (roll.Active) return;
+        pulse.Award(gain);
+        remaining = springSeconds * 1.5;
+        phase = Phase.Land;
+    }
 }
 
 /// <summary>Fixed-duration display only. No calls into score, multiplier, rewards or persistence.</summary>

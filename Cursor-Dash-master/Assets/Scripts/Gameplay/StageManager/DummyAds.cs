@@ -22,14 +22,15 @@ public sealed class DummyAds : CursorDashAdProvider
     [SerializeField, Min(0)] private float askSeconds = .5f;
     [SerializeField, Min(0)] private float interstitialSeconds = 3f;
     [SerializeField, Min(0)] private float rewardedSeconds = 5f;
+    [SerializeField] private Texture2D creativeArtwork;
     private readonly System.Random random = new System.Random();
     private readonly Network[] inventory = new Network[2];
     private CursorDashAdKind currentKind;
     private Network currentAd;
-    private double remaining, segmentStart;
+    private double duration, remaining, segmentStart;
     private bool focused = true, paused;
     private Action<bool> onClose;
-    private GUIStyle titleStyle, detailStyle, closeStyle;
+    private DummyAdView view;
 
     private void OnEnable()
     {
@@ -70,7 +71,7 @@ public sealed class DummyAds : CursorDashAdProvider
         currentKind = kind;
         currentAd = inventory[(int)kind];
         inventory[(int)kind] = null;
-        remaining = Mathf.Max(0, kind == CursorDashAdKind.Rewarded ? rewardedSeconds : interstitialSeconds);
+        duration = remaining = Mathf.Max(0, kind == CursorDashAdKind.Rewarded ? rewardedSeconds : interstitialSeconds);
         segmentStart = Time.realtimeSinceStartupAsDouble;
         onClose = closed;
         displayed();
@@ -122,36 +123,15 @@ public sealed class DummyAds : CursorDashAdProvider
     private void OnGUI()
     {
         if (currentAd == null) return;
-        if (titleStyle == null)
-        {
-            titleStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, font = CursorDashTypography.MediumFont };
-            detailStyle = new GUIStyle(titleStyle);
-            closeStyle = new GUIStyle(GUI.skin.button) { alignment = TextAnchor.MiddleCenter, font = titleStyle.font };
-        }
-        int unit = Mathf.Max(15, Mathf.RoundToInt(Mathf.Min(Screen.width, Screen.height) * .048f));
-        titleStyle.fontSize = unit;
-        detailStyle.fontSize = Mathf.Max(13, unit * 2 / 3);
-        closeStyle.fontSize = detailStyle.fontSize;
-        var previous = GUI.color;
-        int depth = GUI.depth;
-        GUI.depth = -1000;
-        GUI.color = new Color(.035f, .06f, .09f);
-        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
-        GUI.color = Color.white;
+        if (view == null) view = new DummyAdView(CursorDashTypography.MediumFont);
         var safe = Screen.safeArea;
-        float top = Screen.height - safe.yMax;
         double left = VisibleTimeLeft;
-        string title = currentKind == CursorDashAdKind.Rewarded ? "보상형 광고" : "전면 광고";
-        if (left > 0) title += "   " + Math.Ceiling(left);
-        GUI.Label(new Rect(safe.x, top + safe.height * .45f, safe.width, unit * 2), title, titleStyle);
-        GUI.Label(new Rect(safe.x, top + safe.height * .45f + unit * 2, safe.width, unit * 1.5f), "테스트 광고 · " + currentAd.name, detailStyle);
-        float hit = Mathf.Max(44, unit * 2);
-        float width = Mathf.Min(safe.width - 16, hit * 2.1f);
-        string action = currentKind == CursorDashAdKind.Interstitial ? "닫기" : left > 0 ? "보상 없이 닫기" : "점수 받기";
-        if ((currentKind == CursorDashAdKind.Rewarded || left <= 0) &&
-            GUI.Button(new Rect(safe.xMax - width - 8, top + 8, width, hit), action, closeStyle))
-            Close(currentKind == CursorDashAdKind.Rewarded && left <= 0);
-        GUI.color = previous;
-        GUI.depth = depth;
+        bool rewarded = currentKind == CursorDashAdKind.Rewarded;
+        if (view.Draw(new Rect(0, 0, Screen.width, Screen.height),
+            new Rect(safe.xMin, Screen.height - safe.yMax, safe.width, safe.height),
+            creativeArtwork, currentAd.name, rewarded, duration, left))
+            Close(rewarded && left <= 0);
     }
+
+    private void OnDestroy() => view?.Dispose();
 }

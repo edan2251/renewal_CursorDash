@@ -17,10 +17,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     private System.Numerics.BigInteger bestNumber;
     private bool quick,ringStarted,cursorStarted,pauseWasActive,releaseToStart,newRecord;private string bestValue="0",roundValue="0";
     private float returnMove,returnHold,returnReveal,ackAge,finalBreathAge;private bool acknowledged,releaseToAcknowledge;
-    private const float RewardRiseSeconds = .6f;
-    private float rewardRiseRemaining;
-    private string rewardDisplay;
-    private System.Numerics.BigInteger rewardFrom, rewardTarget;
+    private readonly CursorDashResultScore rewardScore = new CursorDashResultScore();
     public bool AwaitingReturnClick=>IsReturning&&!acknowledged&&age>=returnMove+returnHold;
     public float ReturnRevealProgress=>acknowledged?(float)CursorDashStartTimeline.Smooth(ackAge/returnReveal):0;
     public string RoundText=>roundValue;
@@ -39,13 +36,25 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     public float ScoreTintTravel=>IsStarting&&!quick?(float)timeline.ScoreTintProgress:ScoreTravel;
     public float ScoreOpacityTravel=>IsStarting&&!quick?(float)timeline.ScoreOpacityProgress:ScoreTravel;
     public bool ShowingFinal=>IsReturning&&!acknowledged;
-    public float FinalScoreScale=>IsReturning&&CursorDashTuning.Toggle("fx.enabled",true)?(float)FeverFlowMath.FinalScoreBreath(finalBreathAge,profile==null?.025:profile.spaceFinalScoreBreath,profile==null?2.4:profile.spaceFinalScoreBreathSeconds,1-ReturnRevealProgress):1;
+    public float FinalScoreScale
+    {
+        get
+        {
+            if (!IsReturning || !CursorDashTuning.Toggle("fx.enabled", true)) return 1;
+            double breath = FeverFlowMath.FinalScoreBreath(finalBreathAge, profile == null ? .025 : profile.spaceFinalScoreBreath,
+                profile == null ? 2.4 : profile.spaceFinalScoreBreathSeconds, 1 - ReturnRevealProgress);
+            if (!ShowingFinal) return (float)breath;
+            double cap = profile == null ? 1.22 : profile.backgroundScoreScaleCap;
+            double scale = rewardScore.Scale(profile == null ? .22 : profile.backgroundScoreReaction, cap);
+            return (float)(scale == 1 ? breath : Math.Min(cap, breath * scale));
+        }
+    }
     public string DisplayedPoints
     {
         get
         {
             if (IsMenu) return bestValue;
-            if (ShowingFinal) return rewardRiseRemaining > 0 ? rewardDisplay : roundValue;
+            if (ShowingFinal) return rewardScore.Counting ? rewardScore.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : roundValue;
             if (IsReturning)
                 return CursorDashScoreCountdown.Blend(CursorDashPointsRecord.Parse(roundValue), bestNumber, ReturnRevealProgress)
                     .ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -89,7 +98,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     public void Home()
     {
         stage.Ads?.LeaveResult();
-        rewardRiseRemaining=0;
+        rewardScore.Clear();
         timeline=null;age=ackAge=0;acknowledged=false;releaseToAcknowledge=true;quick=ringStarted=false;releaseToStart=true;newRecord=false;CursorDashSession.EnterGameOnLoad=false;CursorDashSession.CurrentMode=CursorDashSession.Mode.Normal;CursorDashSession.ReplayTutorial=false;
         stage.PrepareSpace();stage.SetSpaceState(StageManager.RoundState.Main);stage.Fever.Circuits?.ResetSpace();
         RefreshBest();
@@ -110,7 +119,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     {
         if(IsStarting)return false;
         stage.Ads?.BeginRound();
-        rewardRiseRemaining=0;
+        rewardScore.Clear();
         CursorDashSession.EnterGameOnLoad=false;stage.PrepareSpace();stage.SetSpaceState(StageManager.RoundState.Starting);quick=fast;age=0;ringStarted=cursorStarted=false;
         timeline=new CursorDashStartTimeline(profile==null?1.35:profile.spaceStartSeconds,profile==null?.28:profile.spaceRetreatEnd,profile==null?.82:profile.spaceRebuildEnd,profile==null?.42:profile.spaceNexusAt,profile==null?.64:profile.spaceCursorAt,profile==null?.10:profile.spaceRingLead,profile==null?.045:profile.spaceBodyOvershoot,profile==null?.18:profile.spaceCursorAcceleration,profile==null?.55:profile.spaceScoreOpacityEnd);
         direction=launchDirection.sqrMagnitude>.001f?launchDirection.normalized:Vector2.up;
@@ -142,7 +151,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     }
     public bool RequestReturnContinue(Vector2 screen)
     {
-        if(!AwaitingReturnClick||rewardRiseRemaining>0||releaseToAcknowledge||CursorDashRuntimeUI.InputBlocked||CursorDashRuntimeUI.IsScreenPointBlocked(screen)||OverControl(screen))return false;
+        if(!AwaitingReturnClick||rewardScore.Counting||releaseToAcknowledge||CursorDashRuntimeUI.InputBlocked||CursorDashRuntimeUI.IsScreenPointBlocked(screen)||OverControl(screen))return false;
         acknowledged=true;ackAge=0;return true;
     }
     public bool RequestStart(Vector2 screen)
@@ -156,7 +165,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     }
     public void Restart()
     {
-        if(stage.AdInputBlocked||rewardRiseRemaining>0)return;
+        if(stage.AdInputBlocked||rewardScore.Counting)return;
         if(IsMenu){RequestStart(new Vector2(Screen.width*.5f,Screen.height*.5f));return;}
         if(IsStarting&&quick)return;
         if(stage.IsDeath && stage.Ads != null) stage.Ads.BeforeReplay(LaunchSelectedMode);
@@ -191,7 +200,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     }
     public void ReturnFromRound(string finalPoints,bool record)
     {
-        rewardRiseRemaining=0;
+        rewardScore.Clear();
         timeline=null;age=ackAge=0;acknowledged=false;releaseToAcknowledge=true;quick=false;newRecord=record;roundValue=finalPoints;
         finalBreathAge=0;returnMove=profile==null?.70f:Mathf.Clamp(profile.spaceReturnMove,.3f,1.2f);
         returnHold=profile==null?.80f:Mathf.Clamp(profile.spaceReturnHold,.25f,2);
@@ -205,11 +214,9 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     public void PresentReward(System.Numerics.BigInteger points, bool record)
     {
         if (!AwaitingReturnClick) return;
-        rewardFrom = CursorDashPointsRecord.Parse(roundValue);
-        rewardTarget = points;
-        rewardDisplay = roundValue;
+        rewardScore.Begin(CursorDashPointsRecord.Parse(roundValue), points,
+            profile == null ? .24 : profile.backgroundScoreRollSeconds, profile == null ? .32 : profile.backgroundScoreResponse);
         roundValue = points.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        rewardRiseRemaining = rewardFrom == points ? 0 : RewardRiseSeconds;
         releaseToAcknowledge = true;
         newRecord = record;
         RefreshBest();
@@ -217,12 +224,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     private void AdvanceReturn(float delta)
     {
         if(CursorDashRuntimeUI.InputBlocked)return;
-        if (rewardRiseRemaining > 0)
-        {
-            rewardRiseRemaining = Mathf.Max(0, rewardRiseRemaining - Mathf.Max(0, delta));
-            double progress = CursorDashStartTimeline.Smooth(1 - rewardRiseRemaining / RewardRiseSeconds);
-            rewardDisplay = CursorDashScoreCountdown.Blend(rewardFrom, rewardTarget, progress).ToString(System.Globalization.CultureInfo.InvariantCulture);
-        }
+        rewardScore.Advance(delta);
         age=Mathf.Min(returnMove+returnHold,age+Mathf.Max(0,delta));
         if(AwaitingReturnClick)finalBreathAge+=Mathf.Max(0,delta);
         if(acknowledged)ackAge+=Mathf.Max(0,delta);
@@ -240,7 +242,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     {
         if (menuView != null)
         {
-            bool actions = AwaitingReturnClick && rewardRiseRemaining <= 0 && !CursorDashRuntimeUI.InputBlocked;
+            bool actions = AwaitingReturnClick && !rewardScore.Counting && !CursorDashRuntimeUI.InputBlocked;
             menuView.PresentResultActions(actions, actions && stage.CanWatchResultAd, stage.Ads?.RewardMultiplier ?? 2);
         }
         if(logoView==null&&logo==null)return;
