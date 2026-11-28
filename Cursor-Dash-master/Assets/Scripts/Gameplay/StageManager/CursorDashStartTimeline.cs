@@ -109,12 +109,12 @@ public sealed class CursorDashResultScore
             remaining -= step;
             if (remaining > 0) return;
             step = -remaining;
-            roll.Award(gain, target, rollSeconds);
+            roll.Aim(target, rollSeconds);
             phase = Phase.Roll;
         }
         roll.Advance(step * rollSpeed);
         if (roll.Active) return;
-        pulse.Award(gain);
+        pulse.Award(BigInteger.One);
         remaining = springSeconds * 1.5;
         phase = Phase.Land;
     }

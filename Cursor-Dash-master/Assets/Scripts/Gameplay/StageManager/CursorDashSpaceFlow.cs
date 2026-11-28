@@ -18,7 +18,11 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     private bool quick,ringStarted,cursorStarted,pauseWasActive,releaseToStart,newRecord;private string bestValue="0",roundValue="0";
     private float returnMove,returnHold,finalBreathAge;private bool releaseToAcknowledge;
     private readonly CursorDashResultScore rewardScore = new CursorDashResultScore();
-    public bool AwaitingReturnClick=>IsReturning&&age>=returnMove+returnHold;
+    private bool revealingMain;
+    private float revealAge;
+    private System.Numerics.BigInteger revealStartScore;
+    public float ReturnRevealProgress => revealingMain ? (float)CursorDashStartTimeline.Smooth(revealAge / RecordRevealSeconds) : 0;
+    public bool AwaitingReturnClick=>IsReturning&&!revealingMain&&age>=returnMove+returnHold;
     public string RoundText=>roundValue;
     private readonly List<RaycastResult> uiHits=new List<RaycastResult>();private EventSystem pointerSystem;private PointerEventData pointerData;
     public MeshRenderer BestScoreRenderer=>stage.Fever.BackgroundScoreRenderer; // Same numeric text, never a second renderer.
@@ -34,14 +38,15 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     public float ScoreTravel=>IsMenu?0:IsReturning?1-(float)CursorDashStartTimeline.Cubic(age/returnMove):IsStarting&&!quick?(float)timeline.ScoreTravel:1;
     public float ScoreTintTravel=>IsStarting&&!quick?(float)timeline.ScoreTintProgress:ScoreTravel;
     public float ScoreOpacityTravel=>IsStarting&&!quick?(float)timeline.ScoreOpacityProgress:ScoreTravel;
-    public bool ShowingFinal=>IsReturning;
+    public bool ShowingFinal=>IsReturning&&!revealingMain;
     public float FinalScoreScale
     {
         get
         {
             if (!IsReturning || !CursorDashTuning.Toggle("fx.enabled", true)) return 1;
             double breath = FeverFlowMath.FinalScoreBreath(finalBreathAge, profile == null ? .025 : profile.spaceFinalScoreBreath,
-                profile == null ? 2.4 : profile.spaceFinalScoreBreathSeconds, 1);
+                profile == null ? 2.4 : profile.spaceFinalScoreBreathSeconds, 1 - ReturnRevealProgress);
+            if (revealingMain) return (float)breath;
             double cap = profile == null ? 1.22 : profile.backgroundScoreScaleCap;
             double scale = rewardScore.Scale(profile == null ? .22 : profile.backgroundScoreReaction, cap);
             return (float)(scale == 1 ? breath : Math.Min(cap, breath * scale));
@@ -53,6 +58,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         {
             if (IsMenu) return bestValue;
             if (ShowingFinal) return rewardScore.Counting ? rewardScore.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : roundValue;
+            if (IsReturning) return CursorDashScoreCountdown.Blend(revealStartScore, bestNumber, ReturnRevealProgress).ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (IsStarting && !quick)
                 return CursorDashScoreCountdown.At(bestNumber, timeline.ScoreCountProgress).ToString(System.Globalization.CultureInfo.InvariantCulture);
             return stage.Fever.Model.PointsText;
@@ -94,7 +100,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     {
         stage.Ads?.LeaveResult();
         rewardScore.Clear();
-        timeline=null;age=0;releaseToAcknowledge=true;quick=ringStarted=false;releaseToStart=true;newRecord=false;CursorDashSession.EnterGameOnLoad=false;CursorDashSession.CurrentMode=CursorDashSession.Mode.Normal;CursorDashSession.ReplayTutorial=false;
+        revealingMain=false;revealAge=0;timeline=null;age=0;releaseToAcknowledge=true;quick=ringStarted=false;releaseToStart=true;newRecord=false;CursorDashSession.EnterGameOnLoad=false;CursorDashSession.CurrentMode=CursorDashSession.Mode.Normal;CursorDashSession.ReplayTutorial=false;
         stage.PrepareSpace();stage.SetSpaceState(StageManager.RoundState.Main);stage.Fever.Circuits?.ResetSpace();
         RefreshBest();
         SetMenuVisible(true);SetLogoPose(0,1);
@@ -148,9 +154,9 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     {
         if(!AwaitingReturnClick||releaseToAcknowledge||CursorDashRuntimeUI.IsScreenPointBlocked(screen)||
             (menuView!=null && menuView.HitsResultReward(screen))||OverControl(screen))return false;
-        bool record = newRecord;
-        Home();
-        newRecord = record;
+        revealStartScore = rewardScore.Counting ? rewardScore.Value : CursorDashPointsRecord.Parse(roundValue);
+        revealingMain = true;
+        menuView?.PresentResultReward(false, 0);
         return true;
     }
     public bool RequestStart(Vector2 screen)
@@ -175,7 +181,6 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     public void Advance(float delta)
     {
         if(IsReturning){AdvanceReturn(delta);return;}
-        if(IsMenu && newRecord) age=Mathf.Min(RecordRevealSeconds,age+Mathf.Max(0,delta));
         if(!IsStarting)return;
         if(CursorDashRuntimeUI.InputBlocked){Home();return;}
         age+=Mathf.Max(0,delta);timeline.Advance(delta);float progress=StartProgress;
@@ -201,7 +206,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     public void ReturnFromRound(string finalPoints,bool record)
     {
         rewardScore.Clear();
-        timeline=null;age=0;releaseToAcknowledge=true;quick=false;newRecord=record;roundValue=finalPoints;
+        revealingMain=false;revealAge=0;timeline=null;age=0;releaseToAcknowledge=true;quick=false;newRecord=record;roundValue=finalPoints;
         finalBreathAge=0;returnMove=profile==null?.70f:Mathf.Clamp(profile.spaceReturnMove,.3f,1.2f);
         returnHold=profile==null?.80f:Mathf.Clamp(profile.spaceReturnHold,.25f,2);
         stage.SetSpaceState(StageManager.RoundState.Returning);SetHud(false);SetCursor(false,stage.NexusPosition);SetNexus(0,0);
@@ -226,6 +231,17 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         rewardScore.Advance(delta);
         age=Mathf.Min(returnMove+returnHold,age+Mathf.Max(0,delta));
         if(AwaitingReturnClick)finalBreathAge+=Mathf.Max(0,delta);
+        if (!revealingMain) return;
+        revealAge += Mathf.Max(0, delta);
+        float progress = ReturnRevealProgress;
+        SetLogoPose(1 - progress, progress);
+        SetPromptAlpha(progress * .7f);
+        if (revealAge >= RecordRevealSeconds)
+        {
+            bool record = newRecord;
+            Home();
+            newRecord = record;
+        }
     }
     private float RecordRevealSeconds=>profile==null?.45f:Mathf.Clamp(profile.spaceReturnReveal,.2f,1);
     public double CircuitFront(double length)
@@ -263,7 +279,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
                 }
             }
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,point,null,out Vector2 local);
-            float recordPulse=IsMenu&&newRecord?Mathf.Sin(Mathf.Clamp01(age/RecordRevealSeconds)*Mathf.PI):0;
+            float recordPulse=IsReturning&&revealingMain&&newRecord?Mathf.Sin(Mathf.Clamp01(revealAge/RecordRevealSeconds)*Mathf.PI):0;
             float alpha=IsMenu||IsReturning? .75f: .75f*(1-(float)CursorDashStartTimeline.Smooth(timeline.Progress/.30));
             if(menuView!=null)menuView.PresentCaption(local,ShowingFinal,stage.RecordEligible,newRecord,recordPulse,alpha);
             else{

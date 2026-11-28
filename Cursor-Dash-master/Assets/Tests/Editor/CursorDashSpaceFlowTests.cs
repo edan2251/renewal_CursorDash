@@ -387,7 +387,7 @@ namespace CursorDashTests
             Assert.AreEqual("Returning",Get(stage,"State").ToString());Assert.AreEqual(final,Get(fever,"BackgroundScoreText"));Assert.IsNull(GameObject.Find("RemakeHUD/ResultPanel"));Assert.IsTrue(AllNodes().All(n=>!n.gameObject.activeSelf));
             Assert.IsFalse(Find("PlayerCharacterController").GetComponentsInChildren<SpriteRenderer>(true).Any(r=>r.enabled));Assert.AreEqual(1f,Time.timeScale);
             Call(stage,"SetPaused",true);yield return WaitRealtime(2.1f);Assert.AreEqual("Returning",Get(stage,"State").ToString());Assert.AreEqual(final,Get(fever,"BackgroundScoreText"));Assert.IsTrue((bool)Call(Find("CursorDashSpaceFlow"),"RequestReturnContinue",new Vector2(Screen.width*.5f,Screen.height*.5f)));
-            Assert.AreEqual("Main", Get(stage,"State").ToString(), "A background tap returns to Main in the same frame.");
+            Assert.AreEqual("Returning", Get(stage,"State").ToString(), "The first tap starts the menu reveal.");
             Assert.IsFalse((bool)Call(Find("CursorDashSpaceFlow"),"RequestReturnContinue",new Vector2(Screen.width*.5f,Screen.height*.5f)));yield return WaitRealtime(.55f);Assert.AreEqual("Main",Get(stage,"State").ToString());Assert.AreEqual(saved,PlayerPrefs.GetString("CursorDash_BestPoints_v1_Cyberpunk",""));Assert.AreEqual("BEST",GameObject.Find("BEST caption").GetComponent(TypeFor("TMPro.TMP_Text")).GetType().GetProperty("text").GetValue(GameObject.Find("BEST caption").GetComponent(TypeFor("TMPro.TMP_Text"))));
         }
         [UnityTest] public IEnumerator ReturnInterruptionCannotResurrectOldMenu()

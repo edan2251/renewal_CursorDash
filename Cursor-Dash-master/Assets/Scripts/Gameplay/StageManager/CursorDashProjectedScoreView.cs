@@ -38,7 +38,7 @@ public sealed class CursorDashProjectedScoreView : MonoBehaviour
 /// <summary>The same glyph-centering operation is used by live projection and static authoring renders.</summary>
 public static class CursorDashScoreGeometry
 {
-    public static void Center(TMP_TextInfo info, Rect rect, float scale)
+    public static void Center(TMP_TextInfo info, Rect rect, float scale, float pulseScale = 1f)
     {
         if (info.meshInfo == null) return;
         Vector3 low = new Vector3(float.PositiveInfinity, float.PositiveInfinity, 0), high = new Vector3(float.NegativeInfinity, float.NegativeInfinity, 0);
@@ -49,6 +49,11 @@ public static class CursorDashScoreGeometry
             for (int n = 0; n < part.vertexCount && n < part.vertices.Length; n++) { low = Vector3.Min(low, part.vertices[n]); high = Vector3.Max(high, part.vertices[n]); any = true; }
         }
         if (!any) return;
+        // Limit edge travel to the response of one square glyph, even for wide scores.
+        float width = high.x - low.x;
+        float height = high.y - low.y;
+        float aspectGain = width > height && width > 0 ? height / width : 1f;
+        scale *= 1f + (pulseScale - 1f) * aspectGain;
         Vector3 center = (low + high) * .5f, anchor = rect.center;
         foreach (var part in info.meshInfo)
             if (part.vertices != null) for (int n = 0; n < part.vertexCount && n < part.vertices.Length; n++) part.vertices[n] = anchor + (part.vertices[n] - center) * scale;
