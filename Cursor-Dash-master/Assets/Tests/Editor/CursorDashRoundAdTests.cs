@@ -54,10 +54,10 @@ namespace CursorDashTests
         private bool Grant(BigInteger points) { awarded = points; grants++; return true; }
         private void ReachThirdResult() { Finish(); Replay(); Finish(); Replay(); Finish(); }
 
-        [Test] public void FirstInterstitialNeedsBothThreeFinishesAnd180Seconds()
+        [Test] public void FirstInterstitialNeedsBothThreeFinishesAnd120Seconds()
         {
             ReachThirdResult();
-            now += 179999;
+            now += 119999;
             Replay();
             Assert.AreEqual(3, starts);
             Assert.AreEqual(3, frequency.completedRounds);
@@ -76,7 +76,7 @@ namespace CursorDashTests
 
         [Test] public void CompletedRoundIsCountedOnceAndMainPreservesItsReplayGate()
         {
-            now += 180000;
+            now += 120000;
             Finish(); Finish(); Replay();
             Finish(); Replay();
             Assert.AreEqual(0, provider.Requests);
@@ -89,7 +89,7 @@ namespace CursorDashTests
 
         [Test] public void FailureAndNoFillKeepCountUntilAnActualImpression()
         {
-            now += 180000;
+            now += 120000;
             ReachThirdResult(); provider.Ready = false;
             Assert.IsFalse(ads.CanReward);
             Replay();
@@ -108,11 +108,11 @@ namespace CursorDashTests
 
         [Test] public void DeadlineForNextInterstitialRunsFromCloseAndSurvivesRestart()
         {
-            now += 180000; ReachThirdResult(); Replay(); provider.Display();
+            now += 120000; ReachThirdResult(); Replay(); provider.Display();
             now += 7000; provider.Close(false);
             ads = Create();
             ReachThirdResult();
-            now += 179999; Replay();
+            now += 119999; Replay();
             Assert.AreEqual(1, impressions);
             Assert.AreEqual(3, frequency.completedRounds);
             Finish(); now++; Replay(); provider.Display(); provider.Close(false);
@@ -121,7 +121,7 @@ namespace CursorDashTests
 
         [Test] public void AbortedOrExcludedRoundsCannotTriggerAdsOnTheirOwn()
         {
-            now += 180000;
+            now += 120000;
             for (int i = 0; i < 5; i++) { ads.BeginRound(); ads.LeaveResult(); Replay(); }
             Assert.AreEqual(0, provider.Requests);
             Assert.AreEqual(0, frequency.completedRounds);
@@ -153,7 +153,7 @@ namespace CursorDashTests
         [TestCase(true)] [TestCase(false)]
         public void AnActuallyShownRewardSkipsTheAdjacentInterstitial(bool complete)
         {
-            settings.minimumIntervalSeconds = 0;
+            now += 120000;
             ReachThirdResult(); ads.WatchReward(Grant); provider.Display(); provider.Close(complete);
             ads.LeaveResult(); Replay();
             Assert.AreEqual(3, starts);

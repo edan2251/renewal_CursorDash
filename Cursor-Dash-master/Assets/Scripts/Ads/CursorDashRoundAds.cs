@@ -16,7 +16,7 @@ public interface ICursorDashAdProvider
 public sealed class CursorDashAdSettings
 {
     [Min(1)] public int roundsPerInterstitial = 3;
-    [Min(0)] public int minimumIntervalSeconds = 180;
+    [Min(0)] public int minimumIntervalSeconds = 120;
     [Min(1)] public int rewardMultiplier = 2;
 }
 
@@ -25,6 +25,7 @@ public sealed class CursorDashAdFrequency
 {
     public int completedRounds;
     public long firstSessionUnixMilliseconds;
+    // Legacy saves provide a conservative initial baseline. Only interstitials update it now.
     public long lastAdUnixMilliseconds;
 }
 
@@ -112,8 +113,11 @@ public sealed class CursorDashRoundAds
         {
             if (activeRequest != request || shown) return;
             shown = true;
-            frequency.lastAdUnixMilliseconds = now();
-            if (kind == CursorDashAdKind.Interstitial) frequency.completedRounds = 0;
+            if (kind == CursorDashAdKind.Interstitial)
+            {
+                frequency.lastAdUnixMilliseconds = now();
+                frequency.completedRounds = 0;
+            }
             else rewardedOnThisResult = true;
             saveFrequency();
             if (kind == CursorDashAdKind.Interstitial) count(kind);
@@ -122,7 +126,7 @@ public sealed class CursorDashRoundAds
         {
             if (activeRequest != request) return;
             activeRequest = null;
-            if (shown)
+            if (shown && kind == CursorDashAdKind.Interstitial)
             {
                 frequency.lastAdUnixMilliseconds = now();
                 saveFrequency();

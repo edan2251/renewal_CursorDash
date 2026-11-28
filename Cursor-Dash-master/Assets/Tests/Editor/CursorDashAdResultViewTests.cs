@@ -27,7 +27,7 @@ namespace CursorDashTests
                 var data = new SerializedObject(stage);
                 var settings = data.FindProperty("adSettings");
                 Assert.AreEqual(3, settings.FindPropertyRelative("roundsPerInterstitial").intValue);
-                Assert.AreEqual(180, settings.FindPropertyRelative("minimumIntervalSeconds").intValue);
+                Assert.AreEqual(120, settings.FindPropertyRelative("minimumIntervalSeconds").intValue);
                 Assert.AreEqual(2, settings.FindPropertyRelative("rewardMultiplier").intValue);
                 var dummy = data.FindProperty("adProvider").objectReferenceValue;
                 Assert.AreEqual("DummyAds", dummy.GetType().Name);

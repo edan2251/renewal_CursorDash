@@ -5240,7 +5240,7 @@ MonoBehaviour:
   normalNexusSolidFraction: 0.59241706
   adSettings:
     roundsPerInterstitial: 3
-    minimumIntervalSeconds: 180
+    minimumIntervalSeconds: 120
     rewardMultiplier: 2
   adProvider: {fileID: 710092077}
 --- !u!114 &710092077
