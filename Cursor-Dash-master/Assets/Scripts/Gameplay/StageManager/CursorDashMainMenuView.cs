@@ -1,5 +1,7 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
 
 /// <summary>Authored prompt/caption. SpaceFlow supplies only relative presentation values.</summary>
 public sealed class CursorDashMainMenuView : MonoBehaviour
@@ -13,6 +15,10 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     [SerializeField] private CanvasGroup captionOpacity;
     [SerializeField] private TMP_Text caption;
     [SerializeField] private TMP_Text guestLabel;
+    [SerializeField] private Button resultRetry;
+    [SerializeField] private Button resultReward;
+    [SerializeField] private TMP_Text rewardLabel;
+    private int presentedMultiplier;
     private TMP_FontAsset authoredGuestFont;
     [SerializeField] private GameObject pauseButton;
     [SerializeField] private string bestLabel = "BEST";
@@ -36,6 +42,32 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
         if (fonts != null) return;
         fonts = new CursorDashViewFonts(); fonts.Bind(prompt); fonts.Bind(caption);
         if (guestLabel != null) authoredGuestFont = guestLabel.font;
+    }
+
+    public void BindResultActions(UnityAction retry, UnityAction reward)
+    {
+        if (resultRetry != null)
+        {
+            resultRetry.onClick.AddListener(retry);
+            var label = resultRetry.GetComponentInChildren<TMP_Text>(true);
+            if (label != null) fonts?.Bind(label);
+        }
+        if (resultReward != null) resultReward.onClick.AddListener(reward);
+        if (rewardLabel != null) fonts?.Bind(rewardLabel);
+        PresentResultActions(false, false, 0);
+    }
+
+    public void PresentResultActions(bool visible, bool rewardReady, int multiplier)
+    {
+        if (resultRetry != null && resultRetry.gameObject.activeSelf != visible)
+            resultRetry.gameObject.SetActive(visible);
+        if (resultReward != null && resultReward.gameObject.activeSelf != rewardReady)
+            resultReward.gameObject.SetActive(rewardReady);
+        if (rewardReady && rewardLabel != null && multiplier != presentedMultiplier)
+        {
+            rewardLabel.text = $"광고 보고 점수 {multiplier}배";
+            presentedMultiplier = multiplier;
+        }
     }
 
     public void SetVisible(bool visible) => canvas.enabled = visible;

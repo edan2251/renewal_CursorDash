@@ -51,7 +51,7 @@ public sealed class CursorDashSettingsUI : MonoBehaviour
     }
     private void Update()
     {
-        if(stage==null)return;
+        if(stage==null||stage.AdInputBlocked)return;
         if(Screen.width!=lastWidth||Screen.height!=lastHeight||Screen.safeArea!=lastSafe)Layout();
         bool external=CursorDashRuntimeUI.Instance!=null&&CursorDashRuntimeUI.Instance.PanelOpen;
         bool menu=stage.Space!=null&&stage.Space.IsMenu&&!external;

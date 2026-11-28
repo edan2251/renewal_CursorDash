@@ -1,6 +1,7 @@
 // Run against disposable Firebase Auth and Realtime Database emulators.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { randomUUID } from 'node:crypto';
 
 function emulator(variable) {
     const value = process.env[variable];
@@ -27,6 +28,49 @@ function record(uid, token, method = 'GET', value, collection = 'scores') {
     return fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
 }
 
+test('ad receipts merge both devices, survive replay and protect account totals', async t => {
+    const user = await guest(), other = await guest();
+    const ads = (method, body, token = user.idToken, subpath = '') =>
+        record(user.localId + subpath, token, method, body, 'adstats');
+    const newId = () => randomUUID().replaceAll('-', '');
+    const event = (kind, id) => ({ [kind]: { '.sv': { increment: 1 } }, ['events/' + id]: kind, lastEvent: id });
+    const first = newId(), second = newId(), earned = newId();
+    const session = await fetch(auth + '/securetoken.googleapis.com/v1/token?key=local-test', {
+        method: 'POST', body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: user.refreshToken })
+    });
+    const secondSession = await session.json();
+    assert.equal(secondSession.user_id, user.localId);
+    const concurrent = await Promise.all([
+        ads('PATCH', event('interstitial', first)),
+        ads('PATCH', event('interstitial', second), secondSession.id_token)
+    ]);
+    assert.deepEqual(concurrent.map(r => r.status), [200, 200]);
+    assert.equal((await ads('PATCH', event('rewarded', earned))).status, 200);
+    const before = await (await ads('GET')).json();
+    assert.deepEqual(before, {
+        interstitial: 2, rewarded: 1, lastEvent: earned,
+        events: { [first]: 'interstitial', [second]: 'interstitial', [earned]: 'rewarded' }
+    });
+    const fake = newId();
+    const denied = [
+        ['duplicate after lost callback', () => ads('PATCH', event('interstitial', first))],
+        ['same receipt used for another format', () => ads('PATCH', event('interstitial', earned))],
+        ['increment without a receipt', () => ads('PATCH', { rewarded: { '.sv': { increment: 1 } } })],
+        ['receipt without an increment', () => ads('PATCH', { ['events/' + fake]: 'rewarded', lastEvent: fake })],
+        ['increase by two', () => ads('PATCH', { ...event('rewarded', fake), rewarded: 3 })],
+        ['foreign read', () => ads('GET', undefined, other.idToken)],
+        ['foreign write', () => ads('PATCH', event('rewarded', fake), other.idToken)],
+        ['signed-out write', () => ads('PATCH', event('rewarded', fake), null)],
+        ['delete original receipt', () => ads('DELETE', undefined, user.idToken, '/events/' + first)],
+        ['delete counter', () => ads('DELETE', undefined, user.idToken, '/rewarded')],
+        ['unsupported format', () => ads('PATCH', event('banner', fake))]
+    ];
+    for (const [label, run] of denied)
+        await t.test(label, async () => assert.ok([401, 403].includes((await run()).status)));
+    assert.equal(await (await ads('GET', undefined, user.idToken, '/events/' + first)).json(), 'interstitial');
+    assert.deepEqual(await (await ads('GET')).json(), before);
+});
+
 test('the same refresh credential signs in to the original anonymous player', async () => {
     const player = await guest();
     const response = await fetch(auth + '/securetoken.googleapis.com/v1/token?key=local-test', {
@@ -34,6 +78,18 @@ test('the same refresh credential signs in to the original anonymous player', as
     });
     assert.equal(response.status, 200);
     assert.equal((await response.json()).user_id, player.localId);
+});
+
+test('a rewarded final improves the same personal record and indexed public ranking', async () => {
+    const user = await guest();
+    const save = score => record(user.localId, user.idToken, 'PUT', { name: 'Reward test', score });
+    assert.equal((await save(12)).status, 200);
+    assert.equal((await save(24)).status, 200);
+    const query = new URL('/scores.json', database);
+    query.search = new URLSearchParams({ ns: project + '-default-rtdb', orderBy: '"score"', equalTo: '24' });
+    assert.equal((await (await fetch(query)).json())[user.localId].score, 24);
+    assert.ok([401, 403].includes((await save(12)).status));
+    assert.equal((await (await record(user.localId, user.idToken)).json()).score, 24);
 });
 
 test('personal record belongs to the player and can only increase', async t => {

@@ -36,6 +36,8 @@ WebGL 로그인 화면에서 **게스트 로그인**, **Google 로그인**, **�
 
 ## Firebase 콘솔에서 설정하기
 
+11강 광고까지 포함한 환경에는 공개 점수 `scores`, 개인 진행도 `progress`, 개인 광고 통계 `adstats` 세 경로의 규칙을 함께 적용한다. [현재 규칙 파일](../../firebase/database.rules.json) · [11강 통계 확인](LECTURE11_ADS_PLAN.md)
+
 현재 `cursordash` 프로젝트에는 웹 앱, 익명·Google 인증, 싱가포르 Realtime Database, 실제 운영 도메인과 10강 제출 도메인을 설정했다. 과제 제출 시 **데이터 → scores → 손님 UID**에서 `name`과 `score`를 확인할 수 있다. 아래 표는 새 환경에서 연결을 재현할 때 사용한다. [현재 프로젝트의 데이터 탭](https://console.firebase.google.com/project/cursordash/database/cursordash-default-rtdb/data)
 
 | 순서 | 위치 | 할 일 |

@@ -1,5 +1,24 @@
 {
   "rules": {
+    "adstats": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "lastEvent": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{32}$/) && !data.parent().child('events').child(newData.val()).exists() && newData.parent().child('events').child(newData.val()).exists()"
+        },
+        "events": {
+          "$id": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+            ".validate": "$id.matches(/^[0-9a-f]{32}$/) && (newData.val() === 'interstitial' || newData.val() === 'rewarded') && newData.parent().parent().child('lastEvent').val() === $id && newData.parent().parent().child(newData.val()).val() === (data.parent().parent().child(newData.val()).exists() ? data.parent().parent().child(newData.val()).val() + 1 : 1)"
+          }
+        },
+        "$kind": {
+          ".write": "auth != null && auth.uid === $uid && ($kind === 'interstitial' || $kind === 'rewarded') && newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() <= 9007199254740991 && newData.val() === (data.exists() ? data.val() + 1 : 1) && newData.parent().child('lastEvent').isString() && !data.parent().child('events').child(newData.parent().child('lastEvent').val()).exists() && newData.parent().child('events').child(newData.parent().child('lastEvent').val()).val() === $kind"
+        }
+      }
+    },
     "progress": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",

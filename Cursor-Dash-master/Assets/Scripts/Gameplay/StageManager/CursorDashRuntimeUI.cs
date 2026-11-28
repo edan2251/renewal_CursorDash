@@ -13,7 +13,7 @@ using UnityEngine.Scripting;
 public sealed class CursorDashRuntimeUI : MonoBehaviour
 {
     public static CursorDashRuntimeUI Instance {get;private set;}
-    public static bool InputBlocked=>CursorDashSettingsUI.BlocksInput||Instance!=null&&(Instance.PanelOpen||Instance.webFocus||Instance.webCapture);
+    public static bool InputBlocked=>StageManager.instance?.AdInputBlocked==true||CursorDashSettingsUI.BlocksInput||Instance!=null&&(Instance.PanelOpen||Instance.webFocus||Instance.webCapture);
     public bool PanelOpen {get;private set;}
     public bool DeveloperPanel {get;private set;}
     public string Message {get;private set;}="";
@@ -55,7 +55,7 @@ public sealed class CursorDashRuntimeUI : MonoBehaviour
 #endif
     }
     public void RefreshAudio(){if(GameManager.instance==null||GameManager.instance.soundManager==null)return;var s=GameManager.instance.soundManager;if(!soundCaptured){baseBgm=s.BGMVolume;baseSfx=s.SFXVolume;soundCaptured=true;}s.ApplyRuntimeVolumes(CursorDashTuning.Number("user.bgm",baseBgm),CursorDashTuning.Number("user.sfx",baseSfx),CursorDashTuning.Number("user.master",1));}
-    public void Open(bool developer){if(!developer){CursorDashSettingsUI.Instance?.SetSheet(true);return;}CursorDashTuning.EnableDev(true);DeveloperPanel=true;PanelOpen=true;StageManager.instance?.SetPanelPaused(true);ResetInput();nextSnapshot=0;}
+    public void Open(bool developer){if(StageManager.instance?.AdInputBlocked==true)return;if(!developer){CursorDashSettingsUI.Instance?.SetSheet(true);return;}CursorDashTuning.EnableDev(true);DeveloperPanel=true;PanelOpen=true;StageManager.instance?.SetPanelPaused(true);ResetInput();nextSnapshot=0;}
     public void Close(){PanelOpen=false;webFocus=webCapture=false;StageManager.instance?.SetPanelPaused(false);ResetInput();nextSnapshot=0;}
     private static void ResetInput(){FindFirstObjectByType<VirtualJoyStick>()?.ResetInput();PlayerCharacterController.instance?.MoveStop();}
     public static bool IsScreenPointBlocked(Vector2 screen){if(InputBlocked||CursorDashSettingsUI.HitsHandle(screen))return true;if(Instance==null||Instance.htmlReady||!CursorDashTuning.DevEnabled)return false;float scale=Mathf.Max(1,Screen.width/900f);return new Rect(0,0,Screen.width,52*scale).Contains(new Vector2(screen.x,Screen.height-screen.y));}
@@ -70,6 +70,7 @@ public sealed class CursorDashRuntimeUI : MonoBehaviour
         stage.SetDevPaused(false);Close();Message="안전 재생성 완료. 다음 라운드 항목은 재시작 필요.";
     }
     [Preserve] public void BrowserCommand(string json){
+        if(StageManager.instance?.AdInputBlocked==true)return;
         if(json==null||json.Length>150000){Message="명령 크기 초과";return;}
         try{var q=JObject.Parse(json,new JsonLoadSettings{DuplicatePropertyNameHandling=DuplicatePropertyNameHandling.Error});string cmd=(string)q["cmd"],error="";bool ok=true;var stage=StageManager.instance;var practice=stage?.GetComponent<CursorDashPractice>();
             switch(cmd){

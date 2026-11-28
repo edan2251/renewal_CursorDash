@@ -59,6 +59,10 @@ public sealed class FeverState
     public void NexusHit(){if(Current==Phase.Stopped)return;PresentationHold=false;Gauge=idle=0;Multiplier=1;LastReset="NexusHit";ResetVersion++;Transition(Phase.Normal);}
     public void CancelFever(){if(Current==Phase.Stopped)return;PresentationHold=false;Gauge=idle=0;LastReset="Cancelled";ResetVersion++;Transition(Phase.Normal);}
     public void Abort(){Gauge=0;Paused=PresentationHold=false;LastReset="RoundEnd";ResetVersion++;Transition(Phase.Stopped);}
+    internal void ApplyResultReward(BigInteger finalPoints)
+    {
+        if (Current == Phase.Stopped && finalPoints > Points) Points = finalPoints;
+    }
     public void FillForReview(){if(Current==Phase.Normal&&!PracticeOnly){Gauge=1;Transition(Phase.Closing);}}
     private void Transition(Phase next){var previous=Current;Current=next;elapsed=0;if(next==Phase.Closing)LastReset="";Transitioned?.Invoke(previous,next);}
     public void Tick(double delta)

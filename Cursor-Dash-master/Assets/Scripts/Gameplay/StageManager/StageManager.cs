@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 [DefaultExecutionOrder(-50)]
-public class StageManager : MonoBehaviour
+public partial class StageManager : MonoBehaviour
 {
     public enum RoundState { Playing, Paused, Ended, Main, Starting, Returning, TutorialReset }
     public static StageManager instance;
@@ -152,7 +152,7 @@ public class StageManager : MonoBehaviour
         manager.soundManager.InitialSoundPitch(manager.soundManager.BGMSource);
         manager.soundManager.ChangeBGM(manager.MapInformation.audioClip);
         manager.soundManager.PlayBGM();
-        if(sceneName=="Cyberpunk"){Space=gameObject.AddComponent<CursorDashSpaceFlow>();Space.Initialize(this);}
+        if(sceneName=="Cyberpunk"){InitializeAds();Space=gameObject.AddComponent<CursorDashSpaceFlow>();Space.Initialize(this);}
         else if(CursorDashSession.IsPractice){Practice=gameObject.AddComponent<CursorDashPractice>();Practice.Initialize(this);}
         SettingsUI=gameObject.AddComponent<CursorDashSettingsUI>();SettingsUI.Initialize(this);
         gameObject.AddComponent<CursorDashBoundaryView>();
@@ -167,6 +167,7 @@ public class StageManager : MonoBehaviour
 
     private void Update()
     {
+        if (WaitingForAdInput()) return;
         if(Space!=null&&Space.AtmosphereActive){Space.Advance(Time.unscaledDeltaTime);Fever?.AdvanceSpaceVisuals(AtmosphereActive?Time.unscaledDeltaTime:0);return;}
         if (IsPlaying&&Practice?.Guided!=true&&Fever?.NoticeActive!=true&&Fever?.NoticePending!=true) scoreManager.TimeScore += Time.deltaTime;
         Fever?.Advance(Time.deltaTime,!IsPlaying||Time.deltaTime<=0);
@@ -291,7 +292,7 @@ public class StageManager : MonoBehaviour
 
     private void ApplyTimeScale()
     {
-        Time.timeScale = state == RoundState.Paused || panelPaused || devPaused || (IsPlaying && Time.unscaledTime < hitStopUntil) ? 0f :
+        Time.timeScale = Ads?.IsShowing == true || state == RoundState.Paused || panelPaused || devPaused || (IsPlaying && Time.unscaledTime < hitStopUntil) ? 0f :
             (IsPlaying&&CursorDashTuning.DevEnabled?CursorDashTuning.Number("debug.timeScale",1):1f)*(Fever==null?1:Fever.NoticeTimeScale);
     }
     public void RefreshPresentationClock()=>ApplyTimeScale();
@@ -318,12 +319,9 @@ public class StageManager : MonoBehaviour
             string key = "CursorDash_Best_" + map.mapName;
             PlayerPrefs.SetFloat(key, Mathf.Max(PlayerPrefs.GetFloat(key), map.highScore));
         }
-        var bestBefore=CursorDashPointsRecord.ReadForPlayer(map.mapName);bool eligible=RecordEligible&&!CursorDashSession.IsPractice&&!CursorDashTuning.DevEnabled;
-        CursorDashPointsRecord.Save(map.mapName,Fever.Model.Points,eligible);
-        if (eligible) CursorDashGuestSession.Instance?.Settle(map.mapName, Fever.Model.Points);
-        lastRoundPoints=Fever.Model.PointsText;
-        bool stored=CursorDashGuestSession.Instance?.UsesGoogleBest(map.mapName)==true||string.IsNullOrEmpty(CursorDashPointsRecord.LastError);
-        lastRoundRecord=eligible&&stored&&bestBefore.HasValue&&Fever.Model.Points>bestBefore.Value&&CursorDashPointsRecord.ReadForPlayer(map.mapName)==Fever.Model.Points;
+        bool eligible = RecordEligible && !CursorDashSession.IsPractice && !CursorDashTuning.DevEnabled;
+        lastRoundRecord = SettleFinalPoints(map.mapName, Fever.Model.Points, eligible);
+        if (eligible) Ads?.CompleteRound(Fever.Model.Points);
         Fever.SnapDisplayedScore();
         manager.soundManager.PullSound(manager.soundManager.BGMSource);
         Vector2 point=pendingLethal?lastContact:NexusPosition;
@@ -377,7 +375,7 @@ public class StageManager : MonoBehaviour
     }
 
     public void Retry(){if(Space!=null)Space.Restart();else ChangeScene(SceneManager.GetActiveScene().name);}
-    public void ReturnHome(){if(Space!=null)Space.Home();else ChangeScene("01.StageSelectScene");}
+    public void ReturnHome(){if(AdInputBlocked)return;if(Space!=null)Space.Home();else ChangeScene("01.StageSelectScene");}
     public void SetSpaceState(RoundState value){state=value;ApplyTimeScale();}
     public void PrepareSpace()
     {
@@ -396,6 +394,7 @@ public class StageManager : MonoBehaviour
     }
     public void BeginSpaceGameplay()
     {
+        roundAdOwner = CursorDashGuestSession.Instance?.AdOwner;
         RecordEligible=!CursorDashSession.IsPractice&&!CursorDashTuning.DevEnabled;
         RecordExclusionReason=RecordEligible?"":CursorDashSession.IsPractice?"훈련·가이드 모드":"개발자 모드";
         state=RoundState.Playing;GameManager.instance.CurrentSceneType=GameManager.SceneType.InGame;
@@ -440,6 +439,7 @@ public class StageManager : MonoBehaviour
     }
     private void OnDestroy()
     {
+        Ads?.Dispose();
         if(scoreManager!=null)scoreManager.Damaged-=OnNexusHealthLost;
         Fever?.Abort();
         CancelFinale();

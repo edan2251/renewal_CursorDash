@@ -5189,6 +5189,7 @@ GameObject:
   - component: {fileID: 1040675969}
   - component: {fileID: 1040675970}
   - component: {fileID: 1040675971}
+  - component: {fileID: 710092077}
   m_Layer: 0
   m_Name: StageManager
   m_TagString: Untagged
@@ -5237,6 +5238,37 @@ MonoBehaviour:
   guidanceView: {fileID: 7601913301805113327}
   boardView: {fileID: 34158849}
   normalNexusSolidFraction: 0.59241706
+  adSettings:
+    roundsPerInterstitial: 3
+    minimumIntervalSeconds: 180
+    rewardMultiplier: 2
+  adProvider: {fileID: 710092077}
+--- !u!114 &710092077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1040675963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 382191ac91e5480fb62fdc0e479cf958, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DummyAds
+  networks:
+  - name: Network A
+    eCPM: 10
+    fillRate: 0.5
+  - name: Network B
+    eCPM: 9
+    fillRate: 0.6
+  - name: Network C
+    eCPM: 7
+    fillRate: 0.8
+  noFill: 0
+  askSeconds: 0.5
+  interstitialSeconds: 3
+  rewardedSeconds: 5
 --- !u!4 &1040675966
 Transform:
   m_ObjectHideFlags: 0

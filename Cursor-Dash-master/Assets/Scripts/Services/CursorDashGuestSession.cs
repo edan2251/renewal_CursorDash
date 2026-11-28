@@ -106,6 +106,7 @@ public sealed partial class CursorDashGuestSession : MonoBehaviour
     {
         if (SignedIn)
         {
+            LoadAdOutbox();
             var owner = Prefix + "localOwner";
             if (!PlayerPrefs.HasKey(owner))
             {
@@ -236,6 +237,7 @@ public sealed partial class CursorDashGuestSession : MonoBehaviour
 
     private void ClearIdentity()
     {
+        ResetAdOutbox();
         IsGoogle = false;
         GoogleDisplayName = "";
         SigningIn = syncing = syncAgain = NeedsNewGuest = false;
