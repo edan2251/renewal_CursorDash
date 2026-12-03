@@ -49,6 +49,14 @@ public sealed class FeverWorldTransition : MonoBehaviour
     {
         if(board==null||fever?.Model==null||stage==null)return 0;
         var m=fever.Model;if(!m.SuppressesThreats)return 0;if(m.Current==FeverState.Phase.Fever)return 1;
+        if(Burning(m)){
+            // Flame route: the board burns outward, so white survives OUTSIDE the same broad fronts the entry uses.
+            float s=(float)CursorDashOverdrive.BurnSpread(m.Progress);if(s<=0)return 1;if(s>=1)return 0;
+            Vector2 c=board.WorldToViewportPoint(stage.NexusPosition);float bx=Mathf.Max(1,board.aspect),by=Mathf.Max(1,1/board.aspect);
+            double field=FeverFlowMath.SignedField((uv.x-c.x)*bx,(uv.y-c.y)*by,s,Extent(c,bx,by));
+            return Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.006f,.006f,(float)field));
+        }
+        if(m.Current==FeverState.Phase.Normal)return 0;
         var exit=fever.Exit;double u=exit==null?0:exit.Suction(m.Elapsed);
         float t=(float)(m.Current==FeverState.Phase.Entering?FeverFlowMath.EntrySpread(m.Progress):exit==null?0:1-FeverExitMotion.Travel(u,exit.Power));
         if(t<=0)return 0;if(t>=1)return 1;Vector2 center=board.WorldToViewportPoint(stage.NexusPosition);
@@ -69,14 +77,16 @@ public sealed class FeverWorldTransition : MonoBehaviour
     }
     public void Hit(Vector2 point){points[next]=point;started[next]=fever.Clock;next=(next+1)%points.Length;count=Mathf.Min(count+1,points.Length);}
     public void Clear(){count=next=0;ClearDamage();if(optics!=null)optics.SetVector("_ExitOptics",Vector4.zero);}
+    /// <summary>Overheated fever exit: the Flame route replaces the inward recall with an outward burn.</summary>
+    private static bool Burning(FeverState m)=>m.Overdriven&&m.Current==FeverState.Phase.Exiting;
     public static float Extent(Vector2 center,float ax,float ay){float x=Mathf.Max(center.x,1-center.x)*ax,y=Mathf.Max(center.y,1-center.y)*ay;return Mathf.Sqrt(x*x+y*y);}
     public void SetFlow(Material target,int width,int height)
     {
         if(stage==null||fever?.Model==null){target.SetVector("_FeverFlow",Vector4.zero);return;}
         var m=fever.Model;Vector2 center=board.WorldToViewportPoint(stage.NexusPosition);float shorter=Mathf.Min(width,height),ax=width/shorter,ay=height/shorter;
-        float mode=m.Current==FeverState.Phase.Entering?1:m.Current==FeverState.Phase.Fever?2:m.Current==FeverState.Phase.Exiting?3:0;
+        float mode=Burning(m)?4:m.Current==FeverState.Phase.Entering?1:m.Current==FeverState.Phase.Fever?2:m.Current==FeverState.Phase.Exiting?3:0;
         var exit=fever.Exit;double u=exit==null?0:exit.Suction(m.Elapsed);
-        float spread=mode==1?(float)FeverFlowMath.EntrySpread(m.Progress):mode==2?1:mode==3&&exit!=null?(float)(1-FeverExitMotion.Travel(u,exit.Power)):0;
+        float spread=mode==4?(float)CursorDashOverdrive.BurnSpread(m.Progress):mode==1?(float)FeverFlowMath.EntrySpread(m.Progress):mode==2?1:mode==3&&exit!=null?(float)(1-FeverExitMotion.Travel(u,exit.Power)):0;
         centerAspect=new Vector4(center.x,center.y,ax,ay);flow=new Vector4(mode,spread,Extent(center,ax,ay),mode==3?(float)u:(float)m.Progress);
         target.SetVector("_FeverCenterAspect",centerAspect);target.SetVector("_FeverFlow",flow);
         target.SetVector("_RecallSettings",new Vector4((float)(exit?.Power??3.2),(float)(exit?.Twist??.90),(float)(exit?.SpacePull??.65),0));
@@ -116,7 +126,7 @@ public sealed class FeverWorldTransition : MonoBehaviour
     public void Composite(RenderTexture source,RenderTexture destination,Vector4[] hits,Vector4[] shapes,Vector4[] responses,float cap,bool success)
     {
         if(material==null||stage==null||fever?.Model==null){Graphics.Blit(source,destination);return;}
-        SetFlow(material,source.width,source.height);bool active=flow.x>.5f&&flow.y>.0001f;RenderTexture mask=null,circuits=null;
+        SetFlow(material,source.width,source.height);bool active=flow.x>.5f&&(flow.y>.0001f||flow.x==4);RenderTexture mask=null,circuits=null; // Burn mode (4) starts all-white at spread 0.
         try{
             bool dynamic=fever.Circuits!=null&&fever.Circuits.Active;material.SetFloat("_DynamicCircuitVisible",dynamic?1:0);
             if(active&&dynamic){circuits=RenderTexture.GetTemporary(source.width,source.height,0,RenderTextureFormat.ARGB32);fever.Circuits.RenderFever(circuits);material.SetTexture("_DynamicCircuits",circuits);}
@@ -128,7 +138,8 @@ public sealed class FeverWorldTransition : MonoBehaviour
             material.SetFloat("_CoreRadius",Mathf.Max(.001f,Mathf.Abs(edge.x-centerAspect.x)*centerAspect.z));material.SetFloat("_CoreVisible",stage.IsDeath?0:stage.NexusPresentation==null?1:stage.NexusPresentation.FinaleAlpha*stage.NexusPresentation.EntryBodyAlpha);
             material.SetFloat("_VisualBodyScale",(float)FeverFlowMath.BodyScale(fever.Model.Current,fever.Model.Progress,fever.Visuals==null?.115:fever.Visuals.feverGatherCompression)*fever.MagneticBody*(stage.NexusPresentation==null?1:stage.NexusPresentation.FinaleScale*stage.NexusPresentation.EntryBodyScale));
             material.SetFloat("_Level",stage.Energy.DisplayedLevel);material.SetFloat("_Press",stage.Energy.SurfacePress);
-            material.SetColor("_CoreTint",Color.Lerp(fever.TutorialInk,CursorDashTuning.ColorValue("nexus.color",new Color(.04f,.7f,.9f)),fever.TutorialPower));
+            material.SetColor("_CoreTint",Color.Lerp(Color.Lerp(fever.TutorialInk,CursorDashTuning.ColorValue("nexus.color",new Color(.04f,.7f,.9f)),fever.TutorialPower),new Color(.86f,.18f,.11f),fever.Overdrive!=null?fever.Overdrive.CoreTintWeight:0)); // Flame death: back to the Cyberpunk tint once burnt.
+            if(fever.Overdrive!=null)fever.Overdrive.Apply(material,board);else{material.SetFloat("_Heat",0);material.SetFloat("_HeatPulse",0);material.SetFloat("_HeatFlame",0);material.SetVector("_SquareShape",Vector4.zero);material.SetVector("_NexusFx",Vector4.zero);}
             bool fx=CursorDashTuning.Toggle("fx.enabled",true);material.SetFloat("_Light",fx&&PlayerPrefs.GetString("OnFlash","true")=="true"?CursorDashTuning.EffectGain("user.flash"):0);material.SetFloat("_Warp",fx?CursorDashTuning.EffectGain("user.distortion"):0);
             material.SetFloat("_FlowClock",fever.Clock);material.SetFloat("_Clock",Time.unscaledTime);material.SetVector("_Aspect",new Vector4(centerAspect.z,centerAspect.w,0,0));SetDotted();SetCircuit();
             material.SetVectorArray("_Hits",hits);material.SetVectorArray("_Shapes",shapes);material.SetVectorArray("_Responses",responses);

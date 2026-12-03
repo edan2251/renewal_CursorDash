@@ -7,8 +7,10 @@ public sealed class FeverBonusBurst : MonoBehaviour
     public MeshRenderer View {get;private set;}
     private Mesh mesh;private Material material;private Vector3[] basis,points,centers,velocities;private int[] owners;
     private float[] drags,spins,shades,lifetimes;private Color[] colors;private float age,radius,flash,gain=1,life=.48f,residue=1,targetResidue=1;private Vector3 contact,forward;
-    public void Initialize(Vector2 origin,Vector2 hit,Vector2 incoming,float size,float strength=2.5f,float duration=.48f)
+    private Color? tint; // Flame score dot (D-096): the same break in a light color. Fever passes none and stays dark.
+    public void Initialize(Vector2 origin,Vector2 hit,Vector2 incoming,float size,float strength=2.5f,float duration=.48f,Color? lightTint=null)
     {
+        tint=lightTint;
         life=Mathf.Clamp(duration,.25f,.7f);transform.position=origin;contact=hit-origin;radius=Mathf.Max(.04f,size);
         gain=Mathf.Sqrt(Mathf.Clamp(strength,.5f,4));
         forward=incoming.sqrMagnitude>.001f?(Vector3)incoming.normalized:Vector3.up;Vector3 side=new Vector3(-forward.y,forward.x);
@@ -80,7 +82,7 @@ public sealed class FeverBonusBurst : MonoBehaviour
                 if(age<.014f)points[k]-=forward*Vector3.Dot(points[k],forward)*(.20f*age/.014f);
                 float end=lifetimes[i];alpha=(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(end*.48f,end,t)))*Mathf.Lerp(1,residue,Mathf.Clamp01((age-.09f)/.12f));shade=shades[i];
             }
-            colors[k]=new Color(shade,shade,shade,alpha);
+            colors[k]=tint is Color light?new Color(light.r*(1-shade*4),light.g*(1-shade*4),light.b*(1-shade*4),alpha):new Color(shade,shade,shade,alpha);
         }
         mesh.vertices=points;mesh.colors=colors;mesh.RecalculateBounds();
     }

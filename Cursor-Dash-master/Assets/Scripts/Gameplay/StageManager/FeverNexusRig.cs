@@ -33,7 +33,9 @@ public sealed class FeverNexusRig
     public void EntryPulse(float strength,float seconds)=>spin.EntryPulse(strength,seconds);
     public void Begin(){recall=null;SetOpacity(1);spin.Begin();}
     public void BeginExit(FeverExitMotion motion){recall=motion;spin.Clear();Draw(FeverState.Phase.Exiting,0,0);}
-    private void SetOpacity(float opacity){if(dottedImage==null)return;var color=dottedImage.color;color.a=initialAlpha*opacity;dottedImage.color=color;}
+    /// <summary>While true the ring stays fully transparent (Flame route); every opacity write goes through this.</summary>
+    public System.Func<bool> HiddenWhen;
+    private void SetOpacity(float opacity){if(dottedImage==null)return;if(HiddenWhen!=null&&HiddenWhen())opacity=0;var color=dottedImage.color;color.a=initialAlpha*opacity;dottedImage.color=color;}
     public void Advance(float delta,FeverState.Phase phase,float progress,double elapsed=0)
     {
         if(!bound||dotted==null)return;

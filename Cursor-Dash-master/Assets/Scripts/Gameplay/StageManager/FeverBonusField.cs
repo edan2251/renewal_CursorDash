@@ -136,6 +136,8 @@ public sealed class FeverBonusField
             }
         }
         fever.BonusFeel(contact,incoming);
+        // After the score is awarded. Only this real-player path counts; recall copies never call Collect.
+        fever.Overdrive?.Collected(origin);
         return true;
     }
     public void BeginRecall(FeverExitMotion motion,Vector2 center,float ringRadius)

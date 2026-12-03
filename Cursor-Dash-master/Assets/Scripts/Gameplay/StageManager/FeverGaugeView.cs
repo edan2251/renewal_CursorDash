@@ -35,7 +35,7 @@ public sealed class FeverGaugeView : MonoBehaviour
     }
     private void LateUpdate()
     {
-        if(root==null||fever.Model==null)return;var m=fever.Model;bool visible=!stage.IsDeath&&!fever.NoticeBlocking&&m.Current!=FeverState.Phase.Stopped;
+        if(root==null||fever.Model==null)return;var m=fever.Model;bool visible=!stage.IsDeath&&!fever.NoticeBlocking&&m.Current!=FeverState.Phase.Stopped&&!(m.Overdriven&&m.Current==FeverState.Phase.Normal);
         root.SetActive(visible);if(!visible)return;
         Radius=stage.NexusRadius*(stage.NexusView==null?1.86f:stage.NexusView.GaugeRadiusRatio);root.transform.SetPositionAndRotation(stage.NexusPosition,Quaternion.identity);root.transform.localScale=Vector3.one*Radius;
         bool beganRewind=false;

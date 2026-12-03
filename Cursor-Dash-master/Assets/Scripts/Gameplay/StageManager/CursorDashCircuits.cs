@@ -24,6 +24,41 @@ public sealed class CursorDashCircuits : MonoBehaviour
     private readonly ScoreRoot scoreRoot=new ScoreRoot();private bool scoreMaskReady;
     private float nexusWaveAge=-1;private P nexusWaveOrigin; // One replaceable wave, not an accumulating set.
     public Texture ScoreGlyphMask=>scoreMaskReady&&scoreMask!=null?(Texture)scoreMask:Texture2D.blackTexture;
+    // Flame prototype: when the outward burn has nearly cleared the white, one big ember world-wave (the Cyberpunk hit
+    // wave, larger) leaves the nexus and lights every line it passes; lines are never erased.
+    // Afterwards the quiet ambient highlight keeps running outward in ember colors. (8th-pass circuit sparks were
+    // removed in the 9th pass until a better idea comes up.)
+    private float flameAge=-1,burstAge=-1;private const float BurstSpeed=2.6f,BurstWidth=.48f,BurstEdge=.12f;
+    public bool FlameActive=>flameAge>=0;
+    /// <summary>Flame entry (14th pass): the lines are not rebuilt from their screen-edge roots. They burn into existence
+    /// outward from the nexus: every piece within this radius of the nexus is drawn, with a hot fuse at the fire front.</summary>
+    public const float FlameBuildSpeed=1.4f,FlameFuse=.12f;
+    private static readonly Color FuseHot=new Color(1,.64f,.38f,.46f);
+    private double FlameBuildRadius=>flameAge<0?0:stage.NexusRadius/Math.Max(.0001,worldUnit)+FlameBuildSpeed*flameAge;
+    public bool FlameBuilding=>flameAge>=0&&FlameBuildRadius<FlameReach+.05;
+    public float FlameFront=>burstAge<0?0:BurstSpeed*burstAge;
+    public bool BurstStarted=>burstAge>=0;
+    public float FlameReach {get{P c=Local(stage.NexusPosition);double hx=.5*Math.Max(1,layoutAspect),hy=.5*Math.Max(1,1/layoutAspect),best=0;
+        for(int i=0;i<4;i++){P corner=new P(i%2==0?-hx:hx,i<2?-hy:hy);best=Math.Max(best,(corner-c).Length);}return (float)best;}}
+    public bool FlameComplete=>burstAge>=0&&FlameFront>FlameReach+BurstWidth;
+    /// <summary>The single big ember wave from the nexus (same radial pulse as a Cyberpunk success hit, wider).</summary>
+    public void FlameBurst()
+    {
+        if(flameAge<0||burstAge>=0)return;burstAge=0;reactions?.Clear();ordinaryReactions?.Clear();
+        // The blast fires before the burn reaches every edge root: finish the rebuild now so the whole network catches it.
+        if(restoring&&restoreStarts!=null)for(int i=0;i<restoreStarts.Length;i++)restoreStarts[i]=Mathf.Min(restoreStarts[i],clock-100);
+        if(Active&&HitsEnabled&&CursorDashTuning.Toggle("fx.enabled",true))reactions.HitRadial(Local(stage.NexusPosition),V==null?4:V.circuitReactionLimit,BurstSpeed,BurstWidth);
+    }
+    /// <summary>Flame zone attack (D-096): the Cyberpunk success wave, launched from the nexus and kept inside the zone.
+    /// Speed and width are world units; skipped while the Flame lines are still burning in.</summary>
+    public void FlameZoneWave(Vector2 origin,Vector2 direction,float halfAngle,float worldSpeed,float worldWidth)
+    {
+        if(flameAge<0||FlameBuilding||dying||!Active||!HitsEnabled||!CursorDashTuning.Toggle("fx.enabled",true))return;
+        float unit=Mathf.Max(.0001f,worldUnit);
+        reactions.HitCone(Local(origin),direction.x,direction.y,halfAngle,V==null?4:V.circuitReactionLimit,worldSpeed/unit,worldWidth/unit);
+    }
+    public void BeginFlame(){flameAge=0;burstAge=-1;reactions?.Clear();ordinaryReactions?.Clear();ambient?.Clear();nexusWaveAge=-1;}
+    public void ClearFlame(){flameAge=burstAge=-1;}
     private bool glyphMaskFailed;private int glyphWidth,glyphHeight;
     public bool Enabled {get=>enabledOverride??(fever.Visuals==null||fever.Visuals.dynamicCircuitsEnabled);set=>enabledOverride=value;}
     public bool HitsEnabled {get=>hitsOverride??(fever.Visuals==null||fever.Visuals.circuitHitsEnabled);set{hitsOverride=value;if(!value)reactions?.Clear();ordinaryReactions?.Clear();}}
@@ -85,13 +120,16 @@ public sealed class CursorDashCircuits : MonoBehaviour
     }
     public void Advance(float delta)
     {
-        if(graph==null)return;clock+=Mathf.Max(0,delta);
+        if(graph==null)return;clock+=Mathf.Max(0,delta);if(flameAge>=0)flameAge+=Mathf.Max(0,delta);if(burstAge>=0)burstAge+=Mathf.Max(0,delta);
         if(!HitsEnabled||!CursorDashTuning.Toggle("fx.enabled",true)){reactions.Clear();ordinaryReactions?.Clear();nexusWaveAge=-1;}
         if(nexusWaveAge>=0&&stage.IsPlaying){nexusWaveAge+=Mathf.Max(0,Time.unscaledDeltaTime);if(nexusWaveAge>=(V==null?.80f:Value(V.circuitNexusSeconds,.80f,.3f,1.2f)))nexusWaveAge=-1;}
         reactions.Advance(delta,V==null?1.65f:Value(V.circuitTransferSpeed,1.65f,.3f,3),V==null?.34f:Value(V.circuitHitSeconds,.34f,.08f,.6f),V==null?.40f:Value(V.circuitHitDecay,.40f,.05f,.5f),V==null?4:V.circuitReactionLimit);
         ordinaryReactions.Advance(delta,V == null ? 1.65f : V.circuitTransferSpeed,V == null ? .19f : V.circuitOrdinaryHitSeconds,.18,V == null ? 4 : V.circuitReactionLimit);
-        bool quiet=AmbientEnabled&&!dying&&Active&&(!stage.IsDeath||stage.Space!=null&&stage.Space.IsReturning)&&CursorDashTuning.Toggle("fx.enabled",true)&&(fever.Model.Current==FeverState.Phase.Normal||fever.Model.Current==FeverState.Phase.Fever||stage.Space!=null&&stage.Space.IsReturning);
-        ambient.AdvanceShaped(delta,quiet,V==null?.28f:Value(V.circuitAmbientSpeed,.28f,.08f,.6f),V==null?2.2f:Value(V.circuitAmbientInterval,2.2f,1.5f,12),V==null?2:V.circuitAmbientLimit,V==null?.28f:Value(V.circuitAmbientTail,.28f,.06f,.35f),V==null?.032f:Value(V.circuitAmbientHead,.032f,.008f,.06f));
+        bool flame=flameAge>=0;
+        bool quiet=AmbientEnabled&&!dying&&(!flame||FlameComplete&&!FlameBuilding)&&Active&&(!stage.IsDeath||stage.Space!=null&&stage.Space.IsReturning)&&CursorDashTuning.Toggle("fx.enabled",true)&&(fever.Model.Current==FeverState.Phase.Normal||fever.Model.Current==FeverState.Phase.Fever||stage.Space!=null&&stage.Space.IsReturning);
+        float interval=V==null?2.2f:Value(V.circuitAmbientInterval,2.2f,1.5f,12);int limit=V==null?2:V.circuitAmbientLimit;
+        if(flame){interval=Mathf.Max(1.5f,interval*.7f);limit=Mathf.Max(limit,3);} // Burning board: the same highlight, more often.
+        ambient.AdvanceShaped(delta,quiet,V==null?.28f:Value(V.circuitAmbientSpeed,.28f,.08f,.6f),interval,limit,V==null?.28f:Value(V.circuitAmbientTail,.28f,.06f,.35f),V==null?.032f:Value(V.circuitAmbientHead,.032f,.008f,.06f),flame?Local(stage.NexusPosition):(P?)null); // Flame: away from the nexus.
     }
     private void CaptureEntry(){buildSpeed=V==null?1.8f:Value(V.circuitBuildSpeed,1.8f,.4f,4);buildStagger=V==null?.018f:Value(V.circuitPathStagger,.018f,0,.05f);entryPush=V==null?.075f:Value(V.circuitEntryPush,.075f,0,.2f);}
     private void CaptureExit(){restoreSpeed=V==null?2.1f:Value(V.circuitRestoreSpeed,2.1f,.4f,4);restoreStagger=V==null?.018f:Value(V.circuitPathStagger,.018f,0,.05f);}
@@ -119,14 +157,16 @@ public sealed class CursorDashCircuits : MonoBehaviour
     }
     public void Hit(Vector2 worldPoint)
     {
-        if(!Active||dying||!HitsEnabled||!stage.IsPlaying||!CursorDashTuning.Toggle("fx.enabled",true))return;
+        // Flame (D-096): the guard-laser block keeps the Cyberpunk local reaction once the lines have burnt in.
+        if(!Active||dying||FlameBuilding||!HitsEnabled||!stage.IsPlaying||!CursorDashTuning.Toggle("fx.enabled",true))return;
         int cap=V==null?4:V.circuitReactionLimit;
         if(ordinaryReactions.Count>0&&reactions.Count+ordinaryReactions.Count>=cap)ordinaryReactions.Clear();
         reactions.Hit(Local(worldPoint),V==null?.18f:Value(V.circuitHitRange,.18f,.02f,.25f),V==null?4:V.circuitReactionLimit);
     }
     public void ScoreHit(Vector2 worldPoint)
     {
-        if(!Active||dying||!HitsEnabled||!stage.IsPlaying||!CursorDashTuning.Toggle("fx.enabled",true))return;
+        // Flame (D-096): a score dot keeps the Cyberpunk circle-kill wave once the lines have burnt in.
+        if(!Active||dying||FlameBuilding||!HitsEnabled||!stage.IsPlaying||!CursorDashTuning.Toggle("fx.enabled",true))return;
         // Normal and fever kills again share the approved strong impact-origin world wave.
         // Nexus damage priority remains in Tint; no extra layer or doubled pulse is added.
         reactions.HitRadial(Local(worldPoint),V==null?4:V.circuitReactionLimit,V==null?2.6f:Value(V.circuitScoreWaveSpeed,2.6f,1,5),V==null?.32f:Value(V.circuitScoreWaveWidth,.32f,.10f,.6f));
@@ -166,7 +206,7 @@ public sealed class CursorDashCircuits : MonoBehaviour
             if(built>=graph.RootLengths[root])retreat.Built(root,progress);
             return Math.Min(built,phase==FeverState.Phase.Fever&&cycleRetreat?retreat.Front(root,progress):graph.RootLengths[root]);
         }
-        if(!restoring)return graph.MaxDepth;
+        if(!restoring||flameAge>=0)return graph.MaxDepth; // Flame: DrawLayer burns the lines in from the nexus instead.
         if(float.IsPositiveInfinity(restoreStarts[root])&&White(graph.Points[graph.Roots[root]])<.03f)restoreStarts[root]=clock;
         return Math.Max(0,(clock-restoreStarts[root]-restoreStagger*((root*3)%graph.Roots.Length)))*restoreSpeed;
     }
@@ -189,7 +229,8 @@ public sealed class CursorDashCircuits : MonoBehaviour
             return p+d*(force/r);
         }return p;
     }
-    private Color Tint(bool feverLayer,double level,double tip,double quiet,double damage)
+    private static readonly Color EmberLine=new Color(.56f,.19f,.11f),EmberHighlight=new Color(1,.46f,.20f);
+    private Color Tint(bool feverLayer,double level,double tip,double quiet,double damage,float ember=0)
     {
         float contrast=feverLayer?(V==null?.065f:Value(V.circuitFeverContrast,.065f,.03f,.25f)):(V==null?.075f:Value(V.circuitNormalContrast,.075f,.02f,.24f));
         float accessible=flashGain;
@@ -197,7 +238,10 @@ public sealed class CursorDashCircuits : MonoBehaviour
         float boost=(V==null?.44f:Value(V.circuitMaxEmphasis,.44f,0,.45f))*(float)level*accessible;
         float tipGain=V==null?.14f:Value(V.circuitTipEmphasis,.14f,0,.25f);
         Color color=feverLayer?(V==null?new Color(.18f,.19f,.20f):V.circuitFeverTint):(V==null?new Color(.40f,.47f,.52f):V.circuitNormalTint);
-        if(!feverLayer)color=Color.Lerp(color,new Color(.65f,.92f,.96f),Mathf.Clamp01((float)level*.55f+(float)tip*.45f+(float)quiet*.42f));
+        if(!feverLayer){
+            color=Color.Lerp(color,EmberLine,ember);
+            color=Color.Lerp(color,Color.Lerp(new Color(.65f,.92f,.96f),EmberHighlight,ember),Mathf.Clamp01((float)level*.55f+(float)tip*.45f+(float)quiet*.42f));
+        }
         color=Color.Lerp(color,V==null?new Color(1,.04f,.08f):V.nexusDamageTint,priority);
         float soft=(float)quiet*(V==null?.12f:Value(V.circuitAmbientStrength,.12f,0,.16f))*ambientGain;
         // Quiet flow and impacts compete by max; reduced resting contrast never scales down event emphasis.
@@ -208,10 +252,19 @@ public sealed class CursorDashCircuits : MonoBehaviour
     private Color At(int index,double t,double front,bool feverLayer,double speed,double seconds,double decay)
     {
         var edge=graph.Edges[index];P point=graph.Points[edge.A]+(graph.Points[edge.B]-graph.Points[edge.A])*t;
+        // Flame death (D-096): lines inside the burnt-paper hole are already back to their Cyberpunk look.
+        if(flameAge>=0&&!feverLayer&&!dying&&fever.Overdrive?.DeathBurned(World(point))!=true)return Flame(point,index,t,reactions.Level(index,t,speed,seconds,decay));
         double damage=nexusWaveAge<0?0:CircuitPulseField.RadialLevel((point-nexusWaveOrigin).Length,nexusWaveAge,V==null?2.6:Value(V.circuitNexusSpeed,2.6f,1,5),V==null?.26:Value(V.circuitNexusWidth,.26f,.08f,.5f),V==null?.80:Value(V.circuitNexusSeconds,.80f,.3f,1.2f));
         double ordinary=ordinaryReactions.Level(index,t,speed,V == null ? .19 : V.circuitOrdinaryHitSeconds,.18)*(V == null ? .58 : V.circuitOrdinaryHitGain);
         Color color=Tint(feverLayer||dying&&deathFever,dying?0:Math.Max(reactions.Level(index,t,speed,seconds,decay),ordinary),Tip(edge,t,front,feverLayer),dying?0:ambient.Level(index,t),damage);
         return color;
+    }
+    private Color Flame(P point,int index,double t,double wave)
+    {
+        // Before the burst the line keeps its normal look; the burst wave's edge turns it ember and leaves it lit.
+        double distance=(point-Local(stage.NexusPosition)).Length;
+        float lit=burstAge<0?0:Mathf.Clamp01((float)((FlameFront-distance)/BurstEdge));lit=lit*lit*(3-2*lit);
+        return Tint(false,wave,0,ambient.Level(index,t),0,lit);
     }
     private Vector3 Side(int edgeIndex,double t,double fraction,double front,float half,bool feverLayer,int root)
     {
@@ -242,10 +295,13 @@ public sealed class CursorDashCircuits : MonoBehaviour
         data.Clear();
         if(dying&&feverLayer)return;
         double speed=V==null?1.65:Value(V.circuitTransferSpeed,1.65f,.3f,3),seconds=V==null?.34:Value(V.circuitHitSeconds,.34f,.08f,.6f),decay=V==null?.40:Value(V.circuitHitDecay,.40f,.05f,.5f);
+        bool burning=!feverLayer&&!dying&&FlameBuilding;double burnRadius=FlameBuildRadius;P nexus=Local(stage.NexusPosition);
         for(int root=0;root<graph.Roots.Length;root++){
             double front=Front(root,feverLayer);if(feverLayer)feverFronts[root]=front;else if(!dying)normalFronts[root]=front;
             for(int e=0;e<graph.Edges.Length;e++){
-                var edge=graph.Edges[e];if(edge.Root!=root)continue;double visible=CircuitPathGraph.VisibleLength(edge,front);if(visible<=.000001)continue;
+                var edge=graph.Edges[e];if(edge.Root!=root)continue;
+                if(burning){DrawBurning(data,e,front,burnRadius,nexus,speed,seconds,decay);continue;}
+                double visible=CircuitPathGraph.VisibleLength(edge,front);if(visible<=.000001)continue;
                 double fraction=visible/edge.Length;float half=HalfWidth(e);
                 for(int n=0;n<16;n++){
                     double from=n/16d,to=Math.Min(fraction,(n+1)/16d);if(to<=from)break;
@@ -262,6 +318,27 @@ public sealed class CursorDashCircuits : MonoBehaviour
                 if(graph.Degree[edge.A]>2){float radius=half;foreach(int other in graph.Incident[edge.A])radius=Mathf.Max(radius,HalfWidth(other));Glyph(data,World(Warp(e,0,feverLayer)),radius,At(e,0,front,feverLayer,speed,seconds,decay),2);}
             }
         }
+    }
+    /// <summary>One edge during the Flame burn-in: only the pieces inside the fire radius, clipped where the front crosses,
+    /// with the last stretch heated toward a hot fuse and a hot cap where the line is still burning outward.</summary>
+    private void DrawBurning(CircuitStrokeBuffer data,int e,double front,double radius,P nexus,double speed,double seconds,double decay)
+    {
+        var edge=graph.Edges[e];float half=HalfWidth(e);
+        double Distance(double t)=>(Warp(e,t,false)-nexus).Length;
+        Color Heat(Color c,double t){float h=Mathf.Clamp01(1-(float)((radius-Distance(t))/FlameFuse));h*=h;return Color.Lerp(c,FuseHot,h*.9f);}
+        double before=Distance(0);
+        for(int n=0;n<16;n++){
+            double from=n/16d,to=(n+1)/16d,dFrom=before,dTo=Distance(to);before=dTo;
+            bool inFrom=dFrom<=radius,inTo=dTo<=radius;if(!inFrom&&!inTo)continue;
+            if(!inFrom)from+=(to-from)*(dFrom-radius)/Math.Max(1e-9,dFrom-dTo);
+            else if(!inTo)to=from+(to-from)*(radius-dFrom)/Math.Max(1e-9,dTo-dFrom);
+            Vector3 p=World(Warp(e,from,false)),q=World(Warp(e,to,false));if((q-p).sqrMagnitude<1e-12f)continue;
+            Vector3 first=Side(e,from,1,front,half,false,edge.Root),last=Side(e,to,1,front,half,false,edge.Root);
+            data.Quad(p-first,p+first,q+last,q-last,Heat(At(e,from,front,false,speed,seconds,decay),from),0,board,Heat(At(e,to,front,false,speed,seconds,decay),to));
+            if(!inTo)Glyph(data,q,half*1.4f,FuseHot,1,q-p);else if(!inFrom)Glyph(data,p,half*1.4f,FuseHot,1,p-q); // Still burning outward here.
+        }
+        if(graph.Degree[edge.A]>2&&Distance(0)<=radius){float r=half;foreach(int other in graph.Incident[edge.A])r=Mathf.Max(r,HalfWidth(other));Glyph(data,World(Warp(e,0,false)),r,Heat(At(e,0,front,false,speed,seconds,decay),0),2);}
+        if(graph.Degree[edge.B]==1&&Distance(1)<=radius){Vector3 end=World(Warp(e,1,false));Glyph(data,end,half,Heat(At(e,1,front,false,speed,seconds,decay),1),1,end-World(Warp(e,.98,false)));}
     }
     private float HalfWidth(int index)
     {
@@ -366,7 +443,7 @@ public sealed class CursorDashCircuits : MonoBehaviour
     public void ResetSpace()
     {
         enabledOverride=hitsOverride=retreatOverride=scoreMaskOverride=ambientOverride=twoTierOverride=null;ContrastPreview=false;
-        dying=restoring=deathFever=false;deathAge=0;nexusWaveAge=-1;previousPhase=FeverState.Phase.Normal;reactions?.Clear();ordinaryReactions?.Clear();ambient?.Clear();
+        ClearFlame();dying=restoring=deathFever=false;deathAge=0;nexusWaveAge=-1;previousPhase=FeverState.Phase.Normal;reactions?.Clear();ordinaryReactions?.Clear();ambient?.Clear();
         if(graph==null)return;
         int density=Mathf.Clamp(V==null?12:V.circuitDensity,4,12);if(density!=graph.Roots.Length)RebuildLayout();
         CaptureEntry();CaptureExit();CaptureRetreat();

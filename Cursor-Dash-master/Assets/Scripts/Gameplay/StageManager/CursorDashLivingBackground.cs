@@ -34,7 +34,28 @@ public sealed class CursorDashLivingBackground : MonoBehaviour
         float recovery=profile==null?.38f:Mathf.Clamp(profile.backgroundHitRecovery,.08f,.6f);
         if(delta>0){clock+=delta*(1+hitEnergy*(profile==null?2.6f:Mathf.Clamp(profile.backgroundHitSpeed,0,3)));hitEnergy*=Mathf.Exp(-delta/recovery);drift*=Mathf.Exp(-delta/recovery);}
         ApplyFrame(material,profile,clock,hitEnergy,drift);
+        var overdrive=stage.Fever?.Overdrive;float flame=overdrive?.BackgroundWeight??0;
+        if(overdrive!=null&&overdrive.DeathBurnActive&&flame>0){
+            // Flame death (D-096): Cyberpunk inside the burnt-paper hole, Flame outside it.
+            Color navy=material.GetVector("_Navy"),teal=material.GetVector("_Teal"),violet=material.GetVector("_Violet");
+            ApplyFlame(material,profile,flame);
+            material.SetVector("_FlameNavy",material.GetVector("_Navy"));material.SetVector("_FlameTeal",material.GetVector("_Teal"));material.SetVector("_FlameViolet",material.GetVector("_Violet"));
+            material.SetVector("_Navy",navy);material.SetVector("_Teal",teal);material.SetVector("_Violet",violet);
+            material.SetVector("_Burn",new Vector4(overdrive.DeathBurnCenter.x,overdrive.DeathBurnCenter.y,overdrive.DeathBurnRadius,1));
+        }else{
+            material.SetVector("_Burn",Vector4.zero);
+            if(flame>0)ApplyFlame(material,profile,flame);
+        }
         PlaceField(quad.transform,board);
+    }
+    /// <summary>Flame prototype: the same slow color regions, re-tinted. Like Cyberpunk's navy/teal/violet, the three regions
+    /// are three distinct hues (15th pass): a near-black maroon base, a burnt amber and a wine magenta, all dark.</summary>
+    public static void ApplyFlame(Material target,CursorDashVisualProfile source,float weight)
+    {
+        Color navy=source==null?new Color(.010f,.021f,.070f):source.backgroundNavy,teal=source==null?new Color(.012f,.210f,.260f):source.backgroundTeal,violet=source==null?new Color(.200f,.035f,.280f):source.backgroundViolet;
+        target.SetVector("_Navy",Color.Lerp(navy,new Color(.046f,.008f,.010f),weight));
+        target.SetVector("_Teal",Color.Lerp(teal,new Color(.235f,.080f,.012f),weight));
+        target.SetVector("_Violet",Color.Lerp(violet,new Color(.170f,.012f,.065f),weight));
     }
     private void OnHit(HitFeedback.EventInfo hit)
     {

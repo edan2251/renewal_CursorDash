@@ -81,7 +81,9 @@ public partial class StageManager : MonoBehaviour
     public NodeCreator NodeCreator => nodeCreator;
     public RoundState State => state==RoundState.Playing&&(!boundaryReady||panelPaused||devPaused)?RoundState.Paused:state;
     public bool IsDeath => state == RoundState.Ended||state==RoundState.Returning;
-    public bool IsPlaying => boundaryReady && state == RoundState.Playing && !panelPaused && !devPaused && Fever?.NoticeBlocking!=true;
+    public bool IsPlaying => boundaryReady && state == RoundState.Playing && !panelPaused && !devPaused && Fever?.NoticeBlocking!=true && !FlameDying;
+    /// <summary>Flame death presentation (D-096) runs before the existing Death(); gameplay and input are frozen.</summary>
+    public bool FlameDying {get;set;}
     public int DestroyedNodes { get; private set; }
     public int BlockedBeams { get; private set; }
     public int HexDestroyed {get;private set;}
@@ -180,7 +182,7 @@ public partial class StageManager : MonoBehaviour
 
     public void SetPaused(bool paused)
     {
-        if (IsDeath||state==RoundState.Main||state==RoundState.Starting) return;
+        if (IsDeath||FlameDying||state==RoundState.Main||state==RoundState.Starting) return;
         if(paused){if(state!=RoundState.Paused)resumeState=state;state=RoundState.Paused;}
         else if(state==RoundState.Paused)state=resumeState;
         stick?.ResetInput();
@@ -336,6 +338,15 @@ public partial class StageManager : MonoBehaviour
         if(resultRoutine!=null)StopCoroutine(resultRoutine);
         resultRoutine=StartCoroutine(ShowResult());
     }
+    /// <summary>Flame death (D-096): the sucked-in nexus explodes through the existing final break and result flow,
+    /// thrown away from where the player died.</summary>
+    public void FlameDeath(Vector2 origin)
+    {
+        if(IsDeath||state==RoundState.Main||state==RoundState.Starting)return;
+        Vector2 toward=NexusPosition-origin;lastIncoming=toward.sqrMagnitude>.0001f?toward.normalized:Vector2.down;
+        lastContact=NexusPosition-lastIncoming*NexusRadius;lastCause=NexusImpactVfx.Cause.Laser;
+        pendingLethal=true;try{Death();}finally{pendingLethal=false;}
+    }
     private void HideNexusVisuals()
     {
         if(nexusPresentation!=null)nexusPresentation.FinaleAlpha=0;
@@ -379,7 +390,7 @@ public partial class StageManager : MonoBehaviour
     public void SetSpaceState(RoundState value){state=value;ApplyTimeScale();}
     public void PrepareSpace()
     {
-        finalDamageConfirmed=pendingLethal=false;
+        finalDamageConfirmed=pendingLethal=false;FlameDying=false;
         RecordEligible=false;RecordExclusionReason="메인·시작 전환";
         PracticeInvulnerable=true;
         if(resultRoutine!=null)StopCoroutine(resultRoutine);resultRoutine=null;CancelFinale();StopGameplay();

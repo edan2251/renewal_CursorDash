@@ -124,7 +124,9 @@ public sealed partial class CursorDashSettingsView : MonoBehaviour
         pauseOpacity.interactable = pauseOpacity.blocksRaycasts = interactive && pauseAlpha > 0;
         pauseAnimation.anchoredPosition = new Vector2(0, Mathf.Lerp(-9, 0, pauseAlpha));
         if (!capturedTint) { shadeTint = shade.color; capturedTint = true; }
-        var tint = shadeTint; tint.a *= Mathf.Max(menu ? eased * .32f : 0, pauseAlpha * .82f); shade.color = tint;
+        // The opacity is absolute. Multiplying the captured color's alpha compounded whenever a presented (dimmed) color was
+        // saved into the prefab: SettingsView.prefab holds a = .32^3 = .0328, which left the pause shade almost invisible.
+        var tint = shadeTint; tint.a = Mathf.Max(menu ? eased * .32f : 0, pauseAlpha * .82f); shade.color = tint;
         shade.raycastTarget = interactive && (menu && sheet > .001f || pauseAlpha > 0);
     }
 

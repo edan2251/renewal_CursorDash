@@ -189,18 +189,30 @@ public sealed class CircuitAmbientFlow
     public void Clear(){pulses.Clear();wait=.65;previous=-1;launched=0;resting=false;}
     public void Advance(double delta,bool running,double velocity,double interval,int limit)
         =>AdvanceShaped(delta,running,velocity,interval,limit,.20,.025);
-    public void AdvanceShaped(double delta,bool running,double velocity,double interval,int limit,double tailLength,double headWidth)
+    /// <param name="origin">When set (Flame), each highlight starts at its branch's end nearest this point, so it runs away from it.</param>
+    public void AdvanceShaped(double delta,bool running,double velocity,double interval,int limit,double tailLength,double headWidth,CircuitPathGraph.Point? origin=null)
     {
         limit=Math.Max(0,Math.Min(3,limit));if(!running||limit==0){Clear();return;}speed=Math.Max(.08,Math.Min(.6,velocity));
         tail=Math.Max(.06,Math.Min(.35,tailLength));head=Math.Max(.008,Math.Min(.06,headWidth));
         pulses.AdvanceFlow(Math.Max(0,delta),speed,tail,limit);if(delta<=0)return;
         if(resting){if(pulses.Count>0)return;resting=false;launched=0;wait=Math.Max(1.5,interval)*(.25+Next()*.40);return;}
         wait-=delta;if(wait>0||pulses.Count>=limit)return;
-        int root=(int)(Next()*graph.Roots.Length)%graph.Roots.Length;if(root==previous)root=(root+1)%graph.Roots.Length;previous=root;
-        int source=-1;for(int n=0;n<graph.Edges.Length;n++)if(graph.Edges[n].Root==root){source=n;break;}
-        if(source>=0){var edge=graph.Edges[source];var point=graph.Points[edge.A]+(graph.Points[edge.B]-graph.Points[edge.A])*.35;pulses.HitFlow(point,.00001,limit,.80+Next()*.40);}
+        SeedOn(PickRoot(),origin,limit,.80+Next()*.40);
         wait=Math.Max(1.5,interval)*(.75+Next()*.60);
         if(++launched>=limit)resting=true; // Let the small independent group finish; leave genuinely quiet time.
+    }
+    private int PickRoot(){int root=(int)(Next()*graph.Roots.Length)%graph.Roots.Length;if(root==previous)root=(root+1)%graph.Roots.Length;previous=root;return root;}
+    /// <summary>Seeds one flow on a branch: its first edge at 35%, or (with an origin) its end nearest the origin.</summary>
+    private void SeedOn(int root,CircuitPathGraph.Point? origin,int cap,double rate)
+    {
+        int source=-1;double seedT=.35,nearest=double.PositiveInfinity;
+        for(int n=0;n<graph.Edges.Length;n++){
+            var e=graph.Edges[n];if(e.Root!=root)continue;
+            if(origin==null){source=n;break;}
+            double da=(graph.Points[e.A]-origin.Value).Length,db=(graph.Points[e.B]-origin.Value).Length;
+            if(da<nearest){nearest=da;source=n;seedT=.04;}if(db<nearest){nearest=db;source=n;seedT=.96;}
+        }
+        if(source>=0){var edge=graph.Edges[source];var point=graph.Points[edge.A]+(graph.Points[edge.B]-graph.Points[edge.A])*seedT;pulses.HitFlow(point,.00001,cap,rate);}
     }
     public double Level(int edge,double t)=>pulses.FlowLevel(edge,t,speed,tail,head);
 }
@@ -218,7 +230,7 @@ public sealed class CircuitPulseField
         return Math.Max(0,Math.Min(1,front*tail*Math.Pow(1-age/seconds,.65)));
     }
     public static double DamagePriority(double level)=>CircuitPathGraph.Smooth(level/.08);
-    private sealed class Pulse {public readonly double[] Distance;public readonly int[] Branches;public bool Active,Radial;public CircuitPathGraph.Point Origin;public double Age,T,Rate=1,Reach,Life;public int Edge;public Pulse(int nodes){Distance=new double[nodes];Branches=new int[nodes];}}
+    private sealed class Pulse {public readonly double[] Distance;public readonly int[] Branches;public bool Active,Radial,Cone;public CircuitPathGraph.Point Origin;public double Age,T,Rate=1,Reach,Life,DirX,DirY,CosHalf,CosOuter;public int Edge;public Pulse(int nodes){Distance=new double[nodes];Branches=new int[nodes];}}
     private readonly CircuitPathGraph graph;private readonly Pulse[] pulses=new Pulse[8];private readonly bool[] visited;
     public int Count {get{int n=0;foreach(var p in pulses)if(p.Active)n++;return n;}}
     public CircuitPulseField(CircuitPathGraph graph){this.graph=graph;visited=new bool[graph.Points.Length];for(int i=0;i<pulses.Length;i++)pulses[i]=new Pulse(graph.Points.Length);}
@@ -231,17 +243,26 @@ public sealed class CircuitPulseField
         for(int i=0;i<cap;i++){if(!pulses[i].Active){slot=i;break;}if(pulses[i].Age>oldest){oldest=pulses[i].Age;slot=i;}}
         for(int i=cap;i<pulses.Length;i++)pulses[i].Active=false;return pulses[slot];
     }
-    public bool HitRadial(CircuitPathGraph.Point point,int cap,double speed,double width)
+    public bool HitRadial(CircuitPathGraph.Point point,int cap,double speed,double width)=>Radial(point,cap,speed,width)!=null;
+    private Pulse Radial(CircuitPathGraph.Point point,int cap,double speed,double width)
     {
-        if(double.IsNaN(point.X)||double.IsNaN(point.Y)||double.IsInfinity(point.X)||double.IsInfinity(point.Y)||double.IsNaN(speed)||double.IsInfinity(speed)||double.IsNaN(width)||double.IsInfinity(width))return false;
-        var p=Acquire(cap);p.Active=p.Radial=true;p.Age=0;p.Origin=point;p.Rate=Math.Max(.1,speed);p.T=Math.Max(.03,width);p.Reach=0;
+        if(double.IsNaN(point.X)||double.IsNaN(point.Y)||double.IsInfinity(point.X)||double.IsInfinity(point.Y)||double.IsNaN(speed)||double.IsInfinity(speed)||double.IsNaN(width)||double.IsInfinity(width))return null;
+        var p=Acquire(cap);p.Active=p.Radial=true;p.Cone=false;p.Age=0;p.Origin=point;p.Rate=Math.Max(.1,speed);p.T=Math.Max(.03,width);p.Reach=0;
         foreach(var node in graph.Points)p.Reach=Math.Max(p.Reach,(node-point).Length);
-        p.Life=(p.Reach+p.T)/p.Rate+.01;return true;
+        p.Life=(p.Reach+p.T)/p.Rate+.01;return p;
+    }
+    /// <summary>Flame zone wave (D-096): the same spatial front as HitRadial, kept inside one sector (soft .12 rad edge).</summary>
+    public bool HitCone(CircuitPathGraph.Point point,double dirX,double dirY,double halfAngle,int cap,double speed,double width)
+    {
+        double length=Math.Sqrt(dirX*dirX+dirY*dirY);if(double.IsNaN(length)||double.IsNaN(halfAngle)||length<1e-9)return false;
+        var p=Radial(point,cap,speed,width);if(p==null)return false;
+        halfAngle=Math.Max(.01,Math.Min(Math.PI*.95,halfAngle));
+        p.Cone=true;p.DirX=dirX/length;p.DirY=dirY/length;p.CosHalf=Math.Cos(halfAngle);p.CosOuter=Math.Cos(Math.Min(Math.PI,halfAngle+.12));return true;
     }
     private bool Seed(CircuitPathGraph.Point point,double radius,int cap,double rate)
     {
         double distance=graph.Nearest(point,out int edge,out double t);if(distance>Math.Max(0,radius)||edge<0)return false;
-        var p=Acquire(cap);p.Active=true;p.Radial=false;p.Age=0;p.Edge=edge;p.T=t;p.Rate=rate;p.Reach=0;Array.Clear(visited,0,visited.Length);
+        var p=Acquire(cap);p.Active=true;p.Radial=p.Cone=false;p.Age=0;p.Edge=edge;p.T=t;p.Rate=rate;p.Reach=0;Array.Clear(visited,0,visited.Length);
         for(int i=0;i<p.Distance.Length;i++){p.Distance[i]=double.PositiveInfinity;p.Branches[i]=0;}
         var seed=graph.Edges[edge];p.Distance[seed.A]=seed.Length*t;p.Distance[seed.B]=seed.Length*(1-t);
         for(int step=0;step<graph.Points.Length;step++){
@@ -266,7 +287,9 @@ public sealed class CircuitPulseField
             if(pulse.Radial){
                 var point=graph.Points[edge.A]+(graph.Points[edge.B]-graph.Points[edge.A])*t;
                 // A spatial front reaches independent routes too; the geometry/mask still clips hidden sections.
-                level=Math.Max(level,RadialLevel((point-pulse.Origin).Length,pulse.Age,pulse.Rate,pulse.T,pulse.Life*3));continue;
+                var offset=point-pulse.Origin;double distance0=offset.Length,mask=1;
+                if(pulse.Cone){double cosine=distance0<1e-9?1:(offset.X*pulse.DirX+offset.Y*pulse.DirY)/distance0;mask=CircuitPathGraph.Smooth((cosine-pulse.CosOuter)/Math.Max(1e-6,pulse.CosHalf-pulse.CosOuter));if(mask<=0)continue;}
+                level=Math.Max(level,mask*RadialLevel(distance0,pulse.Age,pulse.Rate,pulse.T,pulse.Life*3));continue;
             }
             double a=pulse.Distance[edge.A]+edge.Length*t,b=pulse.Distance[edge.B]+edge.Length*(1-t);int branches=a<=b?pulse.Branches[edge.A]:pulse.Branches[edge.B];double distance=Math.Min(a,b);
             if(pulse.Edge==edgeIndex){distance=Math.Min(distance,Math.Abs(t-pulse.T)*edge.Length);branches=0;}
@@ -277,7 +300,7 @@ public sealed class CircuitPulseField
     }
     public void AdvanceFlow(double delta,double speed,double tail,int cap)
     {
-        cap=Math.Max(0,Math.Min(3,cap));
+        cap=Math.Max(0,Math.Min(pulses.Length,cap)); // Quiet highlights pass at most 3.
         for(int i=0;i<pulses.Length;i++){var p=pulses[i];if(i>=cap){p.Active=false;continue;}if(!p.Active)continue;p.Age+=Math.Max(0,delta);if(p.Age*Math.Max(.08,speed)*p.Rate>p.Reach+tail)p.Active=false;}
     }
     public double FlowLevel(int index,double t,double speed,double tail,double head)

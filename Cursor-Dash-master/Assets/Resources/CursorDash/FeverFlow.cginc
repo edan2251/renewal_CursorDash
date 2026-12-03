@@ -26,7 +26,13 @@ float2 CDFRecallCircuitUV(float2 uv,float4 centerAspect,float4 flow){
  float2 q=float2(p.x*c-p.y*s,p.x*s+p.y*c)/max(.15,1-saturate(_RecallSettings.z)*travel);
  return centerAspect.xy+q/max(.001,centerAspect.zw);
 }
+// Mode 4 (Flame route): the dark board burns OUTWARD from the nexus with the entry's broad fronts; white survives outside.
+float CDFBurnMask(float2 uv,float4 centerAspect,float4 flow){
+ if(flow.y<=.00001)return 1;if(flow.y>=.99999)return 0;
+ float2 p=(uv-centerAspect.xy)*centerAspect.zw;return smoothstep(-.006,.006,CDFFlow(p,flow.y,flow.z));
+}
 float CDFMask(float2 uv,float4 centerAspect,float4 flow){
+ if(flow.x==4)return CDFBurnMask(uv,centerAspect,flow);
  if(flow.x<.5||flow.y<=.00001)return 0;if(flow.x==2||flow.y>=.99999)return 1;
  float2 p=(uv-centerAspect.xy)*centerAspect.zw;float field=flow.x==3?CDFExitFlow(p,flow.w,flow.z):CDFFlow(p,flow.y,flow.z);
  return 1-smoothstep(-.006,.006,field);

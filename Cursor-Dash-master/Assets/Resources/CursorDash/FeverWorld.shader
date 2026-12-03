@@ -12,6 +12,20 @@ Shader "CursorDash/FeverWorld"
    sampler2D _MainTex,_ElementsTex,_CircuitTex,_DotTex,_DynamicCircuits;
    float4 _FeverCenterAspect,_FeverFlow,_Pulses[6],_CircuitImage,_CircuitSprite,_DotU,_DotV,_DotRect,_CoreTint;
    float _CoreRadius,_CoreVisible,_Level,_Press,_HasElements,_CircuitVisible,_DotVisible,_Light,_Warp,_FlowClock,_VisualBodyScale,_BonusGain,_DynamicCircuitVisible;
+   // Flame prototype (option C): a flat segmented heat ring inside the black core, same thickness/gap as the outer gauge;
+   // the overheated nexus is flat (dark core, red HP level, red rim) and two equal-weight squares erupt around it.
+   float4 _NexusFx; // xy nexus tremble (core radii), z core scale - 1, w heat glow (ring and Flame core). Zero = neutral.
+   float _Heat,_HeatPulse,_HeatFlame;float4 _HeatSparks[6],_HeatRing,_Squares,_SquareShape; // _Clock comes from WorldImpact.cginc.
+   static const float3 FlameRed=float3(.86,.18,.11),HeatFresh=float3(1,.58,.36);
+   // One heat ramp in the background's own hue: the nexus is the hottest (light coral), square A mid red, square B deep red.
+   // They separate by brightness, not by foreign hues, so they sit in the dark-red board instead of on top of it.
+   static const float3 NexusHot=float3(.93,.44,.26),SquareA=float3(.66,.17,.10),SquareB=float3(.42,.08,.06);
+   static const float3 Scorch=float3(.42,.16,.08),BurnEdge=float3(.95,.42,.16);
+   float band(float d,float halfWidth,float aa){return 1-smoothstep(halfWidth-aa,halfWidth+aa,abs(d));}
+   float squareLine(float2 p,float angle,float halfSize,float halfWidth,float aa){
+    float c=cos(angle),s=sin(angle);float2 q=float2(c*p.x+s*p.y,-s*p.x+c*p.y);
+    return band(max(abs(q.x),abs(q.y))-halfSize,halfWidth,aa); // Flat stroke: fixed width, no glow halo.
+   }
    float circuit(float2 uv){
     float2 local=(uv-_CircuitImage.xy)/max(.0001,_CircuitImage.zw);float inside=step(0,local.x)*step(local.x,1)*step(0,local.y)*step(local.y,1);
     float4 c=tex2D(_CircuitTex,_CircuitSprite.xy+saturate(local)*_CircuitSprite.zw);return saturate(max(max(c.r,c.g),c.b)*c.a*2*_CircuitVisible*inside);
@@ -29,24 +43,56 @@ Shader "CursorDash/FeverWorld"
     float inkPulse=0;
     [unroll]for(int j=0;j<6;j++)if(_Pulses[j].w>0){float2 d=(i.uv-_Pulses[j].xy)*aspect;float r=length(d),age=_Pulses[j].z;float pressure=exp(-r*r/.00028)*pow(1-age,3);inkPulse=max(inkPulse,pressure*.10);}
     fixed4 source=tex2D(_MainTex,sampleUV); // Same bounded local displacement as the actual foreground head.
-    float radius=max(.001,_CoreRadius*_VisualBodyScale),r=length(p),aa=max(fwidth(r),.0001);float3 color=source.rgb;
+    // The nexus (core, heat ring, squares) is drawn around a trembling center; burn and exit fields keep the steady one.
+    float2 pn=p-_NexusFx.xy*_CoreRadius;
+    float radius=max(.001,_CoreRadius*_VisualBodyScale*(1+_NexusFx.z)),r=length(pn),aa=max(fwidth(r),.0001);float3 color=source.rgb;
     if(_FeverFlow.x>.5){
     float element=tex2D(_ElementsTex,boardUV).a*_HasElements;
-    float3 whiteWorld=lerp(float3(1,1,1),float3(.80,.82,.84),_FeverFlow.x==3?0:circuit(i.uv)); // PNG comparison stays static; no legacy circuit intake on exit.
+    float3 whiteWorld=lerp(float3(1,1,1),float3(.80,.82,.84),_FeverFlow.x>=3?0:circuit(i.uv)); // PNG comparison stays static; no legacy circuit intake on exit.
     if(_DynamicCircuitVisible>.5){float4 circuitUnion=tex2D(_DynamicCircuits,boardUV);whiteWorld=whiteWorld*(1-circuitUnion.a)+circuitUnion.rgb;}
     whiteWorld=lerp(whiteWorld,float3(.008,.010,.014),element);
     float body=(1-smoothstep(radius-aa,radius+aa,r))*_CoreVisible;
-    float water=lerp(-radius,radius,_Level)-_Press*radius*2*saturate(4*_Level*(1-_Level));
-    float filled=_Level>=1?1:_Level<=0?0:1-smoothstep(water-aa,water+aa,p.y);
-    float3 core=lerp(float3(.12,.13,.14),float3(.006,.008,.011),filled);
-    float waterline=(_Level>.001&&_Level<.999)?exp(-abs(p.y-water)/max(.0001,radius*.022)):0;core=lerp(core,float3(.85,.86,.87),waterline*.70);
+    // Solid black core in the fever world: no HP level or waterline (12th pass, user decision; replaces D-030's level).
+    // _Level/_Press stay declared because the C# side still sets them.
+    float3 core=float3(.006,.008,.011);
     whiteWorld=lerp(whiteWorld,core,body);whiteWorld=lerp(whiteWorld,float3(.008,.010,.014),dotRing(i.uv));
     whiteWorld*=1-min(.24,inkPulse*_BonusGain*_Light); // Bounded ink pressure, no white-on-white flashes.
     color=lerp(source.rgb,whiteWorld,mono);
     }
-    float outline=(1-smoothstep(radius*.025-aa,radius*.025+aa,abs(r-radius*.975)))*_CoreVisible;
+    float disc=(1-smoothstep(radius-aa,radius+aa,r))*_CoreVisible;
+    // Flame nexus once the board is revealed: one solid red disc.
+    float flameNexus=_HeatFlame*(1-mono)*disc;
+    float outline=(1-smoothstep(radius*.025-aa,radius*.025+aa,abs(r-radius*.975)))*_CoreVisible*(1-_HeatFlame*(1-mono));
     color=lerp(color,lerp(CDWorldLight(_CoreTint.rgb,impact.z),float3(.006,.008,.011),mono),outline);
-    if(_FeverFlow.x>.5&&_FeverFlow.x!=2){
+    color=lerp(color,lerp(NexusHot,HeatFresh,saturate(_NexusFx.w)),flameNexus);
+    // Heat ring: drawn after the monochrome mask so it is the only color inside the white fever world.
+    float ringShow=mono*disc*step(.0001,_Heat);
+    if(ringShow>.0001){
+     float turn=frac(atan2(pn.x,pn.y)/6.2831853+1),angularAA=aa/max(r,radius*.1)/6.2831853;
+     float ring=band(r-radius*_HeatRing.x,radius*_HeatRing.y,aa);
+     float fill=_Heat>=.9999?1:1-smoothstep(_Heat-angularAA,_Heat+angularAA,turn);
+     float gaps=1,slot=_HeatRing.w>.5?1/_HeatRing.w:.06;
+     if(_HeatRing.w>.5){float local=fmod(turn,slot),g=_HeatRing.z*.5;gaps=smoothstep(g-angularAA,g+angularAA,local)*(1-smoothstep(slot-g-angularAA,slot-g+angularAA,local));}
+     float fresh=smoothstep(_Heat-slot-angularAA,_Heat-slot+angularAA,turn)*_HeatPulse; // The piece that just arrived flashes briefly.
+     color=lerp(color,lerp(FlameRed,HeatFresh,max(fresh,saturate(_NexusFx.w))),ring*fill*gaps*ringShow);
+    }
+    [unroll]for(int s=0;s<6;s++)if(_HeatSparks[s].z>0){
+     float2 d=(i.uv-_HeatSparks[s].xy)*aspect;float size=radius*.13;
+     color=lerp(color,FlameRed,saturate((1-smoothstep(size*.8,size,length(d)))*_HeatSparks[s].z));
+    }
+    if(_SquareShape.z>0){
+     float lineA=squareLine(pn,_Squares.x,_CoreRadius*_SquareShape.x*_Squares.y,_CoreRadius*_SquareShape.y,aa)*saturate(_Squares.y*5);
+     float lineB=squareLine(pn,_Squares.z,_CoreRadius*_SquareShape.x*_Squares.w,_CoreRadius*_SquareShape.y,aa)*saturate(_Squares.w*5);
+     color=lerp(color,SquareB,saturate(lineB)*_SquareShape.z);
+     color=lerp(color,SquareA,saturate(lineA)*_SquareShape.z); // A drawn on top where they cross.
+    }
+    if(_FeverFlow.x==4&&_FeverFlow.y>.00001&&_FeverFlow.y<.99999){
+     // Burning paper: white scorches brown just ahead of a thin orange edge; behind it the dark board is already exposed.
+     float field=CDFFlow(p,_FeverFlow.y,_FeverFlow.z),w=max(.003,_FeverFlow.z*.010);
+     float scorch=field>0?exp(-field/(w*3.5)):0,glow=exp(-abs(field)/w);
+     color=lerp(color,Scorch,saturate(scorch*.65));color=lerp(color,BurnEdge,saturate(glow*.85*max(.35,_Light)));
+    }
+    if(_FeverFlow.x>.5&&_FeverFlow.x!=2&&_FeverFlow.x!=4){
      float field=_FeverFlow.x==3?CDFExitFlow(p,_FeverFlow.w,_FeverFlow.z):CDFFlow(p,_FeverFlow.y,_FeverFlow.z),edge=exp(-abs(field)/max(.006,_FeverFlow.z*.018));
      float gather=_FeverFlow.x==1?(smoothstep(.10,.52,_FeverFlow.w)*(1-smoothstep(.61,.67,_FeverFlow.w))):sin(saturate(_FeverFlow.w)*3.141592654);
      float compressed=exp(-dot(p,p)/max(.00001,radius*radius*.36))*gather;

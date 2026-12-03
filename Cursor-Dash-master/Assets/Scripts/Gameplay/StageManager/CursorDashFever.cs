@@ -7,6 +7,9 @@ using System.Collections.Generic;
 public sealed class CursorDashFever : MonoBehaviour
 {
     [SerializeField] private FeverSettings settings=new FeverSettings();
+    [SerializeField] private FlameCombatSettings flameSettings=new FlameCombatSettings();
+    public FlameCombatSettings FlameSettings=>flameSettings;
+    public CursorDashFlameCombat Flame {get;private set;}
     public FeverState Model {get;private set;}
     public FeverSettings Settings=>settings;
     public CursorDashVisualProfile Visuals {get;private set;}
@@ -67,18 +70,22 @@ public sealed class CursorDashFever : MonoBehaviour
     public IReadOnlyList<MeshRenderer> RecallViews=>bonus?.RecallViews;
     public int RecallingBonuses=>bonus==null?0:bonus.RecallCount;
     public FeverExitMotion Exit {get;private set;}
+    public CursorDashOverdrive Overdrive {get;private set;}
     public void SweepBonuses(PlayerCharacterController player,Vector2 start,Vector2 end)=>bonus?.Sweep(player,start,end);
     public void Initialize(StageManager owner,Image outer,TMP_Text fontSource,Text legacyScore=null)
     {
         stage=owner;Visuals=Resources.Load<CursorDashVisualProfile>("CursorDash/VisualPrototype");Model=new FeverState(settings);Model.ResetRun();
         View=gameObject.AddComponent<FeverGaugeView>();View.Initialize(owner,this,outer,fontSource);
-        rig.Bind(stage.NexusPresentation);bonus=new FeverBonusField(this,stage);
+        rig.Bind(stage.NexusPresentation);rig.HiddenWhen=()=>Model!=null&&Model.Overdriven&&Model.Current!=FeverState.Phase.Stopped; // Flame route: only the squares appear, never the dotted ring. After the round ends the ring is free again.
+        bonus=new FeverBonusField(this,stage);
         if(Camera.main!=null){World=Camera.main.gameObject.AddComponent<FeverWorldTransition>();World.hideFlags=HideFlags.DontSave;World.Initialize(this,stage);}
         Model.Transitioned+=Transition;
         if(stage.Feedback!=null)stage.Feedback.Signaled+=OnFeedback;
         gameObject.AddComponent<CursorDashLivingBackground>().Initialize(stage);
         hud=new FeverScoreHud(this,fontSource,legacyScore);projection=new FeverBackgroundScore(this,stage,fontSource);
         Circuits=gameObject.AddComponent<CursorDashCircuits>();Circuits.Initialize(stage,this);
+        Overdrive=new CursorDashOverdrive(this,stage);
+        Flame=gameObject.AddComponent<CursorDashFlameCombat>();Flame.Initialize(this,stage,flameSettings);
         var guideParent=fontSource!=null&&fontSource.canvas!=null?fontSource.canvas.transform:GameObject.Find("RemakeHUD")?.transform;
         GuideView=new CursorDashGuideView(guideParent,stage.GuidanceView); // Reuses existing HUD; never creates a camera, canvas or raycaster.
     }
@@ -112,7 +119,7 @@ public sealed class CursorDashFever : MonoBehaviour
         }
         if(stage.IsPlaying)nexusFeedbackClock+=Mathf.Max(0,Time.unscaledDeltaTime);
         Model.Paused=paused;Model.Tick(delta);
-        float step=paused||notice.Active?0:Mathf.Max(0,delta);Clock+=step;bonus?.Tick(step);projection?.Advance(step);
+        float step=paused||notice.Active?0:Mathf.Max(0,delta);Clock+=step;bonus?.Tick(step);projection?.Advance(step);Overdrive?.Advance(step);Flame?.Advance(step);
         if(Model.Gauge>previousCharge+.00001&&(Model.Current==FeverState.Phase.Normal||Model.Current==FeverState.Phase.Closing))magnet.Charge(nexusFeedbackClock);previousCharge=Model.Gauge;
         if(noticeReveal<1){noticeReveal=Mathf.MoveTowards(noticeReveal,1,step/.25f);DrawNoticePresentation();}
         AdvanceDecorations(step);
@@ -168,7 +175,7 @@ public sealed class CursorDashFever : MonoBehaviour
     public void StartRingPulse(float strength,float decay)=>rig.EntryPulse(strength,decay);
     public void ResetSpace()
     {
-        Abort();CursorDashSession.ReplayFeverNotice=false;Model.ResetRun();rig.Restore(false);Exit=null;feelGate.Reset();entryImpulse=ownsShake=false;
+        Abort();CursorDashSession.ReplayFeverNotice=false;Model.ResetRun();Overdrive?.Reset();Flame?.ResetCombat();rig.Restore(false);Exit=null;feelGate.Reset();entryImpulse=ownsShake=false;
         ContactDiagnostics=false;nexusFeedbackClock=0;magnet.Clear();previousCharge=0;projection?.ResetRound();World?.Clear();Circuits?.ResetSpace();TutorialResetProgress=-1;GuideView?.Clear();
     }
     private void Transition(FeverState.Phase before,FeverState.Phase after)
@@ -185,6 +192,7 @@ public sealed class CursorDashFever : MonoBehaviour
             rig.BeginExit(Exit);World?.Clear();
             if(ownsShake){stage.GetComponent<CameraShake>()?.Reset();ownsShake=false;}
             bonus?.BeginRecall(Exit,stage.NexusPosition,rig.RestRadius>0?rig.RestRadius:stage.NexusRadius*1.38f);
+            if(Model.Overdriven)Overdrive?.BeginReveal(); // The receding white uncovers a dark-red board from its first frame.
         }
         else if(after==FeverState.Phase.Normal||after==FeverState.Phase.Stopped){
             notice.Cancel();entryNotice=noticeQueued=false;Model.PresentationHold=false;GuideView?.ShowNotice(0);ClearNoticePresentation();
@@ -192,6 +200,8 @@ public sealed class CursorDashFever : MonoBehaviour
             stage.NodeCreator.ClearFeverDepartures();bonus?.ClearNodes();bonus?.ClearEffects();rig.Restore(before==FeverState.Phase.Exiting&&after==FeverState.Phase.Normal&&Model.LastReset!="Cancelled"&&Model.LastReset!="NexusHit");World?.Clear();
             if(ownsShake){stage.GetComponent<CameraShake>()?.Reset();ownsShake=false;}
             Exit=null;if(after==FeverState.Phase.Stopped)projection?.Clear();
+            // The last white has just cleared: fire starts at the nexus and runs out along the circuits.
+            if(after==FeverState.Phase.Normal&&before==FeverState.Phase.Exiting&&Model.Overdriven)Overdrive?.Ignite();
         }
     }
     public bool Award(Node source)=>source!=null&&Model.Kill(source.GetInstanceID(),source.ExecutionId);
@@ -200,6 +210,14 @@ public sealed class CursorDashFever : MonoBehaviour
         if(!stage.IsPlaying||Model.Current!=FeverState.Phase.Fever||source==null)return false;
         bool accepted=Model.Kill(source.GetInstanceID(),source.ExecutionId);stage.SetTimeScore(stage.scoreManager.TimeScore);return accepted;
     }
+    /// <summary>Flame score dot: one point times the current multiplier (D-096).</summary>
+    public bool AwardFlameDot()
+    {
+        if(!stage.IsPlaying||Flame==null||!Flame.Running)return false;
+        bool accepted=Model.AwardFlame(1)>0;stage.SetTimeScore(stage.scoreManager.TimeScore);return accepted;
+    }
+    /// <summary>Flame guard defense: awarded when the laser meets the tail (D-096).</summary>
+    public void AwardFlameDefense(int basePoints){if(!stage.IsPlaying)return;Model.AwardFlame(basePoints);stage.SetTimeScore(stage.scoreManager.TimeScore);}
     public void BonusFeel(Vector2 point,Vector2 incoming)
     {
         if(!CursorDashTuning.Toggle("fx.enabled",true))return;
@@ -235,5 +253,5 @@ public sealed class CursorDashFever : MonoBehaviour
     private void OnGUI()=>bonus?.DrawDiagnostics(); // After score updates and CanvasScaler layout, before rendering.
     private void OnDisable(){if(Model!=null)Abort();rig.Suspend();hud?.Restore();projection?.Clear();}
     private void OnEnable(){if(stage!=null)rig.Bind(stage.NexusPresentation);}
-    private void OnDestroy(){if(Model!=null)Model.Transitioned-=Transition;if(stage!=null&&stage.Feedback!=null)stage.Feedback.Signaled-=OnFeedback;rig.Release(false);bonus?.Dispose();projection?.Dispose();if(World!=null)Destroy(World);hud?.Dispose();GuideView?.Dispose();}
+    private void OnDestroy(){if(Model!=null)Model.Transitioned-=Transition;if(stage!=null&&stage.Feedback!=null)stage.Feedback.Signaled-=OnFeedback;rig.Release(false);Overdrive?.Dispose();bonus?.Dispose();projection?.Dispose();if(World!=null)Destroy(World);hud?.Dispose();GuideView?.Dispose();}
 }

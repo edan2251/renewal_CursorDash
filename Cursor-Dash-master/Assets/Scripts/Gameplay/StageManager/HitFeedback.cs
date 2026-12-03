@@ -29,6 +29,10 @@ public class HitFeedback : MonoBehaviour
     }
     public void Emit(string kind,Vector3 point,Vector3[] triangle=null,Color? triangleTint=null,Vector2 incoming=default)
     { EmitCore(kind,point,triangle,triangleTint,incoming,null,false,null); }
+    /// <summary>Flame score dot (D-096): the Cyberpunk circle-node kill (stop, kick, success distortion, sound and the
+    /// circuit/background reactions) without its fragments; the dot draws its own break.</summary>
+    public void EmitCircleFeel(Vector3 point,Vector2 incoming)
+    { EmitCore("circleRemove",point,null,null,incoming,null,true,"flameDot"); }
     public void EmitCircle(Vector3 point,Vector3[] shape,Vector2 incoming,GameObject sheet)
     { EmitCore("circleRemove",point,shape,null,incoming,sheet,false,"A_cursorCircle"); }
     public void EmitNexus(NexusImpactVfx.Cause cause,Vector2 point,Vector2 incoming,Color tint,float circleLife)

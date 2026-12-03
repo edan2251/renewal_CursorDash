@@ -23,6 +23,7 @@ public sealed class NexusGameboardPresentation : MonoBehaviour
     public float EntryBodyAlpha {get;set;}=1;
     public float EntryRingAlpha {get;set;}=1;
     public Camera GameboardCamera=>boardCamera;
+    private bool FlameCovered=>stage!=null&&!stage.IsDeath&&stage.Fever!=null&&stage.Fever.Overdrive!=null&&stage.Fever.Overdrive.Erupted;
     public int RenderedFrames {get;private set;}
     private static readonly string[] LayerTextures={"_Layer0Tex","_Layer1Tex","_Layer2Tex"};
     private readonly Vector3[] corners=new Vector3[4];
@@ -80,7 +81,11 @@ public sealed class NexusGameboardPresentation : MonoBehaviour
             Vector2 v=(Vector2)boardCamera.WorldToViewportPoint(MapToBoundary(corners[1],source==body))-a;
             foreach(Vector2 corner in new[]{a,a+u,a+v,a+u+v}){low=Vector2.Min(low,corner);high=Vector2.Max(high,corner);}
             rectU[i]=new Vector4(a.x,a.y,u.x,u.y);rectV[i]=new Vector4(v.x,v.y,0,0);
-            Color tint=source.color;tint.a*=FinaleAlpha*(source==body?EntryBodyAlpha:EntryRingAlpha);if(!source.gameObject.activeInHierarchy||!previousEnabled[i])tint.a=0;tints[i]=tint;
+            Color tint=source.color;tint.a*=FinaleAlpha*(source==body?EntryBodyAlpha:EntryRingAlpha);if(!source.gameObject.activeInHierarchy||!previousEnabled[i])tint.a=0;
+            // Overheated/Flame nexus: the fever pass draws a solid disc here. The Cyberpunk HP water under it would leak
+            // through the disc's soft edge (and show when the Flame heartbeat squeezes the disc), so it is not drawn.
+            if(source==body&&FlameCovered)tint.a=0;
+            tints[i]=tint;
             Sprite sprite=source.sprite;Rect uv=sprite.textureRect;Texture texture=sprite.texture;
             textureRects[i]=new Vector4(uv.x/texture.width,uv.y/texture.height,uv.width/texture.width,uv.height/texture.height);
             material.SetTexture(LayerTextures[i],texture);
