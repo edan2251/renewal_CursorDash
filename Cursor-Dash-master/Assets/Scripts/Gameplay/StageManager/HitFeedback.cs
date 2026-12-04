@@ -5,6 +5,7 @@ using UnityEngine;
 /// <summary>Owns only its own event effects. Game counts/damage are committed by StageManager first.</summary>
 public class HitFeedback : MonoBehaviour
 {
+    public const string FlameLaserBlockCause="flameLaserBlock";
     public struct EventInfo { public int sequence; public string kind,cause; public Vector3 point; public Vector2 incoming; public float gameTime,realTime;public bool confirmedDamage,protectedContact; }
     private readonly List<EventInfo> recent=new List<EventInfo>();
     private readonly List<MonoBehaviour> fragments=new List<MonoBehaviour>();
@@ -33,6 +34,12 @@ public class HitFeedback : MonoBehaviour
     /// circuit/background reactions) without its fragments; the dot draws its own break.</summary>
     public void EmitCircleFeel(Vector3 point,Vector2 incoming)
     { EmitCore("circleRemove",point,null,null,incoming,null,true,"flameDot"); }
+    public void EmitFlameLaserBlock(Vector2 point,Vector2 incoming)
+    {
+        var hex=stage.NodeCreator?.PracticeTemplate(1) as ArrowNode;
+        EmitCore("triangleBreak",point,hex?.BreakSilhouetteAt(point,incoming),null,
+            incoming,null,skipParticles:false,cause:FlameLaserBlockCause);
+    }
     public void EmitCircle(Vector3 point,Vector3[] shape,Vector2 incoming,GameObject sheet)
     { EmitCore("circleRemove",point,shape,null,incoming,sheet,false,"A_cursorCircle"); }
     public void EmitNexus(NexusImpactVfx.Cause cause,Vector2 point,Vector2 incoming,Color tint,float circleLife)
@@ -68,6 +75,32 @@ public class HitFeedback : MonoBehaviour
         stage.Fever?.World?.NexusDamaged(duration,true,contact);
     }
     public void ConfirmedNexusDamage(Vector2 point){if(CursorDashTuning.Toggle("fx.enabled",true))DamageSignal(point);}
+    private static float NodeEffectValue(string key,float fallback)
+    {
+        var definition=CursorDashTuning.Find(key);
+        return CursorDashTuning.FeedbackNumber(key,definition!=null?(float)definition.defaultValue:fallback);
+    }
+    // The Flame cross and node kills share this optical response at their own world-space origin.
+    internal void EmitNodeRipple(Vector3 point,bool circle=false)
+    {
+        string prefix=circle?"fx.circleRemove.":"fx.triangleBreak.";
+        distortion?.AddSuccess(point,NodeEffectValue(prefix+"distortion",circle?.008f:.01f),
+            NodeEffectValue(prefix+"radius",.14f),NodeEffectValue(prefix+"duration",.18f),NodeEffectValue(prefix+"recovery",2));
+    }
+    private void KickForNode(Vector2 incoming,bool circle)
+    {
+        string prefix=circle?"fx.circleRemove.":"fx.triangleBreak.";
+        float Read(string key,float fallback)=>NodeEffectValue(prefix+key,fallback);
+        shake?.Kick(incoming,Read("shake",circle?.055f:.065f)*CursorDashTuning.EffectGain("user.shake"),
+            Read("shakeDuration",.14f),Read("shakeDecay",1.8f),Read("frequency",26),Read("rebound",.35f));
+    }
+    internal void EmitFlameCursorImpact(Vector2 point,Vector2 incoming)
+    {
+        // Give the fatal contact its own first recoil frame, even during the cross launcher shake.
+        shake?.Reset();
+        KickForNode(incoming,false);
+        EmitNodeRipple(point);
+    }
     private void EmitCore(string kind,Vector3 point,Vector3[] triangle,Color? triangleTint,Vector2 incoming,GameObject sheet,bool skipParticles,string cause,bool confirmedDamage=false,bool protectedContact=false)
     {
         bool success=kind=="circleRemove"||kind=="triangleBreak";
@@ -78,22 +111,20 @@ public class HitFeedback : MonoBehaviour
         string prefix="fx."+kind+".";
         // Success effects have authoritative numeric defaults in the tool metadata. A circle now also
         // supplies a silhouette; its existence must never change the world-size default from .05 to 1.
-        float Read(string suffix,float fallback) {
-            var definition=CursorDashTuning.Find(prefix+suffix);
-            return CursorDashTuning.FeedbackNumber(prefix+suffix,success&&definition!=null?(float)definition.defaultValue:fallback);
+        float Read(string suffix,float fallback)=>success?NodeEffectValue(prefix+suffix,fallback):CursorDashTuning.FeedbackNumber(prefix+suffix,fallback);
+        stage.RequestFeedbackStop(Read("stop",kind=="hexBlock"?0:kind=="triangleBreak"?.05f:kind=="circleRemove"?.04f:.08f));
+        if(success){
+            bool circle=kind=="circleRemove";
+            KickForNode(incoming,circle);
+            EmitNodeRipple(point,circle);
+        }else{
+            float shakeAmount=Read("shake",kind=="hexBlock"?.018f:kind=="nexusDamage"?.10f:.055f)*CursorDashTuning.EffectGain("user.shake");
+            float shakeDuration=Read("shakeDuration",.14f);
+            if(kind=="nexusDamage"&&confirmedDamage)shakeDuration=stage.Fever?.Visuals==null?.24f:Mathf.Clamp(stage.Fever.Visuals.nexusDamageSeconds,.1f,.5f);
+            shake?.Viberate(shakeAmount,shakeDuration,Read("shakeDecay",1.8f));
+            if(kind!="nexusDamage"||!(confirmedDamage||protectedContact))
+                distortion?.Add(point,Read("distortion",kind=="hexBlock"?.002f:.008f),CursorDashTuning.Number(prefix+"radius",.14f),CursorDashTuning.Number(prefix+"duration",.18f));
         }
-        float stop=Read("stop",kind=="hexBlock"?0:kind=="triangleBreak"?.05f:kind=="circleRemove"?.04f:.08f);
-        stage.RequestFeedbackStop(stop);
-        float amount=Read("shake",kind=="hexBlock"?.018f:kind=="nexusDamage"?.10f:kind=="triangleBreak"?.065f:.055f);
-        float shakeAmount=amount*CursorDashTuning.EffectGain("user.shake"),shakeDuration=Read("shakeDuration",.14f),shakeDecay=Read("shakeDecay",1.8f);
-        if(kind=="nexusDamage"&&confirmedDamage)shakeDuration=stage.Fever?.Visuals==null?.24f:Mathf.Clamp(stage.Fever.Visuals.nexusDamageSeconds,.1f,.5f);
-        if(success)shake?.Kick(incoming,shakeAmount,shakeDuration,shakeDecay,
-            Read("frequency",26),Read("rebound",.35f));
-        else shake?.Viberate(shakeAmount,shakeDuration,shakeDecay);
-        float strength=Read("distortion",kind=="hexBlock"?.002f:kind=="triangleBreak"?.01f:.008f);
-        if(kind=="circleRemove")distortion?.AddSuccess(point,strength,Read("radius",.14f),Read("duration",.18f),Read("recovery",2));
-        else if(success)distortion?.AddSuccess(point,strength,Read("radius",.14f),Read("duration",.18f),Read("recovery",2));
-        else if(kind!="nexusDamage"||!(confirmedDamage||protectedContact))distortion?.Add(point,strength,CursorDashTuning.Number(prefix+"radius",.14f),CursorDashTuning.Number(prefix+"duration",.18f));
         float opacity=Read("flash",0)*CursorDashTuning.EffectGain("user.flash");
         // Red/optics came exactly once from the authoritative HP-decrease notification.
         if(!(kind=="nexusDamage"&&(confirmedDamage||protectedContact))&&opacity>0)flash?.Flash(kind=="hexBlock"?Color.yellow:Color.white,opacity,CursorDashTuning.Number(prefix+"duration",.18f));
@@ -103,7 +134,8 @@ public class HitFeedback : MonoBehaviour
         fragments.RemoveAll(f=>f==null);
         int cap=CursorDashTuning.Integer("fx.burstCap",16);
         if(!CursorDashTuning.Toggle("fx.particles",true)||fragments.Count>=cap||sourceMaterial==null)return;
-        Color color=CursorDashTuning.FeedbackColorValue(prefix+"color",triangleTint??(kind=="hexBlock"?new Color(1,.85f,.2f):kind=="nexusDamage"?new Color(.1f,.8f,1):new Color(.75f,.3f,1)));
+        Color color=cause==FlameLaserBlockCause?CursorDashFlameCombat.EmissionColor:
+            CursorDashTuning.FeedbackColorValue(prefix+"color",triangleTint??(kind=="hexBlock"?new Color(1,.85f,.2f):kind=="nexusDamage"?new Color(.1f,.8f,1):new Color(.75f,.3f,1)));
         int count=Mathf.RoundToInt(Read("count",kind=="hexBlock"?4:6));
         float size=Read("size",kind=="circleRemove"?.05f:triangle==null?.05f:1);
         var go=new GameObject("Impact "+kind){hideFlags=HideFlags.DontSave};

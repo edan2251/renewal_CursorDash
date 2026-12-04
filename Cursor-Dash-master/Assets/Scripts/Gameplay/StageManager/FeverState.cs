@@ -7,7 +7,9 @@ using System.Numerics;
 [Serializable]
 public sealed class FeverSettings
 {
-    public double chargePerKill=.125,decayGrace=4,decayPerSecond=.03;
+    // Temporary Flame playtest threshold. A normal Cyberpunk score fills the gauge.
+    public const double DefaultChargePerKill=1;
+    public double chargePerKill=DefaultChargePerKill,decayGrace=4,decayPerSecond=.03;
     public double closeSeconds=.22,enterSeconds=1.05,feverSeconds=8,exitSeconds=.95,gapRevealSeconds=.12;
     public int bonusInitial=18,bonusPerWave=6,bonusCapacity=36;
     public double bonusWaveSeconds=.85,bonusLife=2.8,bonusRadius=.205;
@@ -70,7 +72,12 @@ public sealed class FeverState
     {
         if(Current==Phase.Stopped||PresentationHold||execution==0||(kills.TryGetValue(source,out var previous)&&execution<=previous))return false;
         kills[source]=execution;BigInteger awarded=Multiplier;Points+=awarded;
-        if(Current==Phase.Normal&&!Overdriven){idle=0;Gauge=Math.Min(PracticeOnly ? .875 : 1,Gauge+FeverSettings.Safe(Settings.chargePerKill,.125,0));if(Gauge>=1&&!PracticeOnly)Transition(Phase.Closing);}
+        if(Current==Phase.Normal&&!Overdriven){
+            idle=0;
+            double charge=FeverSettings.Safe(Settings.chargePerKill,FeverSettings.DefaultChargePerKill,0);
+            Gauge=Math.Min(PracticeOnly?.875:1,Gauge+(PracticeOnly?Math.Min(.125,charge):charge));
+            if(Gauge>=1&&!PracticeOnly)Transition(Phase.Closing);
+        }
         // Confirmed policy: no recharge from kills during fever or its transitions.
         PointsAwarded?.Invoke(awarded,Points);
         return true;

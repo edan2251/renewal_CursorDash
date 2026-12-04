@@ -30,7 +30,7 @@ public sealed class CursorDashLivingBackground : MonoBehaviour
     {
         if(quad==null)return;
         float delta=stage.IsPlaying?Time.deltaTime:stage.AtmosphereActive?Time.unscaledDeltaTime:0;
-        if(stage.NormalThreatsSuppressed)hitEnergy=0;
+        if(stage.NormalThreatsSuppressed&&stage.Fever?.Flame?.Running!=true)hitEnergy=0;
         float recovery=profile==null?.38f:Mathf.Clamp(profile.backgroundHitRecovery,.08f,.6f);
         if(delta>0){clock+=delta*(1+hitEnergy*(profile==null?2.6f:Mathf.Clamp(profile.backgroundHitSpeed,0,3)));hitEnergy*=Mathf.Exp(-delta/recovery);drift*=Mathf.Exp(-delta/recovery);}
         ApplyFrame(material,profile,clock,hitEnergy,drift);
@@ -59,7 +59,8 @@ public sealed class CursorDashLivingBackground : MonoBehaviour
     }
     private void OnHit(HitFeedback.EventInfo hit)
     {
-        if(!stage.IsPlaying||stage.NormalThreatsSuppressed||!CursorDashTuning.Toggle("fx.enabled",true))return;
+        if(!stage.IsPlaying||!CursorDashTuning.Toggle("fx.enabled",true))return;
+        if(stage.NormalThreatsSuppressed&&hit.cause!=HitFeedback.FlameLaserBlockCause)return;
         if(hit.kind!="circleRemove"&&hit.kind!="triangleBreak"&&hit.kind!="nexusDamage")return;
         hitEnergy=Mathf.Max(hitEnergy,hit.kind=="nexusDamage"?1:.75f);
         Vector2 direction=hit.incoming.sqrMagnitude>.001f?hit.incoming.normalized:((Vector2)hit.point-stage.NexusPosition).normalized;

@@ -49,13 +49,12 @@ public sealed class CursorDashCircuits : MonoBehaviour
         if(restoring&&restoreStarts!=null)for(int i=0;i<restoreStarts.Length;i++)restoreStarts[i]=Mathf.Min(restoreStarts[i],clock-100);
         if(Active&&HitsEnabled&&CursorDashTuning.Toggle("fx.enabled",true))reactions.HitRadial(Local(stage.NexusPosition),V==null?4:V.circuitReactionLimit,BurstSpeed,BurstWidth);
     }
-    /// <summary>Flame zone attack (D-096): the Cyberpunk success wave, launched from the nexus and kept inside the zone.
-    /// Speed and width are world units; skipped while the Flame lines are still burning in.</summary>
-    public void FlameZoneWave(Vector2 origin,Vector2 direction,float halfAngle,float worldSpeed,float worldWidth)
+    /// <summary>Flash the existing circuits inside the four lanes while the elbows fly out.</summary>
+    public void FlameCrossWave(Vector2 origin,Vector2 axis,float halfSide,float worldSpeed,float worldWidth,float duration,float startDelay=0)
     {
         if(flameAge<0||FlameBuilding||dying||!Active||!HitsEnabled||!CursorDashTuning.Toggle("fx.enabled",true))return;
         float unit=Mathf.Max(.0001f,worldUnit);
-        reactions.HitCone(Local(origin),direction.x,direction.y,halfAngle,V==null?4:V.circuitReactionLimit,worldSpeed/unit,worldWidth/unit);
+        reactions.HitCross(Local(origin),axis.x,axis.y,halfSide/unit,V==null?4:V.circuitReactionLimit,worldSpeed/unit,worldWidth/unit,duration,startDelay);
     }
     public void BeginFlame(){flameAge=0;burstAge=-1;reactions?.Clear();ordinaryReactions?.Clear();ambient?.Clear();nexusWaveAge=-1;}
     public void ClearFlame(){flameAge=burstAge=-1;}
@@ -123,7 +122,10 @@ public sealed class CursorDashCircuits : MonoBehaviour
         if(graph==null)return;clock+=Mathf.Max(0,delta);if(flameAge>=0)flameAge+=Mathf.Max(0,delta);if(burstAge>=0)burstAge+=Mathf.Max(0,delta);
         if(!HitsEnabled||!CursorDashTuning.Toggle("fx.enabled",true)){reactions.Clear();ordinaryReactions?.Clear();nexusWaveAge=-1;}
         if(nexusWaveAge>=0&&stage.IsPlaying){nexusWaveAge+=Mathf.Max(0,Time.unscaledDeltaTime);if(nexusWaveAge>=(V==null?.80f:Value(V.circuitNexusSeconds,.80f,.3f,1.2f)))nexusWaveAge=-1;}
-        reactions.Advance(delta,V==null?1.65f:Value(V.circuitTransferSpeed,1.65f,.3f,3),V==null?.34f:Value(V.circuitHitSeconds,.34f,.08f,.6f),V==null?.40f:Value(V.circuitHitDecay,.40f,.05f,.5f),V==null?4:V.circuitReactionLimit);
+        var combat=fever.Flame;
+        bool finishingCross=combat!=null&&combat.Dying&&combat.LastCause==CursorDashFlameCombat.DeathCause.Zone;
+        if(finishingCross)reactions.SetCrossAge(combat.ZoneReleaseAge);
+        reactions.Advance(finishingCross?0:delta,V==null?1.65f:Value(V.circuitTransferSpeed,1.65f,.3f,3),V==null?.34f:Value(V.circuitHitSeconds,.34f,.08f,.6f),V==null?.40f:Value(V.circuitHitDecay,.40f,.05f,.5f),V==null?4:V.circuitReactionLimit);
         ordinaryReactions.Advance(delta,V == null ? 1.65f : V.circuitTransferSpeed,V == null ? .19f : V.circuitOrdinaryHitSeconds,.18,V == null ? 4 : V.circuitReactionLimit);
         bool flame=flameAge>=0;
         bool quiet=AmbientEnabled&&!dying&&(!flame||FlameComplete&&!FlameBuilding)&&Active&&(!stage.IsDeath||stage.Space!=null&&stage.Space.IsReturning)&&CursorDashTuning.Toggle("fx.enabled",true)&&(fever.Model.Current==FeverState.Phase.Normal||fever.Model.Current==FeverState.Phase.Fever||stage.Space!=null&&stage.Space.IsReturning);

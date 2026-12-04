@@ -148,7 +148,7 @@ public sealed class CursorDashNexusReview : EditorWindow
                     EditorGUILayout.LabelField("종료: 링 등장/흡입/안정화",exit.Appear.ToString("0.###")+" / "+exit.Absorb.ToString("0.###")+" / "+exit.Settle.ToString("0.###")+"초 = "+exit.Total.ToString("0.###"));
                     EditorGUILayout.LabelField("회수 표시 / 압축",fever.RecallingBonuses+" / "+(fever.Exit==null?0:exit.Pressure(fever.Model.Elapsed)).ToString("0.000"));
                     if(EditorGUI.EndChangeCheck()){
-                        stage.DisqualifyRecord();c.chargePerKill=FeverSettings.Safe(charge,.125,0);c.decayGrace=FeverSettings.Safe(grace,4,0);c.decayPerSecond=FeverSettings.Safe(decay,.03,0);
+                        stage.DisqualifyRecord();c.chargePerKill=FeverSettings.Safe(charge,FeverSettings.DefaultChargePerKill,0);c.decayGrace=FeverSettings.Safe(grace,4,0);c.decayPerSecond=FeverSettings.Safe(decay,.03,0);
                         c.closeSeconds=FeverSettings.Safe(close,.22,.001);c.enterSeconds=FeverSettings.Safe(enter,1.05,.001);c.feverSeconds=FeverSettings.Safe(life,8,.01);
                     }
                 }

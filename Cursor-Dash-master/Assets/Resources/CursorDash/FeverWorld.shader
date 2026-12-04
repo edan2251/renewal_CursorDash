@@ -16,6 +16,11 @@ Shader "CursorDash/FeverWorld"
    // the overheated nexus is flat (dark core, red HP level, red rim) and two equal-weight squares erupt around it.
    float4 _NexusFx; // xy nexus tremble (core radii), z core scale - 1, w heat glow (ring and Flame core). Zero = neutral.
    float _Heat,_HeatPulse,_HeatFlame;float4 _HeatSparks[6],_HeatRing,_Squares,_SquareShape; // _Clock comes from WorldImpact.cginc.
+   float4 _LaserRail; // Recoil in core radii, charged edges / 4, released fraction, warning flash.
+   float4 _FlameEmission;
+   float4 _FlameMotion; // Laser squeeze, cross release heat.
+   // x/y of the three points on a face, with mode in X.w and opacity in Y.w. Centers follow the four face normals.
+   float4 _CrossX,_CrossY,_CrossCenters,_CrossStroke,_CrossNearLag,_CrossFarLag;
    static const float3 FlameRed=float3(.86,.18,.11),HeatFresh=float3(1,.58,.36);
    // One heat ramp in the background's own hue: the nexus is the hottest (light coral), square A mid red, square B deep red.
    // They separate by brightness, not by foreign hues, so they sit in the dark-red board instead of on top of it.
@@ -25,6 +30,41 @@ Shader "CursorDash/FeverWorld"
    float squareLine(float2 p,float angle,float halfSize,float halfWidth,float aa){
     float c=cos(angle),s=sin(angle);float2 q=float2(c*p.x+s*p.y,-s*p.x+c*p.y);
     return band(max(abs(q.x),abs(q.y))-halfSize,halfWidth,aa); // Flat stroke: fixed width, no glow halo.
+   }
+   float elbowCoverage(float2 p,float2 bend,float2 ends,float2 firstNormal,float2 secondNormal,float width,float aa){
+    float2 d=p-bend;
+    float side=max(dot(d,firstNormal),dot(d,secondNormal));
+    float cap=max(ends.x-p.y,p.y-ends.y);
+    return 1-smoothstep(-aa,aa,max(abs(side)-width,cap));
+   }
+   float crossPieces(float2 p,float angle,float halfSize,float width,float aa){
+    halfSize=max(halfSize,.00001);width/=halfSize;aa/=halfSize;
+    float2 n=float2(cos(angle),sin(angle)),q=float2(dot(p,n),dot(p,float2(n.y,-n.x)))/halfSize;
+    float2 a=float2(_CrossX.x,_CrossY.x),b=float2(_CrossX.y,_CrossY.y),c=float2(_CrossX.z,_CrossY.z);
+    float2 ab=b-a,bc=c-b,ends=float2(a.y,c.y);
+    float2 firstNormal=float2(ab.y,-ab.x)*rsqrt(max(dot(ab,ab),1e-8));
+    float2 secondNormal=float2(bc.y,-bc.x)*rsqrt(max(dot(bc,bc),1e-8));
+    float bodyWidth=width*_CrossStroke.x,pad=2*bodyWidth+aa,ink=0;
+    [unroll]for(int i=0;i<4;i++){
+     float2 local=q-float2(_CrossCenters[i],0);
+     float nearLag=_CrossNearLag[i],farLag=_CrossFarLag[i];
+     if(local.x>min(a.x,c.x)-farLag-pad && local.x<b.x+pad && abs(local.y)<c.y+aa){
+      float cover=elbowCoverage(local,b,ends,firstNormal,secondNormal,bodyWidth,aa);
+      if(nearLag>0){
+       float ratio=_CrossStroke.y;
+       float echo=elbowCoverage(local+float2(nearLag,0),b*ratio,ends*ratio,firstNormal,secondNormal,bodyWidth*.78,aa);
+       cover=max(cover,.32*echo*smoothstep(0,width,nearLag));
+      }
+      if(farLag>0){
+       float ratio=_CrossStroke.z;
+       float echo=elbowCoverage(local+float2(farLag,0),b*ratio,ends*ratio,firstNormal,secondNormal,bodyWidth*.62,aa);
+       cover=max(cover,.14*echo*smoothstep(0,width,farLag));
+      }
+      ink=max(ink,cover);
+     }
+     q=float2(q.y,-q.x);
+    }
+    return ink*_CrossY.w;
    }
    float circuit(float2 uv){
     float2 local=(uv-_CircuitImage.xy)/max(.0001,_CircuitImage.zw);float inside=step(0,local.x)*step(local.x,1)*step(0,local.y)*step(local.y,1);
@@ -81,10 +121,43 @@ Shader "CursorDash/FeverWorld"
      color=lerp(color,FlameRed,saturate((1-smoothstep(size*.8,size,length(d)))*_HeatSparks[s].z));
     }
     if(_SquareShape.z>0){
-     float lineA=squareLine(pn,_Squares.x,_CoreRadius*_SquareShape.x*_Squares.y,_CoreRadius*_SquareShape.y,aa)*saturate(_Squares.y*5);
      float lineB=squareLine(pn,_Squares.z,_CoreRadius*_SquareShape.x*_Squares.w,_CoreRadius*_SquareShape.y,aa)*saturate(_Squares.w*5);
-     color=lerp(color,SquareB,saturate(lineB)*_SquareShape.z);
-     color=lerp(color,SquareA,saturate(lineA)*_SquareShape.z); // A drawn on top where they cross.
+     float halfA=_CoreRadius*_SquareShape.x*_Squares.y;
+     if(_SquareShape.w>.5){
+      if(_CrossX.w<.5)color=lerp(color,SquareB,saturate(lineB)*_SquareShape.z);
+      float bearing=_Squares.x+.7853981634;
+      float2 axis=float2(cos(bearing),sin(bearing)),side=float2(-axis.y,axis.x);
+      float2 local=p+axis*(_LaserRail.x*_CoreRadius);
+      float corner=1.4142135624*halfA;
+      // Invert the charge squeeze about the firing corner. The muzzle and sight stay joined.
+      float2 stretch=float2(1-.11*_FlameMotion.x,1+.065*_FlameMotion.x);
+      float2 q=float2(corner+(dot(local,axis)-corner)/stretch.x,dot(local,side)/stretch.y);
+      float dist=(abs(q.x)+abs(q.y)-corner)/length(1/stretch);
+      float width=_CoreRadius*_SquareShape.y;
+      // Fill the two rear edges on separate beats, then the two front edges. Both paths drain toward the muzzle.
+      float span=max(.00001,2*corner),u=saturate(.5+q.x/span),soft=max(.001,aa/span);
+      float lower=step(q.y,0),front=step(.5,u);
+      float edgeU=(2*front+lower+saturate(2*u-front))*.25;
+      float charge=_LaserRail.y,spent=_LaserRail.z;
+      float filled=charge<=0?0:charge>=1?1:1-smoothstep(charge-soft*.5,charge+soft*.5,edgeU);
+      float remaining=spent<=0?1:spent>=1?0:smoothstep(spent-soft,spent+soft,u);
+      // Both the red base and the charged stroke leave through the muzzle.
+      float railOpacity=remaining*saturate(_Squares.y*5)*_SquareShape.z;
+      float railMask=band(dist,width,aa)*railOpacity;
+      float3 energy=lerp(_FlameEmission.rgb,float3(1,1,1),.16*_LaserRail.w);
+      color=lerp(color,lerp(float3(.94,.24,.20),energy,filled),railMask);
+      if(_CrossX.w>.5){
+       float mask=_CrossX.w>2.5?crossPieces(p,_Squares.z,_CoreRadius*_SquareShape.x*_Squares.w,_CoreRadius*_SquareShape.y,aa):lineB;
+       float heat=_FlameMotion.y;
+       float3 hot=lerp(SquareB,float3(1,.84,.60),saturate(heat*3));
+       float3 crossInk=lerp(hot,_FlameEmission.rgb,smoothstep(.24,1,heat));
+       color=lerp(color,crossInk,mask*_SquareShape.z*(1-railMask*filled));
+      }
+     }else{
+      float lineA=squareLine(pn,_Squares.x,halfA,_CoreRadius*_SquareShape.y,aa)*saturate(_Squares.y*5);
+      color=lerp(color,SquareB,saturate(lineB)*_SquareShape.z);
+      color=lerp(color,SquareA,saturate(lineA)*_SquareShape.z);
+     }
     }
     if(_FeverFlow.x==4&&_FeverFlow.y>.00001&&_FeverFlow.y<.99999){
      // Burning paper: white scorches brown just ahead of a thin orange edge; behind it the dark board is already exposed.

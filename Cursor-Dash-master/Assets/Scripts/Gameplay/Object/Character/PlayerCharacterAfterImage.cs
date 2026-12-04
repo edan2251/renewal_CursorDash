@@ -257,6 +257,42 @@ public class PlayerCharacterAfterImage : MonoBehaviour
         return blocked;
     }
 
+    // A tracking laser can meet the head and the ribbon in the same frame. Return the first
+    // entry into the retained ribbon's width, so it can be compared with the head box entry.
+    public bool TryBlockDirectBeam(Vector2 start,Vector2 tip,float radius,out float along)
+        =>TryBlockDirectBeam(start,tip,radius,out along,out _,out _);
+
+    public bool TryBlockDirectBeam(Vector2 start,Vector2 tip,float radius,out float along,out Vector2 surface,out Vector2 tangent)
+    {
+        along=1;surface=tip;tangent=Vector2.up;
+        if(visualPath==null||recordedCount==0)return false;
+        DrawMovementPath(transform.position,Time.time);
+        bool hit=false;
+        for(int i=1;i<visualCount;i++){
+            Vector2 a=visualPath[i-1],b=visualPath[i],axis=b-a;
+            float length=axis.magnitude;
+            if(length<=.00001f)continue;
+            axis/=length;
+            Vector2 normal=new Vector2(-axis.y,axis.x),center=(a+b)*.5f;
+            if(FeverContactMath.Sweep(Vector2.Dot(start-center,axis),Vector2.Dot(start-center,normal),
+                Vector2.Dot(tip-center,axis),Vector2.Dot(tip-center,normal),length*.5f,0,
+                Mathf.Max(0,radius)+segmentWidth*.5f,out double entry)){
+                if(hit&&entry>=along)continue;
+                hit=true;along=(float)entry;
+                Vector2 beamCenter=Vector2.Lerp(start,tip,along);
+                Vector2 ribbonCenter=a+axis*Mathf.Clamp(Vector2.Dot(beamCenter-a,axis),0,length);
+                Vector2 outward=beamCenter-ribbonCenter;
+                if(outward.sqrMagnitude<.000001f)outward=Vector2.Dot(normal,tip-start)>0?-normal:normal;
+                outward.Normalize();
+                surface=ribbonCenter+outward*(segmentWidth*.5f);
+                tangent=new Vector2(-outward.y,outward.x);
+                if(Vector2.Dot(tangent,axis)<0)tangent=-tangent;
+                if(along<=0)break;
+            }
+        }
+        return hit;
+    }
+
     public static bool IsSegmentAlive(bool active, float created, float now, float duration)
         => active && duration > 0f && now >= created && now - created < duration;
 

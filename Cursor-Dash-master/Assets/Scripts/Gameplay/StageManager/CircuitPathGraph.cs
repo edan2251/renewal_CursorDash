@@ -230,7 +230,7 @@ public sealed class CircuitPulseField
         return Math.Max(0,Math.Min(1,front*tail*Math.Pow(1-age/seconds,.65)));
     }
     public static double DamagePriority(double level)=>CircuitPathGraph.Smooth(level/.08);
-    private sealed class Pulse {public readonly double[] Distance;public readonly int[] Branches;public bool Active,Radial,Cone;public CircuitPathGraph.Point Origin;public double Age,T,Rate=1,Reach,Life,DirX,DirY,CosHalf,CosOuter;public int Edge;public Pulse(int nodes){Distance=new double[nodes];Branches=new int[nodes];}}
+    private sealed class Pulse {public readonly double[] Distance;public readonly int[] Branches;public bool Active,Radial,Cone;public CircuitPathGraph.Point Origin;public double Age,T,Rate=1,Reach,Life,DirX,DirY,CosHalf,CosOuter,CrossHalfSide;public int Edge;public Pulse(int nodes){Distance=new double[nodes];Branches=new int[nodes];}}
     private readonly CircuitPathGraph graph;private readonly Pulse[] pulses=new Pulse[8];private readonly bool[] visited;
     public int Count {get{int n=0;foreach(var p in pulses)if(p.Active)n++;return n;}}
     public CircuitPulseField(CircuitPathGraph graph){this.graph=graph;visited=new bool[graph.Points.Length];for(int i=0;i<pulses.Length;i++)pulses[i]=new Pulse(graph.Points.Length);}
@@ -247,7 +247,7 @@ public sealed class CircuitPulseField
     private Pulse Radial(CircuitPathGraph.Point point,int cap,double speed,double width)
     {
         if(double.IsNaN(point.X)||double.IsNaN(point.Y)||double.IsInfinity(point.X)||double.IsInfinity(point.Y)||double.IsNaN(speed)||double.IsInfinity(speed)||double.IsNaN(width)||double.IsInfinity(width))return null;
-        var p=Acquire(cap);p.Active=p.Radial=true;p.Cone=false;p.Age=0;p.Origin=point;p.Rate=Math.Max(.1,speed);p.T=Math.Max(.03,width);p.Reach=0;
+        var p=Acquire(cap);p.Active=p.Radial=true;p.Cone=false;p.CrossHalfSide=0;p.Age=0;p.Origin=point;p.Rate=Math.Max(.1,speed);p.T=Math.Max(.03,width);p.Reach=0;
         foreach(var node in graph.Points)p.Reach=Math.Max(p.Reach,(node-point).Length);
         p.Life=(p.Reach+p.T)/p.Rate+.01;return p;
     }
@@ -258,6 +258,15 @@ public sealed class CircuitPulseField
         var p=Radial(point,cap,speed,width);if(p==null)return false;
         halfAngle=Math.Max(.01,Math.Min(Math.PI*.95,halfAngle));
         p.Cone=true;p.DirX=dirX/length;p.DirY=dirY/length;p.CosHalf=Math.Cos(halfAngle);p.CosOuter=Math.Cos(Math.Min(Math.PI,halfAngle+.12));return true;
+    }
+    public bool HitCross(CircuitPathGraph.Point point,double dirX,double dirY,double halfSide,int cap,double speed,double width,double hold,double startDelay=0)
+    {
+        double length=Math.Sqrt(dirX*dirX+dirY*dirY);
+        if(!(length>0&&halfSide>0&&hold>0))return false;
+        var p=Radial(point,cap,speed,width);if(p==null)return false;
+        // Circuits advance after combat in the same frame. Count only the time after the release beat.
+        p.Age=-Math.Max(0,startDelay);
+        p.DirX=dirX/length;p.DirY=dirY/length;p.CrossHalfSide=halfSide;p.Life=Math.Min(p.Life,hold);return true;
     }
     private bool Seed(CircuitPathGraph.Point point,double radius,int cap,double rate)
     {
@@ -275,6 +284,12 @@ public sealed class CircuitPulseField
         foreach(double value in p.Distance)if(!double.IsInfinity(value))p.Reach=Math.Max(p.Reach,value);
         return true;
     }
+    public void SetCrossAge(double age)
+    {
+        foreach(var p in pulses)if(p.Active&&p.Radial&&p.CrossHalfSide>0){
+            p.Age=age;p.Active=age<p.Life;
+        }
+    }
     public void Advance(double delta,double speed,double seconds,double decay,int cap)
     {
         cap=Math.Max(1,Math.Min(8,cap));double lifetime=Math.Max(.05,seconds)+Math.Max(.05,decay)*3/Math.Max(.1,speed);
@@ -288,6 +303,13 @@ public sealed class CircuitPulseField
                 var point=graph.Points[edge.A]+(graph.Points[edge.B]-graph.Points[edge.A])*t;
                 // A spatial front reaches independent routes too; the geometry/mask still clips hidden sections.
                 var offset=point-pulse.Origin;double distance0=offset.Length,mask=1;
+                if(pulse.CrossHalfSide>0){
+                    double x=Math.Abs(offset.X*pulse.DirX+offset.Y*pulse.DirY),y=Math.Abs(offset.Y*pulse.DirX-offset.X*pulse.DirY);
+                    double across=Math.Min(x,y),along=Math.Max(x,y);
+                    if(across>=pulse.CrossHalfSide||along<pulse.CrossHalfSide)continue;
+                    distance0=along-pulse.CrossHalfSide;
+                    mask=CircuitPathGraph.Smooth((pulse.CrossHalfSide-across)/(pulse.CrossHalfSide*.15));
+                }
                 if(pulse.Cone){double cosine=distance0<1e-9?1:(offset.X*pulse.DirX+offset.Y*pulse.DirY)/distance0;mask=CircuitPathGraph.Smooth((cosine-pulse.CosOuter)/Math.Max(1e-6,pulse.CosHalf-pulse.CosOuter));if(mask<=0)continue;}
                 level=Math.Max(level,mask*RadialLevel(distance0,pulse.Age,pulse.Rate,pulse.T,pulse.Life*3));continue;
             }

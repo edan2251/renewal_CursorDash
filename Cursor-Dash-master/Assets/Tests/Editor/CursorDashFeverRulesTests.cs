@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace CursorDashTests
 {
@@ -13,11 +14,208 @@ namespace CursorDashTests
         private static object Call(object m,string method,params object[] args)=>m.GetType().GetMethod(method).Invoke(m,args);
         private static object Get(object m,string name)=>m.GetType().GetProperty(name).GetValue(m);
         private static void Cycle(object m){Call(m,"FillForReview");Call(m,"Tick",100d);}
-        [Test] public void KillTokenAwardsOncePerExecutionAndNoMoveBasedCharge()
+
+        [TestCase(3f)]
+        [TestCase(9f)]
+        [TestCase(24f)]
+        public void FlameCrossOnlyHitsTheFloorAheadOfTheFlyingPieces(float reach)
         {
-            var m=New();Assert.IsTrue((bool)Call(m,"Kill",42,1ul));Assert.IsFalse((bool)Call(m,"Kill",42,1ul));
+            var type=Runtime("FlameCrossFront");var sweep=type.GetMethod("Sweep");
+            bool Hits(Vector2 a,Vector2 b,float start,float end,out float along){
+                object[] args={a,b,start,end,reach,.04f,0f};
+                bool hit=(bool)sweep.Invoke(null,args);along=(float)args[6];return hit;
+            }
+            Vector2 far=new Vector2(reach-.15f,0);
+            Assert.IsFalse(Hits(far,far,-.02f,-.001f,out _));
+            Assert.IsTrue(Hits(far,far,0,0,out _));
+            Assert.IsTrue(Hits(far+Vector2.up*2,far-Vector2.up*2,.010f,.018f,out float entry));
+            Assert.That(entry,Is.InRange(.25f,.30f));
+            foreach(float age in new[]{.002f,.013f,.031f,.053f,.079f}){
+                object front=type.GetMethod("At").Invoke(null,new object[]{age,reach});
+                var low=(Vector2)type.GetField("Low").GetValue(front);
+                var bend=(Vector2)type.GetField("Bend").GetValue(front);
+                var high=(Vector2)type.GetField("High").GetValue(front);
+                foreach(Vector2 edge in new[]{Vector2.Lerp(low,bend,.65f),bend,Vector2.Lerp(bend,high,.55f)}){
+                    Vector2 behind=edge-Vector2.right*.09f,ahead=edge+Vector2.right*.11f;
+                    Assert.IsFalse(Hits(behind,behind,age,age,out _),"Cleared floor or echo inflicted damage");
+                    if(ahead.x<reach-.04f)Assert.IsTrue(Hits(ahead,ahead,age,age,out _),"Remaining floor failed to hit");
+                }
+            }
+            Assert.IsFalse(Hits(Vector2.right*1.24f+Vector2.up*2,Vector2.right*1.24f-Vector2.up*2,.060f,.121f,out _));
+            Assert.IsFalse(Hits(far,far,.125f,.14f,out _));
+        }
+
+        [TestCase(.12f,.03f)]
+        [TestCase(.48f,.12f)]
+        [TestCase(.83f,.12f)]
+        public void FlameCrossUnrollsTheFaintFloorBeforeCharging(float beat,float spread)
+        {
+            var lengths=Runtime("FlameCrossPose").GetMethod("WarningLengths");
+            float warning=5*beat;
+            void Check(float age,float floor,float charge){
+                object[] args={age,warning,0f,0f};
+                lengths.Invoke(null,args);
+                Assert.That((float)args[2],Is.EqualTo(floor).Within(.0001f));
+                Assert.That((float)args[3],Is.EqualTo(charge).Within(.0001f));
+            }
+            Check(0,0,0);
+            Check(spread*.5f,.75f,0);
+            Check(spread,1,0);
+            Check((spread+warning)*.5f,1,.5f);
+            Check(warning,1,1);
+            Check(warning+beat,1,1);
+        }
+
+        [TestCase(.12f)] [TestCase(.48f)] [TestCase(.83f)]
+        public void FlameCrossRevealsStillThenTakesAtMostTwoShortTurnsAndLocks(float beat)
+        {
+            var turn=Runtime("OverdriveSquareMotion").GetMethod("CrossWarningAngle");
+            bool one=false,two=false;
+            for(int sequence=0;sequence<16;sequence++){
+                float entry=.37f+sequence*.07f;
+                float At(float beats)=>(float)turn.Invoke(null,new object[]{entry,sequence,beats*beat,beat});
+                for(int t=0;t<=16;t++)Assert.AreEqual(entry,At(t/8f));
+                float first=At(2.5f),last=At(3.5f);
+                Assert.Greater(Mathf.Abs(first-entry),.2f);
+                Assert.AreEqual(first,At(2.99f));
+                if(Mathf.Abs(last-first)>.2f)two=true;else{one=true;Assert.AreEqual(first,last);}
+                for(int t=16;t<=24;t++)Assert.AreEqual(last,At(t/4f));
+            }
+            Assert.IsTrue(one&&two);
+        }
+
+        [Test] public void FlameCrossFoldsAndShrinksTogetherUntilTheRelease()
+        {
+            var type=Runtime("FlameCrossPose");
+            float Ring(float t)=>(float)type.GetMethod("ClosedScale").Invoke(null,new object[]{t,.48f});
+            Assert.That(Ring(.05f),Is.EqualTo(1.0966f).Within(.001f));
+            Assert.That(Ring(.29f),Is.InRange(1.04f,1.07f));
+            Assert.Greater(Ring(1.01f),Ring(.53f));
+            float previous=1.001f,previousFold=-1;
+            for(int ms=-120;ms<=0;ms+=5){
+                object pose=type.GetMethod("At").Invoke(null,new object[]{ms*.001f,.48f});
+                var x=(Vector4)Get(pose,"StrokeX");var y=(Vector4)Get(pose,"StrokeY");
+                float h=y.z,fold=(1-h)/.24f,center=(float)Call(pose,"Center",7f);
+                Assert.Less(h,previous);Assert.Greater(fold,previousFold);
+                Assert.That(y.x,Is.EqualTo(-h).Within(.0001f));
+                Assert.That(y.y,Is.EqualTo(-.60f*h).Within(.0001f));
+                Assert.That(center+x.y,Is.EqualTo(h*(1+.25f*fold)).Within(.0001f));
+                Assert.That(x.y,Is.EqualTo(.50f*h*fold).Within(.0001f));
+                if(ms==0){
+                    Assert.That(h,Is.EqualTo(.76f).Within(.0001f));
+                    Vector2 shortArm=new Vector2(x.x-x.y,y.x-y.y),longArm=new Vector2(x.z-x.y,y.z-y.y);
+                    Assert.That(Vector2.Dot(shortArm.normalized,longArm.normalized),Is.EqualTo(0).Within(.0001f));
+                    Assert.That(longArm.magnitude/shortArm.magnitude,Is.EqualTo(2).Within(.0001f));
+                    Assert.That((float)Get(pose,"StrokeScale"),Is.EqualTo(1.30f).Within(.0001f));
+                }
+                previous=h;previousFold=fold;
+            }
+            object shot=type.GetMethod("At").Invoke(null,new object[]{.015f,.48f});
+            Assert.Greater((float)Call(shot,"Center",7f),2f);
+            object full=type.GetMethod("At").Invoke(null,new object[]{.025f,.48f});
+            Assert.That((float)Get(full,"HalfSpan"),Is.EqualTo(1f).Within(.0001f));
+            object gone=type.GetMethod("At").Invoke(null,new object[]{.125f,.48f});
+            Assert.AreEqual(0f,((Vector4)Get(gone,"StrokeY")).w);
+        }
+
+        [Test] public void FlameAmberReplaysFirstEntranceFromTheExactEndOfTheWipe()
+        {
+            var type=Runtime("CursorDashOverdrive");
+            object overdrive=Activator.CreateInstance(type,new object[]{null,null});
+            const BindingFlags hidden=BindingFlags.Instance|BindingFlags.NonPublic;
+            var clock=type.GetField("burstAge",hidden);
+            type.GetField("respasm",hidden).SetValue(overdrive,true);
+            type.GetField("respasmB",hidden).SetValue(overdrive,127f);
+            const float wipeEnd=8f,frameOverrun=1f/32f;
+            clock.SetValue(overdrive,wipeEnd+frameOverrun);
+            Call(overdrive,"ReformAmber",frameOverrun);
+            var entrance=Runtime("OverdriveSquareMotion").GetMethods().Single(m=>m.Name=="Evaluate"&&m.GetParameters().Length==4);
+            for(int ms=0;ms<=1000;ms+=5){
+                float now=wipeEnd+ms*.001f;clock.SetValue(overdrive,now);
+                object[] actual={0f,0f},expected={now-wipeEnd,1,0f,0f};
+                type.GetMethod("FreeAmberPose",hidden).Invoke(overdrive,actual);entrance.Invoke(null,expected);
+                Assert.That((float)actual[0],Is.EqualTo((float)expected[2]).Within(.0001f));
+                Assert.That((float)actual[1],Is.EqualTo((float)expected[3]).Within(.0001f));
+                if(ms<775||ms>785)Assert.AreEqual(ms<780,(bool)Get(overdrive,"AmberEntering"));
+            }
+        }
+
+        [Test] public void FlameLaserSightFlashesThroughChargeAndDoublesOnTheFiringBeat()
+        {
+            var pulse=Runtime("FlameCombatMath").GetMethod("LaserWarningPulse");
+            float At(float beat)=>(float)pulse.Invoke(null,new object[]{beat/5f});
+            foreach(float peak in new[]{0,1,2,3,4,4.5f,5})Assert.Greater(At(peak),.95f);
+            foreach(float dip in new[]{.5f,1.5f,2.5f,3.5f,4.25f,4.75f})Assert.Less(At(dip),.08f);
+        }
+
+        [Test] public void FlameLaserSqueezeFollowsEachEdgeAndSettlesBeforeTheShot()
+        {
+            var kick=Runtime("FlameCombatMath").GetMethod("LaserChargeKick");
+            float At(float beats)=>(float)kick.Invoke(null,new object[]{beats/5f});
+            Assert.AreEqual(0f,At(.9f));
+            float lastPeak=0;
+            for(int edge=0;edge<4;edge++){
+                float beat=2f+edge;
+                Assert.AreEqual(0f,At(beat-.24f));
+                float peak=At(beat-.1f);
+                Assert.Greater(peak,lastPeak);
+                Assert.Greater(peak,.69f+.1f*edge);
+                Assert.Less(At(beat),.001f);
+                lastPeak=peak;
+            }
+            Assert.Less(At(5f),.006f);
+        }
+
+        [Test]
+        public void FlameRailChargesOneEdgeAtATimeAndHoldsBetweenBeats()
+        {
+            var charge=Runtime("FlameCombatMath").GetMethod("LaserRailCharge");
+            float At(float beat)=>(float)charge.Invoke(null,new object[]{beat/5});
+            for(int i=0;i<4;i++){
+                float before=i*.25f,after=(i+1)*.25f;
+                Assert.AreEqual(before,At(i+1.05f));
+                Assert.AreEqual(before,At(i+1.79f));
+                Assert.That(At(i+1.90f),Is.EqualTo(before+.25f*.875f).Within(.00001f));
+                Assert.That(At(i+1.99f),Is.GreaterThan(before).And.LessThan(after));
+                Assert.AreEqual(after,At(i+2));
+            }
+            Assert.Less(At(4.9999f),1);
+            Assert.AreEqual(1,At(5));
+        }
+
+        [TestCase(.12f)]
+        [TestCase(1.8f)]
+        [TestCase(6f)]
+        public void FlameLaserReachesAnyDistanceInOneHexFlight(float distance)
+        {
+            var reach=Runtime("FlameCombatMath").GetMethod("LaserReach");
+            float At(float setback,float progress)=>(float)reach.Invoke(null,new object[]{distance,setback,progress});
+            Assert.That(At(0,.5f),Is.EqualTo(distance*.5f).Within(.00001));
+            Assert.AreEqual(distance,At(.22f,1));
+            Assert.AreEqual(distance,At(0,2));
+            Assert.That(At(.22f,.2f),Is.EqualTo(Math.Min(.22f,distance)*.8f+distance*.2f).Within(.00001));
+        }
+
+        [Test] public void FlameLaserOnlyBlocksWhenTheTailIsInFrontOfTheHead()
+        {
+            var first=Runtime("FlameCombatMath").GetMethod("TailFirst");
+            bool Blocks(bool tail,float tailAt,bool head,float headAt)=>(bool)first.Invoke(null,new object[]{tail,tailAt,head,headAt});
+            Assert.IsTrue(Blocks(true,.25f,true,.8f));
+            Assert.IsTrue(Blocks(true,.499999f,true,.5f));
+            Assert.IsTrue(Blocks(true,1f,false,1f));
+            Assert.IsFalse(Blocks(true,.8f,true,.25f));
+            Assert.IsFalse(Blocks(true,.5f,true,.5f));
+            Assert.IsFalse(Blocks(false,0f,true,.2f));
+        }
+
+        [Test] public void FirstCyberpunkScoreStartsFeverAndKillTokensAwardOnce()
+        {
+            var m=New();Assert.IsTrue((bool)Call(m,"Kill",42,1ul));
+            Assert.AreEqual("1",Get(m,"PointsText"));Assert.AreEqual("Closing",Get(m,"Current").ToString());
+            Assert.IsFalse((bool)Call(m,"Kill",42,1ul));
             Assert.IsTrue((bool)Call(m,"Kill",42,2ul));Assert.IsFalse((bool)Call(m,"Kill",42,1ul));
-            Assert.AreEqual("2",Get(m,"PointsText"));Assert.AreEqual(.25d,Get(m,"Gauge"));Call(m,"Tick",2d);Assert.AreEqual(.25d,Get(m,"Gauge"));
+            Assert.AreEqual("2",Get(m,"PointsText"));Assert.AreEqual(1d,Get(m,"Gauge"));
+            Call(m,"Tick",1.27d);Assert.AreEqual("Fever",Get(m,"Current").ToString());
         }
         [Test] public void ExitCompletionChangesMultiplierOnceAndCapsAtFour()
         {
@@ -47,7 +245,8 @@ namespace CursorDashTests
         }
         [Test] public void NaturalDecayToZeroRetainsMultiplier()
         {
-            var m=New();Cycle(m);Call(m,"Kill",8,1ul);Call(m,"Tick",4d);Assert.AreEqual(.125d,Get(m,"Gauge"));
+            var m=New();var settings=m.GetType().GetField("Settings").GetValue(m);settings.GetType().GetField("chargePerKill").SetValue(settings,.125d);
+            Cycle(m);Call(m,"Kill",8,1ul);Call(m,"Tick",4d);Assert.AreEqual(.125d,Get(m,"Gauge"));
             Call(m,"Tick",10d);Assert.AreEqual(0d,Get(m,"Gauge"));Assert.AreEqual(2,Get(m,"Multiplier"));
         }
         [Test] public void PauseAndCancelOrRoundEndNeverCompleteFever()

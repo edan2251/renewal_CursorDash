@@ -20,6 +20,7 @@ public class PlayerCharacterController : Singleton<PlayerCharacterController>
     private Vector2 minimum;
     private Vector2 maximum;
     [SerializeField] private SpriteRenderer cursorVisual;
+    internal SpriteRenderer CursorVisual=>cursorVisual;
     private Color initialVisualColor;
     private float sourceVisualScale;private Vector2 sourceColliderSize;
     private Vector3 sourceVisualPose;

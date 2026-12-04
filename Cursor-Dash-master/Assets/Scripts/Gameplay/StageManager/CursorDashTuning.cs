@@ -312,6 +312,7 @@ public static class CursorDashTuning
         Find("hex.prepare").label="회전 없음 · 3박 환산 기준시간";
         Find("hex.prepare").description="기준 링이 둘 다 없거나 정지했을 때만 사용합니다. 1박=이 시간/3입니다. 발사 시점을 바꾸면 실제 발사까지의 초도 그만큼 달라집니다.";
     }
+    public static float HexFlightSeconds=>(float)DoubleNumber("hex.attack",HexRotationTimeline.DefaultFlightSeconds);
     public static HexRotationTimeline HexTimeline(bool consume=false)
     {
         double V(string key)=>consume?DoubleNumber(key,(double)Find(key).defaultValue):(double)Requested(key);

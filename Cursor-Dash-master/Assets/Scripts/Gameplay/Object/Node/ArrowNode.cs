@@ -3,6 +3,8 @@ using UnityEngine;
 /// <summary>Ring-driven charge, six-vertex morph and piston artwork. Existing beam collision and flight clocks remain authoritative.</summary>
 public class ArrowNode : Node
 {
+    public const float DefaultBeamAfterglow=.06f;
+    private const float FiredBodyScale=.92f;
     [SerializeField,HideInInspector] private float chargeBeatRiseSeconds=.18f; // Historic serialized value, retained for user data.
     [SerializeField,HideInInspector] private float chargeBeatSettleSeconds=.14f; // Historical seconds; stages now own beat lengths.
     [Header("Rotation timeline — tune in the existing developer tool")]
@@ -16,7 +18,7 @@ public class ArrowNode : Node
     [SerializeField,Min(0)] private float preFireDuration=.025f;
     [SerializeField,Range(0,.2f)] private float preFireRecoilRatio=.08f;
     [SerializeField,Min(.02f)] private float firingRecoilDuration=.08f;
-    [SerializeField,Min(0)] private float beamAfterglowDuration=.06f;
+    [SerializeField,Min(0)] private float beamAfterglowDuration=DefaultBeamAfterglow;
     [SerializeField,Min(.001f)] private float reflectionDuration=.06f;
     [SerializeField,Min(.05f)] private float destroyDuration=1.333f;
     [SerializeField,Min(.1f)] private float triangleRadius=.8f;
@@ -58,6 +60,23 @@ public class ArrowNode : Node
     public float TimelineStepDegrees {get;private set;}
     public int TimelineEventsHandled {get;private set;}
     public float FlightSeconds=>attack;
+    public Color ConfiguredBodyColor=>CursorDashTuning.ColorValue("hex.color",triangleColor);
+    // Shape of this authored node at full morph, placed with its outlet at a different impact.
+    public Vector3[] BreakSilhouetteAt(Vector2 contact,Vector2 forward)
+    {
+        Vector2 localScale=node!=null?(Vector2)initialNodeScale:(Vector2)transform.GetChild(0).localScale;
+        Vector2 scale=Vector2.Scale(localScale,transform.lossyScale)*FiredBodyScale;
+        var polygon=NodeFlatGraphic.Hexagon(CursorDashTuning.Number("hex.radius",triangleRadius),
+            CursorDashTuning.Number("visual.hexShortEdge",.18f));
+        forward=forward.sqrMagnitude>.00001f?forward.normalized:Vector2.right;
+        Vector2 outlet=(polygon[0]+polygon[1])*.5f,side=new Vector2(-forward.y,forward.x);
+        var points=new Vector3[polygon.Length];
+        for(int i=0;i<points.Length;i++){
+            Vector2 p=Vector2.Scale(polygon[i]-outlet,scale);
+            points[i]=contact+forward*p.x+side*p.y;
+        }
+        return points;
+    }
     public float DisplayedCharge=>ChargeVisual;
     public Rotator ConfiguredReference {
         get {var first=oneRotator!=null?oneRotator:transform.Find("Node/Outside 1")?.GetComponent<Rotator>();var second=twoRotator!=null?twoRotator:transform.Find("Node/Outside 2")?.GetComponent<Rotator>();
@@ -146,7 +165,7 @@ public class ArrowNode : Node
         SpawnedAt=Time.time;TimelineReference=chargeSource==null?"회전 없음 · hex.prepare/3 대체박자":chargeSource.name;
         TimelineStepDegrees=chargeSource==null?0:chargeSource.StepDegrees;
         morph=(float)(Timeline.MorphLength*BeatSeconds);
-        attack=(float)CursorDashTuning.DoubleNumber("hex.attack",HexRotationTimeline.DefaultFlightSeconds);
+        attack=CursorDashTuning.HexFlightSeconds;
         returnTime=CursorDashTuning.Number("hex.return",reflectionDuration);
         resolve=CursorDashTuning.Number("hex.destroy",destroyDuration);
         radius=CursorDashTuning.Number("hex.radius",triangleRadius);
@@ -160,7 +179,7 @@ public class ArrowNode : Node
         activeRecoil=Mathf.Max(.02f,firingRecoilDuration);activeAfterglow=Mathf.Max(0,beamAfterglowDuration);
         beamArrived=recoiling=false;fireElapsed=afterglowElapsed=0;
         MorphStartedAt=WarningCompletedAt=FiredAt=BlockedAt=NexusReachedAt=-1;
-        bodyColor=CursorDashTuning.ColorValue("hex.color",triangleColor);
+        bodyColor=ConfiguredBodyColor;
         beamColor=CursorDashTuning.ColorValue("hex.beamColor",bodyColor);
         returnColor=CursorDashTuning.ColorValue("hex.returnColor",bodyColor);
         node.SetActive(true);spriteRenderer.color=Color.clear;animator.enabled=false;circleCollider.enabled=false;
@@ -237,7 +256,7 @@ public class ArrowNode : Node
     {
         if(preFiring){AdvancePreFire(stage);return;}
         float t=Mathf.SmoothStep(0,1,Mathf.Clamp01(warningElapsed/morph));
-        node.transform.localScale=initialNodeScale*Mathf.Lerp(1,.92f,t);
+        node.transform.localScale=initialNodeScale*Mathf.Lerp(1,FiredBodyScale,t);
         outsideOne.localScale=initialOutsideOneScale*(1-t);outsideTwo.localScale=initialOutsideTwoScale*(1-t);
         outsideOne.localRotation=warningOneRotation*Quaternion.Euler(0,0,150*t);
         outsideTwo.localRotation=warningTwoRotation*Quaternion.Euler(0,0,-150*t);
