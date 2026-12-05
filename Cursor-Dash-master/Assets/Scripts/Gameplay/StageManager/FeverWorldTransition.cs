@@ -135,10 +135,14 @@ public sealed class FeverWorldTransition : MonoBehaviour
             else material.SetTexture("_ElementsTex",Texture2D.blackTexture);
             material.SetFloat("_HasElements",active?1:0);
             Vector2 edge=board.WorldToViewportPoint(stage.NexusPosition+Vector2.right*stage.NexusRadius);
-            material.SetFloat("_CoreRadius",Mathf.Max(.001f,Mathf.Abs(edge.x-centerAspect.x)*centerAspect.z));material.SetFloat("_CoreVisible",stage.IsDeath?0:stage.NexusPresentation==null?1:stage.NexusPresentation.FinaleAlpha*stage.NexusPresentation.EntryBodyAlpha);
+            bool showCore=fever.Flame!=null&&fever.Flame.Dying?fever.Flame.DeathCoreVisible:!stage.IsDeath;
+            material.SetFloat("_CoreRadius",Mathf.Max(.001f,Mathf.Abs(edge.x-centerAspect.x)*centerAspect.z));material.SetFloat("_CoreVisible",!showCore?0:stage.NexusPresentation==null?1:stage.NexusPresentation.FinaleAlpha*stage.NexusPresentation.EntryBodyAlpha);
             material.SetFloat("_VisualBodyScale",(float)FeverFlowMath.BodyScale(fever.Model.Current,fever.Model.Progress,fever.Visuals==null?.115:fever.Visuals.feverGatherCompression)*fever.MagneticBody*(stage.NexusPresentation==null?1:stage.NexusPresentation.FinaleScale*stage.NexusPresentation.EntryBodyScale));
             material.SetFloat("_Level",stage.Energy.DisplayedLevel);material.SetFloat("_Press",stage.Energy.SurfacePress);
-            material.SetColor("_CoreTint",Color.Lerp(Color.Lerp(fever.TutorialInk,CursorDashTuning.ColorValue("nexus.color",new Color(.04f,.7f,.9f)),fever.TutorialPower),new Color(.86f,.18f,.11f),fever.Overdrive!=null?fever.Overdrive.CoreTintWeight:0)); // Flame death: back to the Cyberpunk tint once burnt.
+            Color cyber=CursorDashTuning.ColorValue("nexus.color",new Color(.04f,.7f,.9f));
+            Color coreTint=Color.Lerp(fever.TutorialInk,cyber,fever.TutorialPower);
+            if(fever.Overdrive!=null&&fever.Overdrive.Erupted)coreTint=new Color(.86f,.18f,.11f);
+            material.SetColor("_CoreTint",coreTint);
             if(fever.Overdrive!=null)fever.Overdrive.Apply(material,board);else{material.SetFloat("_Heat",0);material.SetFloat("_HeatPulse",0);material.SetFloat("_HeatFlame",0);material.SetVector("_SquareShape",Vector4.zero);material.SetVector("_NexusFx",Vector4.zero);}
             bool fx=CursorDashTuning.Toggle("fx.enabled",true);material.SetFloat("_Light",fx&&PlayerPrefs.GetString("OnFlash","true")=="true"?CursorDashTuning.EffectGain("user.flash"):0);material.SetFloat("_Warp",fx?CursorDashTuning.EffectGain("user.distortion"):0);
             material.SetFloat("_FlowClock",fever.Clock);material.SetFloat("_Clock",Time.unscaledTime);material.SetVector("_Aspect",new Vector4(centerAspect.z,centerAspect.w,0,0));SetDotted();SetCircuit();

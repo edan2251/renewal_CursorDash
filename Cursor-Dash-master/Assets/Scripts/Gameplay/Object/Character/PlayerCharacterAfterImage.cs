@@ -33,6 +33,10 @@ public class PlayerCharacterAfterImage : MonoBehaviour
     private Color lastColor;
     private Vector3 entryLast;private bool entryHasPoint;
     private Vector3[] visualPath,lastVisualPath;private int recordedCount,visualCount,cachedVisualCount;private float visualLength;
+    private int lastDisplayFrame=-1;
+    private float displayedFadeLength,displayedHalfWidth;
+    private PlayerCharacterController player;
+    private readonly CursorRearGuard rearGuard=new CursorRearGuard();
     public int Capacity=>segments==null?0:segments.Length;
     public int VisualCapacity=>visualSegments==null?0:visualSegments.Length;
     public LineRenderer DisplayRenderer=>ribbon;
@@ -60,6 +64,7 @@ public class PlayerCharacterAfterImage : MonoBehaviour
     private void Awake()
     {
         if(Demonstration==null)instance = this;
+        player=GetComponent<PlayerCharacterController>();
         visual = GetComponent<TrailRenderer>();
         sourceLifetime=lifetime;sourceSample=sampleInterval;sourceWidth=segmentWidth;sourceDistance=minimumDistance;
         ApplyTuning();
@@ -138,10 +143,11 @@ public class PlayerCharacterAfterImage : MonoBehaviour
         if(ribbon!=null)ribbon.startWidth=ribbon.endWidth=width;
         var gradient=new Gradient();
         gradient.SetKeys(new[]{new GradientColorKey(color,0),new GradientColorKey(color,1)},
-            new[]{new GradientAlphaKey(alpha*color.a,0),new GradientAlphaKey(tail*color.a,fade==0?.5f:fade==1?.65f:.3f),new GradientAlphaKey(0,1)});
+            new[]{new GradientAlphaKey(alpha*color.a,0),new GradientAlphaKey(tail*color.a,FadeStart(fade)),new GradientAlphaKey(0,1)});
         visual.colorGradient=gradient;
         if(ribbon!=null)ribbon.colorGradient=gradient;
     }
+    private static float FadeStart(int fade)=>fade==0?.5f:fade==1?.65f:.3f;
 
     private void LateUpdate()
     {
@@ -205,9 +211,8 @@ public class PlayerCharacterAfterImage : MonoBehaviour
         DrawMovementPath(head,Time.time);
     }
 
-    private void DrawMovementPath(Vector2 head,float now)
+    private void BuildMovementPath(Vector2 head,float now)
     {
-        if(ribbon==null||visualPath==null)return;
         visualCount=1;visualLength=0;visualPath[0]=head;float floor=RestVisualLength;
         for(int i=0;i<recordedCount;i++){
             VisualSegment segment=visualSegments[(visualNext-1-i+visualSegments.Length)%visualSegments.Length];
@@ -217,6 +222,15 @@ public class PlayerCharacterAfterImage : MonoBehaviour
             remaining=live&&Demonstration==null?float.PositiveInfinity:Mathf.Max(0,floor-visualLength);
             if(!AppendVisualPoint(segment.start,remaining))break;
         }
+    }
+
+    private void DrawMovementPath(Vector2 head,float now)
+    {
+        if(ribbon==null||visualPath==null)return;
+        BuildMovementPath(head,now);
+        lastDisplayFrame=Time.frameCount;
+        displayedFadeLength=visualLength*(1-FadeStart(lastFade));
+        displayedHalfWidth=.5f*ribbon.endWidth;
         // LineRenderer starts at the head: full alpha at zero, then the original fading tail.
         bool changed=cachedVisualCount!=visualCount||ribbon.positionCount!=visualCount;
         for(int i=0;!changed&&i<visualCount;i++)changed=(lastVisualPath[i]-visualPath[i]).sqrMagnitude>.0000000001f;
@@ -237,60 +251,50 @@ public class PlayerCharacterAfterImage : MonoBehaviour
 
     public bool TryBlockBeam(Vector2 start, Vector2 tip, float radius, out Vector2 contact)
     {
-        contact = tip;
-        if (visualPath == null || recordedCount == 0) return false;
-        // Arrow.Update can run before our LateUpdate. Rebuild the shared path using the
-        // current head/clock so rendering and defense cannot use different retained tails.
-        DrawMovementPath(transform.position,Time.time);
-        bool blocked = false;
-        float earliest = 1f;
-        float width = Mathf.Max(0f, radius) + segmentWidth * 0.5f;
-        for (int i=1;i<visualCount;i++)
-        {
-            float alongBeam;
-            float distance = DistanceBetweenSegments(start, tip, visualPath[i-1], visualPath[i], out alongBeam);
-            if (distance > width || (blocked && alongBeam > earliest)) continue;
-            earliest = alongBeam;
-            contact = Vector2.Lerp(start, tip, alongBeam);
-            blocked = true;
-        }
+        bool blocked=TryGetLaserBlock(start,tip,radius,out var closest,out _);
+        contact=blocked?closest.surface:tip;
         return blocked;
     }
 
-    // A tracking laser can meet the head and the ribbon in the same frame. Return the first
-    // entry into the retained ribbon's width, so it can be compared with the head box entry.
     public bool TryBlockDirectBeam(Vector2 start,Vector2 tip,float radius,out float along)
         =>TryBlockDirectBeam(start,tip,radius,out along,out _,out _);
 
     public bool TryBlockDirectBeam(Vector2 start,Vector2 tip,float radius,out float along,out Vector2 surface,out Vector2 tangent)
     {
-        along=1;surface=tip;tangent=Vector2.up;
-        if(visualPath==null||recordedCount==0)return false;
-        DrawMovementPath(transform.position,Time.time);
-        bool hit=false;
-        for(int i=1;i<visualCount;i++){
-            Vector2 a=visualPath[i-1],b=visualPath[i],axis=b-a;
-            float length=axis.magnitude;
-            if(length<=.00001f)continue;
-            axis/=length;
-            Vector2 normal=new Vector2(-axis.y,axis.x),center=(a+b)*.5f;
-            if(FeverContactMath.Sweep(Vector2.Dot(start-center,axis),Vector2.Dot(start-center,normal),
-                Vector2.Dot(tip-center,axis),Vector2.Dot(tip-center,normal),length*.5f,0,
-                Mathf.Max(0,radius)+segmentWidth*.5f,out double entry)){
-                if(hit&&entry>=along)continue;
-                hit=true;along=(float)entry;
-                Vector2 beamCenter=Vector2.Lerp(start,tip,along);
-                Vector2 ribbonCenter=a+axis*Mathf.Clamp(Vector2.Dot(beamCenter-a,axis),0,length);
-                Vector2 outward=beamCenter-ribbonCenter;
-                if(outward.sqrMagnitude<.000001f)outward=Vector2.Dot(normal,tip-start)>0?-normal:normal;
-                outward.Normalize();
-                surface=ribbonCenter+outward*(segmentWidth*.5f);
-                tangent=new Vector2(-outward.y,outward.x);
-                if(Vector2.Dot(tangent,axis)<0)tangent=-tangent;
-                if(along<=0)break;
+        bool hit=TryGetLaserBlock(start,tip,radius,out var closest,out _);
+        along=hit?closest.along:1;
+        surface=hit?closest.surface:tip;
+        tangent=hit?closest.tangent:Vector2.up;
+        return hit;
+    }
+
+    internal bool TryGetLaserBlock(Vector2 start,Vector2 end,float radius,out CursorLaserContact closest,out bool rearFacesBeam)
+    {
+        radius=Mathf.Max(0,radius);
+        rearFacesBeam=rearGuard.TryHit(player!=null?player.CursorVisual:null,start,end,radius,out closest);
+        if(!rearFacesBeam)closest=default;
+        if(visualPath==null||recordedCount==0||ribbon==null)return closest.hit;
+
+        // Use the current head even when the shot runs before LateUpdate.
+        BuildMovementPath(transform.position,Time.time);
+        float halfWidth=.5f*Mathf.Max(segmentWidth,ribbon.startWidth);
+        for(int i=1;i<visualCount;i++)
+            closest.Consider(start,end,visualPath[i-1],visualPath[i],radius,halfWidth);
+
+        // An expiring sample can shorten the trail before the player sees the new frame.
+        // Include exactly the fading end of the last displayed ribbon for this contact.
+        if(lastDisplayFrame>=0 && Time.frameCount-lastDisplayFrame<=1){
+            float remaining=displayedFadeLength;
+            for(int i=cachedVisualCount-1;i>0&&remaining>0;i--){
+                Vector2 tip=lastVisualPath[i],towardHead=(Vector2)lastVisualPath[i-1]-tip;
+                float length=towardHead.magnitude;
+                if(length<.00001f)continue;
+                Vector2 inner=tip+towardHead*Mathf.Min(1,remaining/length);
+                closest.Consider(start,end,inner,tip,radius,Mathf.Max(segmentWidth*.5f,displayedHalfWidth));
+                remaining-=length;
             }
         }
-        return hit;
+        return closest.hit;
     }
 
     public static bool IsSegmentAlive(bool active, float created, float now, float duration)
@@ -340,6 +344,7 @@ public class PlayerCharacterAfterImage : MonoBehaviour
         next = 0;
         visualNext=0;
         recordedCount=visualCount=cachedVisualCount=0;visualLength=0;
+        lastDisplayFrame=-1;displayedFadeLength=0;
         sampleElapsed = 0f;
         previousPosition = transform.position;
     }

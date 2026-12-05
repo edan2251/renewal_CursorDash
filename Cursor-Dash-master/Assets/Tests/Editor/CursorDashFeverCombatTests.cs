@@ -307,6 +307,7 @@ namespace CursorDashTests
 
         [TestCase(0f)]
         [TestCase(37f)]
+        [TestCase(82f)]
         public void FlameLaserSqueezesAboutItsMuzzleAndSpendsTheWholeChargedRing(float degrees)
         {
             if(SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)Assert.Ignore("GPU required.");
@@ -326,9 +327,9 @@ namespace CursorDashTests
                 mat.SetVector("_Squares",new Vector4(angle-Mathf.PI*.25f,1,0,0));
                 mat.SetVector("_SquareShape",new Vector4(halfSquare,halfStroke,1,1));
                 mat.SetColor("_FlameEmission",new Color32(132,233,234,255));
-                void Render(float kick,float charge,float spent){
+                void Render(float kick,float charge,float spent,float flash=0){
                     mat.SetVector("_FlameMotion",new Vector4(kick,0,0,0));
-                    mat.SetVector("_LaserRail",new Vector4(0,charge,spent,0));
+                    mat.SetVector("_LaserRail",new Vector4(0,charge,spent,flash));
                     Graphics.Blit(Texture2D.blackTexture,target,mat);
                     RenderTexture.active=target;
                     pixels.ReadPixels(new Rect(0,0,size,size),0,0);
@@ -357,11 +358,142 @@ namespace CursorDashTests
                 Assert.IsTrue(Aqua(At(muzzle)),"Charge moved the firing corner");
                 Assert.IsTrue(Aqua(At(-muzzle*.78f)),"Rear corner did not squeeze toward the muzzle");
                 Assert.Less(At(-muzzle).maxColorComponent,.12f,"The unsqueezed rear frame remained visible");
+
+                var math=System.AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("FlameCombatMath")).First(t=>t!=null);
+                float Cue(string name,float beat)=>(float)math.GetMethod(name).Invoke(null,new object[]{beat/4});
+                float corner=2*midEdge;
+                for(int edge=0;edge<4;edge++){
+                    float finish=edge==3?4f:1.5f+edge,duration=edge<2?.5f:.3125f;
+                    Vector2 sideCorner=(edge%2==0?side:-side)*corner;
+                    Vector2 from=edge<2?-muzzle:sideCorner,to=edge<2?sideCorner:muzzle;
+                    foreach(float fraction in new[]{.25f,.5f,.75f}){
+                        float beat=finish-(1-fraction)*duration,kick=Cue("LaserChargeKick",beat);
+                        Render(kick,Cue("LaserRailCharge",beat),0,Cue("LaserWarningPulse",beat));
+                        Vector2 Position(float position){
+                            Vector2 p=Vector2.Lerp(from,to,position);
+                            float x=corner+(Vector2.Dot(p,forward)-corner)*(1-.11f*kick);
+                            float y=Vector2.Dot(p,side)*(1+.065f*kick);
+                            return forward*x+side*y;
+                        }
+                        Vector2 tangent=(Position(1)-Position(0)).normalized,normal=new Vector2(-tangent.y,tangent.x);
+                        foreach(float across in new[]{-.72f,0,.72f}){
+                            Vector2 boundary=Position(fraction)+normal*(across*radius*halfStroke);
+                            Assert.IsTrue(Aqua(At(boundary-tangent*.006f)),$"Fill lagged on side {edge} at {fraction}, across {across}");
+                            var ahead=At(boundary+tangent*.006f);
+                            Assert.IsTrue(ahead.r>.8f&&ahead.g<.35f,$"Fill led on side {edge} at {fraction}, across {across}");
+                        }
+                    }
+                }
             }finally{
                 RenderTexture.active=previous;
                 RenderTexture.ReleaseTemporary(target);
                 Object.DestroyImmediate(pixels);
                 Object.DestroyImmediate(mat);
+            }
+        }
+
+        [TestCase(.82f, .12f, -.10f)]
+        [TestCase(1.12f, -.08f, .13f)]
+        public void FlameCoreKeepsItsWarmColorDuringRailChargeAndDischarge(float bodyScale, float shiftX, float shiftY)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) Assert.Ignore("GPU required.");
+            var shader = Resources.Load<Shader>("CursorDash/FeverWorld");
+            Assert.IsNotNull(shader);
+            var material = new Material(shader);
+            const int size = 384;
+            const float radius = .16f, aspect = 1.25f, pulse = .08f;
+            var target = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            var pixels = new Texture2D(size, size, TextureFormat.RGBA32, false, true);
+            var previous = RenderTexture.active;
+            try
+            {
+                material.SetVector("_FeverCenterAspect", new Vector4(.46f, .52f, aspect, 1));
+                material.SetVector("_NexusFx", new Vector4(shiftX, shiftY, pulse, 0));
+                material.SetFloat("_HeatFlame", 1);
+                material.SetFloat("_CoreVisible", 1);
+                material.SetFloat("_CoreRadius", radius);
+                material.SetFloat("_VisualBodyScale", bodyScale);
+                material.SetColor("_FlameEmission", new Color32(132, 233, 234, 255));
+                material.SetVector("_SquareShape", new Vector4(1.34f, .13f, 1, 1));
+                material.SetVector("_Squares", new Vector4(.3f, 1, 0, 0));
+                void Render(float charge, float spent)
+                {
+                    material.SetVector("_LaserRail", new Vector4(0, charge, spent, 1));
+                    material.SetVector("_FlameMotion", new Vector4(.8f, 0, 0, 0));
+                    Graphics.Blit(Texture2D.blackTexture, target, material);
+                    RenderTexture.active = target;
+                    pixels.ReadPixels(new Rect(0, 0, size, size), 0, 0);
+                }
+                Vector2 center = new Vector2(.46f + shiftX * radius / aspect, .52f + shiftY * radius);
+                Color Sample(Vector2 direction, float fraction)
+                {
+                    Vector2 offset = direction * (radius * bodyScale * (1 + pulse) * fraction);
+                    var uv = center + new Vector2(offset.x / aspect, offset.y);
+                    return pixels.GetPixel((int)(uv.x * size), (int)(uv.y * size));
+                }
+                Render(0, 0);
+                var ember = Sample(Vector2.zero, 0);
+                Assert.Greater(ember.r - ember.b, .35f);
+                foreach (var phase in new[] { new Vector2(.25f, 0), new Vector2(.75f, 0), new Vector2(1, 0), new Vector2(1, .5f) })
+                {
+                    Render(phase.x, phase.y);
+                    Assert.AreEqual(ember, Sample(Vector2.zero, 0));
+                    foreach (var direction in new[] { Vector2.right, Vector2.up, Vector2.left, Vector2.down })
+                        Assert.AreEqual(ember, Sample(direction, .80f));
+                }
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(pixels);
+                Object.DestroyImmediate(material);
+            }
+        }
+
+        [TestCase(0f, 1)]
+        [TestCase(37f, 0)]
+        public void FlameSquaresPassBehindASolidOrangeCoreWhileItIsSqueezed(float degrees, int combat)
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) Assert.Ignore("GPU required.");
+            const int size = 256;
+            const float radius = .20f;
+            var mat = new Material(Resources.Load<Shader>("CursorDash/FeverWorld"));
+            var target = RenderTexture.GetTemporary(size,size,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear);
+            var pixels = new Texture2D(size,size,TextureFormat.RGBA32,false,true);
+            var previous = RenderTexture.active;
+            try {
+                mat.SetVector("_FeverCenterAspect",new Vector4(.5f,.5f,1,1));
+                mat.SetFloat("_CoreRadius",radius); mat.SetFloat("_CoreVisible",1); mat.SetFloat("_VisualBodyScale",1);
+                mat.SetColor("_CoreTint",new Color(.04f,.70f,.90f));
+                mat.SetVector("_SquareShape",new Vector4(1.34f,.13f,1,combat));
+                mat.SetFloat("_HeatFlame",1);
+                Color32[] Frame(float bodyScale, float ringScale) {
+                    mat.SetVector("_Squares",new Vector4(degrees*Mathf.Deg2Rad,ringScale,(degrees+42)*Mathf.Deg2Rad,ringScale));
+                    mat.SetVector("_NexusFx",new Vector4(0,0,bodyScale-1,0));
+                    Graphics.Blit(Texture2D.blackTexture,target,mat); RenderTexture.active=target;
+                    pixels.ReadPixels(new Rect(0,0,size,size),0,0);
+                    return pixels.GetPixels32();
+                }
+                int center=size/2*size+size/2;
+                Color32 orange=Frame(1,1)[center];
+                Assert.Greater(orange.r,orange.g+65);
+                Assert.Greater(orange.g,orange.b+25);
+                foreach(var pose in new[]{new Vector2(1,1),new Vector2(.95f,.68f),new Vector2(.87f,0)}) {
+                    var frame=Frame(pose.x,pose.y);
+                    int visibleRing=0;
+                    for(int y=0;y<size;y++)for(int x=0;x<size;x++) {
+                        Color32 ink=frame[y*size+x];
+                        float r=new Vector2((x+.5f)/size-.5f,(y+.5f)/size-.5f).magnitude/radius;
+                        if(r<pose.x-.04f&&!ink.Equals(orange))Assert.Fail($"The core lost its orange fill at {x},{y}.");
+                        if(r>pose.x+.04f&&ink.r>50&&ink.b<ink.r)visibleRing++;
+                    }
+                    if(pose.y>0)Assert.Greater(visibleRing,20);
+                    else Assert.Zero(visibleRing,"The open space outside the pressed core must clear when the ring goes behind it.");
+                }
+            } finally {
+                RenderTexture.active=previous; RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(pixels); Object.DestroyImmediate(mat);
             }
         }
 

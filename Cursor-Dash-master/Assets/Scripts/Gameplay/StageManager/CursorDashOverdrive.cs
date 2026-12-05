@@ -37,9 +37,12 @@ public sealed class CursorDashOverdrive
     public float FlameSeconds=>flameAge;
     public int Arrived=>arrived;
     public FlameEmbers Embers=>embers;
+    internal FlameEmbers CursorSparks {get;}
 
     /// <summary>Heat ring center as a fraction of the core radius; squares' half size likewise.</summary>
     public const float RingRadius=.64f,SquareHalfSize=1.34f;
+    internal static readonly Color CoreColor=new Color(.93f,.44f,.26f);
+    internal static readonly Color HotCoreColor=new Color(1f,.58f,.36f);
     /// <summary>Above this many collections the ring is one continuous arc instead of separate pieces.</summary>
     public const int MaxSegments=12;
     /// <summary>Gauge stroke width relative to the nexus radius (gauge radius ratio x gauge thickness).</summary>
@@ -92,17 +95,25 @@ public sealed class CursorDashOverdrive
     public void Thump(float strength){thumpAge=0;thumpGain=Mathf.Clamp01(strength);}
     /// <summary>Seconds since the Flame death started (-1 = none). Squares spasm, shrink and are sucked into the core.</summary>
     public float DeathAge=-1;
-    private float deathHold=.18f,deathSuckEnd=.80f,deathBaseA,deathBaseB;
-    /// <summary>1 = Flame red core; eases to 0 once the death burn has crossed the nexus (Cyberpunk color returns).</summary>
-    public float CoreFlame=1;
-    public float CoreTintWeight=>Erupted?CoreFlame:0;
+    private float deathHold,deathSuckEnd,deathBaseA,deathBaseB;
+    private Vector4 deathStartPose;
+    private float DeathProgress=>Mathf.InverseLerp(deathHold,deathSuckEnd,DeathAge);
+    private float PressedScale=>(1+deathStartPose.z)*(1-NexusImpactVfx.FinalCompression);
+    internal float FractureRadius {
+        get {
+            var view=stage.NexusPresentation;
+            return stage.NexusRadius*PressedScale*(view==null?1:view.EntryBodyScale*view.FinaleScale);
+        }
+    }
     public bool DeathBurnActive {get;private set;}
     public Vector2 DeathBurnCenter {get;private set;}
     public float DeathBurnRadius {get;private set;}
     public bool DeathBurned(Vector2 world)=>DeathBurnActive&&FlameCombatMath.Burned(world,DeathBurnCenter,DeathBurnRadius);
     public void BeginDeath(float hold,float suckEnd)
     {
-        DeathAge=0;deathHold=Mathf.Max(0,hold);deathSuckEnd=Mathf.Max(deathHold+.05f,suckEnd);
+        CursorSparks.Clear();
+        deathStartPose=NexusMotion().Shader;
+        DeathAge=0;deathHold=hold;deathSuckEnd=suckEnd;
         deathBaseA=float.IsNaN(LastSquareA)?0:LastSquareA*Mathf.Rad2Deg;deathBaseB=float.IsNaN(LastSquareB)?45:LastSquareB*Mathf.Rad2Deg;
         if(Attacking)deathBaseB=fever.Flame.ZoneRingAngle*Mathf.Rad2Deg;
         if(fever.Flame!=null&&fever.Flame.HasLaserHeading)deathBaseA=fever.Flame.LaserAngle*Mathf.Rad2Deg-45;
@@ -113,17 +124,32 @@ public sealed class CursorDashOverdrive
     public void Extinguish()
     {
         BackgroundWeight=0;squaresAge=flameAge=burstAge=beatAge=chargeAge=-1;respasm=false;displayed=pulse=0;arrived=0;sparkFrom.Clear();sparkAge.Clear();
-        Attacking=false;amberEntryStart=float.NaN;DeathAge=-1;CoreFlame=1;DeathBurnActive=false;DeathBurnRadius=0;thumpAge=-1;
-        fever.Circuits?.ClearFlame();embers.Clear();
+        Attacking=false;amberEntryStart=float.NaN;DeathAge=-1;DeathBurnActive=false;DeathBurnRadius=0;thumpAge=-1;
+        fever.Circuits?.ClearFlame();embers.Clear();CursorSparks.Clear();
     }
-    private void DeathSquares(out float a1,out float s1,out float a2,out float s2)
+    private static float ClosingRingScale(float progress)
     {
-        float t=Mathf.Max(0,DeathAge-deathHold),u=Mathf.Clamp01(t/(deathSuckEnd-deathHold));
+        float snap=Mathf.Clamp01((progress-.8f)/.2f);
+        return progress<.8f?Mathf.Lerp(1,.62f,Mathf.SmoothStep(0,1,progress/.8f)):.62f*(1-snap*snap);
+    }
+    private Vector4 PressedCorePose(float ringScale,float halfStroke)
+    {
+        float initial=1+deathStartPose.z;
+        // Compression starts at the first inner face contact and ends when the last outer corner slips behind the disc.
+        float firstContact=initial+halfStroke;
+        float lastCorner=PressedScale/Mathf.Sqrt(2)-halfStroke;
+        float pressure=Mathf.SmoothStep(0,1,Mathf.InverseLerp(firstContact,lastCorner,SquareHalfSize*ringScale));
+        Vector4 pose=deathStartPose*(1-pressure);
+        pose.z=Mathf.Lerp(initial,PressedScale,pressure)-1;
+        return pose;
+    }
+    private void DeathSquares(float scale,out float a1,out float s1,out float a2,out float s2)
+    {
+        float t=Mathf.Max(0,DeathAge-deathHold),u=DeathProgress;
         // Accelerating convulsion from the angles on screen; the last fifth is a sharp suck into the core.
         float clock=t*(1+2.5f*t);
         OverdriveSquareMotion.Evaluate(clock,0,deathBaseA,false,out a1,out _);OverdriveSquareMotion.Evaluate(clock,1,deathBaseB,false,out a2,out _);
         float jitter=Mathf.Lerp(3,12,u)*Mathf.Deg2Rad*(1-u);a1+=jitter*Mathf.Sin(t*67.3f);a2+=jitter*Mathf.Sin(t*59.1f+1.7f);
-        float q=Mathf.Clamp01((u-.8f)/.2f);float scale=u<.8f?Mathf.Lerp(1,.62f,Mathf.SmoothStep(0,1,u/.8f)):.62f*(1-q*q);
         s1=s2=scale;
     }
     private float GapDegrees=>stage.NexusView==null?4:stage.NexusView.GaugeGapDegrees;
@@ -131,6 +157,7 @@ public sealed class CursorDashOverdrive
     public CursorDashOverdrive(CursorDashFever owner,StageManager game)
     {
         fever=owner;stage=game;embers=new FlameEmbers(game,owner);
+        CursorSparks=new FlameEmbers(game,useCursorClock:true);
     }
     public void Collected(Vector2 origin)
     {
@@ -223,10 +250,10 @@ public sealed class CursorDashOverdrive
     public void Reset()
     {
         sparkFrom.Clear();sparkAge.Clear();arrived=0;displayed=pulse=0;beatAge=squaresAge=flameAge=burstAge=chargeAge=-1;respasm=false;BackgroundWeight=0;
-        LastSquareA=LastSquareB=amberEntryStart=float.NaN;Attacking=false;thumpAge=-1;DeathAge=-1;CoreFlame=1;DeathBurnActive=false;DeathBurnRadius=0;
-        fever.Circuits?.ClearFlame();embers.Clear();
+        LastSquareA=LastSquareB=amberEntryStart=float.NaN;Attacking=false;thumpAge=-1;DeathAge=-1;DeathBurnActive=false;DeathBurnRadius=0;
+        fever.Circuits?.ClearFlame();embers.Clear();CursorSparks.Clear();
     }
-    public void Dispose()=>embers.Dispose();
+    public void Dispose(){embers.Dispose();CursorSparks.Dispose();}
 
     private struct NexusFx {public Vector4 Shader;public float SquareJitter,SquareScale,Clock;}
     /// <summary>Charge tremble and Flame heartbeat. Pure functions of the overdrive clocks, so pause freezes them.</summary>
@@ -264,7 +291,12 @@ public sealed class CursorDashOverdrive
         var m=fever.Model;bool show=m!=null&&!stage.IsDeath&&m.Current!=FeverState.Phase.Stopped;var fx=NexusMotion();
         material.SetFloat("_Heat",show?displayed:0);
         material.SetFloat("_HeatPulse",show?pulse:0);
-        material.SetFloat("_HeatFlame",show&&squaresAge>=0?CoreFlame:0);
+        bool deathCore=fever.Flame!=null&&fever.Flame.DeathCoreVisible;
+        bool hotCore=deathCore||(show&&squaresAge>=0&&DeathAge<0);
+        material.SetFloat("_HeatFlame",hotCore?1:0);
+        material.SetVector("_FlameCoreColor",CoreColor);
+        material.SetVector("_FlameCoreHot",HotCoreColor);
+        float closingScale=DeathAge>=0?ClosingRingScale(DeathProgress):1;
         Vector2 center=stage.NexusPosition;
         for(int i=0;i<MaxSparks;i++){
             sparkUniforms[i]=Vector4.zero;if(!show||i>=sparkAge.Count)continue;
@@ -297,7 +329,7 @@ public sealed class CursorDashOverdrive
             if(redAge<0||redAge>=OverdriveSquareMotion.SpasmSeconds(0))s1*=fx.SquareScale;
             if(!AmberEntering)s2*=fx.SquareScale;
             if(DeathAge>=0){
-                DeathSquares(out a1,out s1,out a2,out s2);
+                DeathSquares(closingScale,out a1,out s1,out a2,out s2);
                 if(split&&combat.LastCause==CursorDashFlameCombat.DeathCause.Laser)s1=0;
                 if(split&&combat.LastCause==CursorDashFlameCombat.DeathCause.Zone){
                     a2=combat.ZoneRingAngle;
@@ -320,7 +352,7 @@ public sealed class CursorDashOverdrive
                 material.SetColor("_FlameEmission",CursorDashFlameCombat.EmissionColor);
             }
         }else material.SetVector("_SquareShape",Vector4.zero);
-        material.SetVector("_NexusFx",show?fx.Shader:Vector4.zero);
+        material.SetVector("_NexusFx",deathCore?PressedCorePose(closingScale,half):show?fx.Shader:Vector4.zero);
     }
 }
 
@@ -403,20 +435,24 @@ public static class OverdriveSquareMotion
 /// Lives outside the stage hierarchy so it never enters the fever silhouette mask.</summary>
 public sealed class FlameEmbers
 {
-    private readonly StageManager stage;private readonly CursorDashFever fever;
+    private readonly StageManager stage;
+    private readonly bool useCursorClock;
+    private float simulatedAge;
     private ParticleSystem system;private Material material;private GameObject root;private ParticleSystem.Particle[] buffer;
     private const int MaxShards=64;public const float SnapSeconds=.06f,SnapDegrees=45;
     private static readonly Color ShardHot=new Color(1,.64f,.38f),ShardDeep=new Color(.88f,.30f,.15f);
     private readonly System.Random random=new System.Random(20261203);
     public int Alive=>system==null?0:system.particleCount;
     public bool Supported=>system!=null;
-    public FlameEmbers(StageManager game,CursorDashFever owner){stage=game;fever=owner;}
+    public FlameEmbers(StageManager game,CursorDashFever owner):this(game,useCursorClock:false){}
+    internal FlameEmbers(StageManager game,bool useCursorClock){stage=game;this.useCursorClock=useCursorClock;}
     private bool Ensure()
     {
         if(system!=null)return true;
         var shader=Resources.Load<Shader>("CursorDash/FlameEmber");
         if(shader==null||!shader.isSupported){Debug.LogWarning("CursorDash Flame: ember shader unavailable; shards skipped.");return false;}
-        root=new GameObject("Flame shards"){hideFlags=HideFlags.DontSave,layer=stage.gameObject.layer};
+        root=new GameObject(useCursorClock?"Flame cursor sparks":"Flame shards"){hideFlags=HideFlags.DontSave,layer=stage.gameObject.layer};
+        if(root.scene!=stage.gameObject.scene)UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root,stage.gameObject.scene);
         system=root.AddComponent<ParticleSystem>();system.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         var main=system.main;main.playOnAwake=false;main.loop=true;main.duration=5;main.simulationSpace=ParticleSystemSimulationSpace.World;main.maxParticles=MaxShards;main.startSpeed=0;main.gravityModifier=0;main.scalingMode=ParticleSystemScalingMode.Hierarchy;main.startRotation3D=false;
         var emission=system.emission;emission.enabled=false;
@@ -431,10 +467,22 @@ public sealed class FlameEmbers
         var renderer=root.GetComponent<ParticleSystemRenderer>();
         material=new Material(shader){hideFlags=HideFlags.DontSave};material.SetFloat("_Square",1);renderer.sharedMaterial=material;renderer.renderMode=ParticleSystemRenderMode.Billboard;renderer.sortingOrder=-900; // Flat squares.
         buffer=new ParticleSystem.Particle[MaxShards];
-        system.Play();return true;
+        system.Play();
+        if(useCursorClock)system.Pause(false);
+        return true;
     }
     private static float Unit(){var camera=Camera.main;return camera==null?10:2*camera.orthographicSize*Mathf.Min(1,camera.aspect);}
     public void Begin(){if(!Ensure())return;system.Clear();system.Play();}
+    // Advance existing sparks to the instant of emission or to the end of the frame, including their native lifetime and fade.
+    internal void SimulateTo(float age)
+    {
+        float step=age-simulatedAge;
+        if(step<=0)return;
+        simulatedAge=age;
+        if(Alive==0)return;
+        system.Simulate(step,withChildren:false,restart:false,fixedTimeStep:false);
+        Advance(step,age);
+    }
     /// <summary>Snaps each shard's turn to 45-degree steps (its own start angle and direction from its random seed).</summary>
     public void Advance(float step,float age)
     {
@@ -474,6 +522,10 @@ public sealed class FlameEmbers
         }
     }
     public void Pause(bool paused){if(system==null)return;if(paused&&!system.isPaused)system.Pause();else if(!paused&&system.isPaused)system.Play();}
-    public void Clear(){if(system!=null)system.Clear();}
-    public void Dispose(){if(root!=null)Object.Destroy(root);if(material!=null)Object.Destroy(material);}
+    public void Clear(){simulatedAge=0;if(system!=null)system.Clear();}
+    public void Dispose()
+    {
+        if(Application.isPlaying){if(root!=null)Object.Destroy(root);if(material!=null)Object.Destroy(material);}
+        else{if(root!=null)Object.DestroyImmediate(root);if(material!=null)Object.DestroyImmediate(material);}
+    }
 }

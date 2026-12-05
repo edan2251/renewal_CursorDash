@@ -23,7 +23,7 @@ public sealed class NexusGameboardPresentation : MonoBehaviour
     public float EntryBodyAlpha {get;set;}=1;
     public float EntryRingAlpha {get;set;}=1;
     public Camera GameboardCamera=>boardCamera;
-    private bool FlameCovered=>stage!=null&&!stage.IsDeath&&stage.Fever!=null&&stage.Fever.Overdrive!=null&&stage.Fever.Overdrive.Erupted;
+    private bool FlameCovered=>stage!=null&&!stage.IsDeath&&stage.Fever?.Overdrive?.Erupted==true;
     public int RenderedFrames {get;private set;}
     private static readonly string[] LayerTextures={"_Layer0Tex","_Layer1Tex","_Layer2Tex"};
     private readonly Vector3[] corners=new Vector3[4];
@@ -71,6 +71,7 @@ public sealed class NexusGameboardPresentation : MonoBehaviour
     public void Composite(RenderTexture input,RenderTexture output,Vector4[] hits,Vector4[] shapes,Vector4[] responses,float cap,bool success)
     {
         if(!CanComposite){Graphics.Blit(input,output);return;}
+        bool flameDeath=stage.Fever?.Flame?.Dying==true;
         Vector2 low=new Vector2(float.PositiveInfinity,float.PositiveInfinity),high=new Vector2(float.NegativeInfinity,float.NegativeInfinity);
         for(int i=0;i<sources.Length;i++)
         {
@@ -84,7 +85,7 @@ public sealed class NexusGameboardPresentation : MonoBehaviour
             Color tint=source.color;tint.a*=FinaleAlpha*(source==body?EntryBodyAlpha:EntryRingAlpha);if(!source.gameObject.activeInHierarchy||!previousEnabled[i])tint.a=0;
             // Overheated/Flame nexus: the fever pass draws a solid disc here. The Cyberpunk HP water under it would leak
             // through the disc's soft edge (and show when the Flame heartbeat squeezes the disc), so it is not drawn.
-            if(source==body&&FlameCovered)tint.a=0;
+            if(flameDeath||source==body&&FlameCovered)tint.a=0;
             tints[i]=tint;
             Sprite sprite=source.sprite;Rect uv=sprite.textureRect;Texture texture=sprite.texture;
             textureRects[i]=new Vector4(uv.x/texture.width,uv.y/texture.height,uv.width/texture.width,uv.height/texture.height);

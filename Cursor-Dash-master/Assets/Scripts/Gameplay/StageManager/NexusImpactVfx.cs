@@ -6,6 +6,7 @@ public sealed class NexusImpactVfx : MonoBehaviour
 {
     public enum Cause { Manual, Circle, Laser }
     public const float FinaleDuration=.64f;
+    internal const float FinalCompression=.13f;
     public const float BreakAt=.016f;
     public const float ShockDuration=.05f,SlowDuration=.16f;
     private Mesh mesh;private Material material;
@@ -14,7 +15,7 @@ public sealed class NexusImpactVfx : MonoBehaviour
     private readonly List<Vector4> edges=new List<Vector4>();
     private readonly List<float> spins=new List<float>(),drags=new List<float>();
     private Vector3[] points;private Color[] colors;private Color tint;private Vector3 flashPoint;
-    private float age,duration,flashOpacity,contactHold;private bool final,bodyHidden;
+    private float age,duration,flashOpacity,contactHold;private bool final,bodyHidden,flameTimed;
     private NexusGameboardPresentation presentation;private System.Action hideBody;
     public Cause SourceCause {get;private set;}
     public Vector2 Incoming {get;private set;}
@@ -52,6 +53,11 @@ public sealed class NexusImpactVfx : MonoBehaviour
         AddBodyCells(Mathf.Max(.05f,radius),MainDirection);
         AddChips(24,flashPoint,MainDirection,radius*.13f,5.0f);
         AddFlash(Mathf.Max(.18f,radius*.55f));FinishMesh();Draw(0);
+    }
+    internal void InitializeFlameFinal(Vector2 center,float radius,Vector2 contact,Vector2 incoming,NexusGameboardPresentation view,System.Action hide)
+    {
+        flameTimed=true;
+        InitializeFinal(center,radius,contact,incoming,CursorDashOverdrive.CoreColor,view,hide,Cause.Laser);
     }
     private static float Seed(int i,float offset)=>Mathf.Repeat(i*.61803399f+offset,1);
     private void AddChips(int count,Vector3 origin,Vector2 direction,float size,float speed)
@@ -123,23 +129,34 @@ public sealed class NexusImpactVfx : MonoBehaviour
     }
     private void Update()
     {
-        age+=Time.unscaledDeltaTime;
+        if(!flameTimed)Present(age+Time.unscaledDeltaTime);
+    }
+    internal void SampleFlameFinale(float elapsed)
+    {
+        flameTimed=true;
+        Present(elapsed);
+    }
+    private void Present(float elapsed)
+    {
+        age=elapsed;
         if(final){
-            if(presentation!=null)presentation.FinaleScale=1-.13f*Mathf.Clamp01(age/BreakAt);
+            if(presentation!=null&&!flameTimed)presentation.FinaleScale=1-FinalCompression*Mathf.Clamp01(age/BreakAt);
             if(age>=BreakAt&&!bodyHidden){bodyHidden=true;if(presentation!=null)presentation.FinaleAlpha=0;hideBody?.Invoke();}
         }
-        if(age>=duration){Destroy(gameObject);return;}Draw(age);
+        if(age>=duration&&!flameTimed){Destroy(gameObject);return;}Draw(Mathf.Min(age,duration));
     }
     private void Draw(float realAge)
     {
         if(mesh==null)return;float t=final?FinaleMotionAge(realAge):Mathf.Max(0,realAge-contactHold);
         float total=final?FinaleMotionAge(duration):duration-contactHold,progress=Mathf.Clamp01(t/total);
+        Color hot=flameTimed?CursorDashOverdrive.HotCoreColor:Color.white;
+        Color shardColor=Color.Lerp(tint,hot,Mathf.Clamp01(1-t/.055f)*.95f);
         for(int n=0;n<points.Length;n++){
             int i=owners[n];
-            if(i<0){points[n]=flashPoint+(basis[n]-flashPoint)*(1+realAge*2);colors[n]=Color.white;colors[n].a=flashOpacity*Mathf.Clamp01(1-(final?realAge:t)/(final?.075f:.055f));continue;}
+            if(i<0){points[n]=flashPoint+(basis[n]-flashPoint)*(1+realAge*2);colors[n]=hot;colors[n].a=flashOpacity*Mathf.Clamp01(1-(final?realAge:t)/(final?.075f:.055f));continue;}
             float travel=(1-Mathf.Exp(-drags[i]*t))/drags[i];
             points[n]=centers[i]+Quaternion.Euler(0,0,spins[i]*t)*(basis[n]-centers[i])*(1-progress*.35f)+velocities[i]*travel;
-            float fade=Mathf.Clamp01((1-progress)*2);colors[n]=Color.Lerp(tint,Color.white,Mathf.Clamp01(1-t/.055f)*.95f);
+            float fade=Mathf.Clamp01((1-progress)*2);colors[n]=shardColor;
             colors[n].a*=fade*(final?(realAge>=BreakAt?1:0):1);
         }
         mesh.vertices=points;mesh.colors=colors;mesh.RecalculateBounds();

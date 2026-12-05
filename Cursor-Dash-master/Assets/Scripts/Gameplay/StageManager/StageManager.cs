@@ -309,7 +309,8 @@ public partial class StageManager : MonoBehaviour
         if (timeScoreLabel != null&&timeScoreLabel.text!=text) timeScoreLabel.text = text;
     }
 
-    public void Death()
+    public void Death()=>CommitDeath(false,NexusRadius);
+    private void CommitDeath(bool flameFinale,float bodyRadius)
     {
         if (IsDeath||state==RoundState.Main||state==RoundState.Starting) return;
         state = RoundState.Ended;
@@ -333,20 +334,25 @@ public partial class StageManager : MonoBehaviour
         if(coreDeathAnimation!=null)coreDeathAnimation.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         if(CursorDashTuning.Toggle("fx.enabled",true)&&CursorDashTuning.Toggle("fx.particles",true)){
             finale=new GameObject("Nexus exclusive final break"){hideFlags=HideFlags.DontSave}.AddComponent<NexusImpactVfx>();
-            finale.InitializeFinal(NexusPosition,NexusRadius,point,incoming,CursorDashTuning.ColorValue("nexus.color",new Color(.04f,.7f,.9f)),nexusPresentation,HideNexusVisuals,pendingLethal?lastCause:NexusImpactVfx.Cause.Manual);
+            if(flameFinale)finale.InitializeFlameFinal(NexusPosition,bodyRadius,point,incoming,nexusPresentation,HideNexusVisuals);
+            else finale.InitializeFinal(NexusPosition,bodyRadius,point,incoming,CursorDashTuning.ColorValue("nexus.color",new Color(.04f,.7f,.9f)),nexusPresentation,HideNexusVisuals,pendingLethal?lastCause:NexusImpactVfx.Cause.Manual);
         }
         if(resultRoutine!=null)StopCoroutine(resultRoutine);
-        resultRoutine=StartCoroutine(ShowResult());
+        resultRoutine=flameFinale?null:StartCoroutine(ShowResult());
     }
     /// <summary>Flame death (D-096): the sucked-in nexus explodes through the existing final break and result flow,
     /// thrown away from where the player died.</summary>
     public void FlameDeath(Vector2 origin)
     {
         if(IsDeath||state==RoundState.Main||state==RoundState.Starting)return;
+        bool flameFinale=Fever?.Flame?.Dying==true;
+        float radius=flameFinale?(Fever.Overdrive?.FractureRadius??NexusRadius):NexusRadius;
         Vector2 toward=NexusPosition-origin;lastIncoming=toward.sqrMagnitude>.0001f?toward.normalized:Vector2.down;
-        lastContact=NexusPosition-lastIncoming*NexusRadius;lastCause=NexusImpactVfx.Cause.Laser;
-        pendingLethal=true;try{Death();}finally{pendingLethal=false;}
+        lastContact=NexusPosition-lastIncoming*radius;lastCause=NexusImpactVfx.Cause.Laser;
+        pendingLethal=true;try{CommitDeath(flameFinale,radius);}finally{pendingLethal=false;}
     }
+    internal void SampleFlameFinale(float age){if(finale!=null)finale.SampleFlameFinale(age);}
+    internal void FinishFlameDeath(){if(state==RoundState.Ended&&FlameDying)PresentResult();}
     private void HideNexusVisuals()
     {
         if(nexusPresentation!=null)nexusPresentation.FinaleAlpha=0;
@@ -356,10 +362,14 @@ public partial class StageManager : MonoBehaviour
     private IEnumerator ShowResult()
     {
         yield return new WaitForSecondsRealtime(NexusImpactVfx.FinaleDuration);
+        PresentResult();
+    }
+    private void PresentResult()
+    {
         HideNexusVisuals();CancelFinale();cameraShake?.Reset();cameraFlash?.ResetFlash();Time.timeScale=1;
         resultRoutine=null;
-        if(Space!=null){Space.ReturnFromRound(lastRoundPoints,lastRoundRecord);yield break;}
-        if (deathUIController == null) yield break;
+        if(Space!=null){Space.ReturnFromRound(lastRoundPoints,lastRoundRecord);return;}
+        if (deathUIController == null) return;
         deathUIController.SetScoreText(Fever.Model.PointsText);
         deathUIController.SetRunSummary(DestroyedNodes,HexDestroyed,BlockedBeams,scoreManager.TimeScore);
         deathUIController.UICanvasOn();

@@ -46,6 +46,38 @@ namespace CursorDashTests
             // Preserve viewport mapping; diagonal turns are authored in 1080x1920 design space.
             foreach(var edge in graph.Edges){var a=graph.Points.GetValue((int)Field(edge,"A"));var b=graph.Points.GetValue((int)Field(edge,"B"));double dx=(X(b)-X(a))/x*1080,dy=(Y(b)-Y(a))/y*1920;Assert.IsTrue(Math.Abs(dx)<1e-8||Math.Abs(dy)<1e-8||Math.Abs(Math.Abs(dx)-Math.Abs(dy))<1e-8);Assert.Greater((double)Field(edge,"Length"),0);}
         }
+        [TestCase(1,1.78,4)] [TestCase(1,1,8)] [TestCase(2.16,1,12)]
+        public void LaserChargeStaggersEveryOuterRootAndReachesBothArmsOfEveryJunction(double width,double height,int density)
+        {
+            var layout = Resources.Load<ScriptableObject>("CursorDash/CircuitLayout");
+            var graph = Call(layout, "CreateGraph", width, height, density);
+            var roots = (int[])Field(graph, "Roots");
+            var lengths = (double[])Field(graph, "RootLengths");
+            var edges = (Array)Field(graph, "Edges");
+            float[] AtBeat(int beat) => (float[])Call(graph, "LaserChargeDepths", beat);
+            var arrival = AtBeat(7);
+            var next = AtBeat(21);
+            CollectionAssert.AreEqual(arrival, AtBeat(7), "The order must stay stable throughout a warning and a resize.");
+            Assert.IsFalse(roots.OrderBy(n => arrival[n]).SequenceEqual(roots.OrderBy(n => next[n])));
+            var starts = roots.Select(n => arrival[n]).OrderBy(t => t).ToArray();
+            Assert.AreEqual(density, starts.Distinct().Count());
+            Assert.AreEqual(1f, starts.First());
+            Assert.That(starts.Last(), Is.EqualTo(1.26f).Within(.00001));
+            var gaps = starts.Skip(1).Select((value, i) => value - starts[i]).ToArray();
+            Assert.Greater(gaps.Max() - gaps.Min(), .005f, "The starts must have uneven spacing.");
+            Assert.IsTrue(arrival.All(time => time >= 1 && time <= 2));
+            var lastArrival = new float[density];
+            foreach (var edge in edges)
+            {
+                int root = (int)Field(edge, "Root"), a = (int)Field(edge, "A"), b = (int)Field(edge, "B");
+                double leg = (2 - arrival[roots[root]]) * (double)Field(edge, "Length") / lengths[root];
+                Assert.Greater(arrival[b], arrival[a], "A branch can only light after its parent.");
+                Assert.That(arrival[b] - arrival[a], Is.EqualTo(leg).Within(.00001));
+                lastArrival[root] = Math.Max(lastArrival[root], arrival[b]);
+            }
+            Assert.IsTrue(lastArrival.All(time => Math.Abs(time - 2) < .00001), "Every tree must complete when the circuit reaches full charge.");
+        }
+
         [Test] public void DistantHitDoesNotJumpToTheOppositeCircuit()
         {
             var graph=new Graph(1,1.8);var pulse=new Pulses(graph);

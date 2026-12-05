@@ -170,7 +170,7 @@ public class ArrowNode : Node
         resolve=CursorDashTuning.Number("hex.destroy",destroyDuration);
         radius=CursorDashTuning.Number("hex.radius",triangleRadius);
         width=CursorDashTuning.Number("hex.visualWidth",initialStartWidth*.65f);
-        beamDefenseRadius=CursorDashTuning.Number("hex.hitWidth",initialStartWidth)*.5f;
+        beamDefenseRadius=Mathf.Max(width,CursorDashTuning.Number("hex.hitWidth",initialStartWidth))*.5f;
         damage=CursorDashTuning.Number("hex.damage",deducationHp);
         rotation=CursorDashTuning.Number("hex.rotation",0);
         shortRatio=CursorDashTuning.Number("visual.hexShortEdge",.18f);

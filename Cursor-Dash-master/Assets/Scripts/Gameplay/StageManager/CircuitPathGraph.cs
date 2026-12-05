@@ -116,6 +116,32 @@ public sealed class CircuitPathGraph
         }return best;
     }
     public static double VisibleLength(Edge edge,double front)=>Math.Max(0,Math.Min(edge.Length,front-edge.Depth));
+    /// <summary>Charge arrival on every stroke, encoded from 1 (warning starts) to 2 (circuit full).
+    /// Each outer root starts at its own time. Both arms of a junction inherit the same arrival.</summary>
+    public float[] LaserChargeDepths(int warningBeat)
+    {
+        var arrival = new float[Points.Length];
+        var random = new Random(warningBeat);
+        float earliest = 1, latest = 0;
+        foreach (int root in Roots)
+        {
+            float start = (float)random.NextDouble();
+            arrival[root] = start;
+            earliest = Math.Min(earliest, start);
+            latest = Math.Max(latest, start);
+        }
+        const float startSpread = .26f;
+        float range = Math.Max(.000001f, latest - earliest);
+        foreach (int root in Roots)
+            arrival[root] = 1 + startSpread * (arrival[root] - earliest) / range;
+        foreach (var edge in Edges)
+        {
+            float start = arrival[Roots[edge.Root]];
+            float distance = (float)(Depths[edge.B] / RootLengths[edge.Root]);
+            arrival[edge.B] = start + (2 - start) * distance;
+        }
+        return arrival;
+    }
     public static Point Recall(Point point,Point center,double travel,double twist,double bend)
     {
         Point d=point-center;travel=Clamp(travel);double angle=-twist*travel*(.35+.65*Math.Min(1,d.Length))*Clamp(bend),c=Math.Cos(angle),s=Math.Sin(angle);

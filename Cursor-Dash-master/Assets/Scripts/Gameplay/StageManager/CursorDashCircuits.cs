@@ -12,6 +12,10 @@ public sealed class CursorDashCircuits : MonoBehaviour
     private StageManager stage;private CursorDashFever fever;private Camera board;private OriginalBackgroundFlash legacy;
     private CircuitPathGraph graph;private CircuitPulseField reactions,ordinaryReactions;private CircuitAmbientFlow ambient;private CircuitFeverRetreat retreat;
     private Material normalMaterial,feverMaterial,compositeMaterial,scoreMaskMaterial;private RenderTexture normalMask,scoreMask;
+    private float[] laserDepths;
+    private int laserWarningBeat;
+    private RenderTexture laserMask;
+    private MaterialPropertyBlock laserMaskProperties;
     private Mesh normalMesh,feverMesh,displayMesh;private GameObject artwork;private MeshRenderer view;private CommandBuffer buffer;
     private readonly CircuitStrokeBuffer normal=new CircuitStrokeBuffer(),mono=new CircuitStrokeBuffer();
     private float clock,deathAge,worldUnit,layoutAspect=-1,layoutSize,flashGain,ambientGain,distortionGain;private Vector2 restCenter;
@@ -56,8 +60,13 @@ public sealed class CursorDashCircuits : MonoBehaviour
         float unit=Mathf.Max(.0001f,worldUnit);
         reactions.HitCross(Local(origin),axis.x,axis.y,halfSide/unit,V==null?4:V.circuitReactionLimit,worldSpeed/unit,worldWidth/unit,duration,startDelay);
     }
-    public void BeginFlame(){flameAge=0;burstAge=-1;reactions?.Clear();ordinaryReactions?.Clear();ambient?.Clear();nexusWaveAge=-1;}
-    public void ClearFlame(){flameAge=burstAge=-1;}
+    public void BeginFlame(){flameAge=0;burstAge=-1;laserDepths=null;reactions?.Clear();ordinaryReactions?.Clear();ambient?.Clear();nexusWaveAge=-1;}
+    public void ClearFlame(){flameAge=burstAge=-1;ReleaseLaserMask();}
+    internal void BeginLaserCharge(int warningBeat)
+    {
+        laserWarningBeat = warningBeat;
+        laserDepths = null;
+    }
     private bool glyphMaskFailed;private int glyphWidth,glyphHeight;
     public bool Enabled {get=>enabledOverride??(fever.Visuals==null||fever.Visuals.dynamicCircuitsEnabled);set=>enabledOverride=value;}
     public bool HitsEnabled {get=>hitsOverride??(fever.Visuals==null||fever.Visuals.circuitHitsEnabled);set{hitsOverride=value;if(!value)reactions?.Clear();ordinaryReactions?.Clear();}}
@@ -101,6 +110,7 @@ public sealed class CursorDashCircuits : MonoBehaviour
         graph=V!=null&&V.circuitLayout!=null
             ?V.circuitLayout.CreateGraph(aspectX,aspectY,density)
             :new CircuitPathGraph(aspectX,aspectY,density);
+        laserDepths=null;
         reactions=new CircuitPulseField(graph);
         ordinaryReactions=new CircuitPulseField(graph);
         ambient=new CircuitAmbientFlow(graph);
@@ -189,7 +199,7 @@ public sealed class CursorDashCircuits : MonoBehaviour
         EnsureMask();
         bool active=Active;legacy.DynamicCircuits=active;view.enabled=active;
         if(active!=lastEnabled){reactions.Clear();ordinaryReactions?.Clear();ambient.Clear();nexusWaveAge=-1;lastEnabled=active;}
-        if(!active)return;
+        if(!active){ReleaseLaserMask();return;}
         if(!HitsEnabled||!CursorDashTuning.Toggle("fx.enabled",true)){reactions.Clear();ordinaryReactions?.Clear();nexusWaveAge=-1;}
         if(dying){deathAge+=Time.unscaledDeltaTime;if(nexusWaveAge>=0)nexusWaveAge+=Time.unscaledDeltaTime;} // Finale uses real time; preserve the same damage wave while paths retreat.
     }
@@ -287,10 +297,10 @@ public sealed class CursorDashCircuits : MonoBehaviour
         double tip=front<graph.RootLengths[edge.Root]||dying?Math.Max(0,1-Math.Abs(front-edge.Depth-edge.Length*t)/.035):0;
         return tip;
     }
-    private void Glyph(CircuitStrokeBuffer data,Vector3 point,float radius,Color tint,int kind,Vector3 axis=default)
+    private void Glyph(CircuitStrokeBuffer data,Vector3 point,float radius,Color tint,int kind,Vector3 axis=default,float laserDepth=0)
     {
         if(radius<.000001f)return;if(axis.sqrMagnitude<.001f)axis=Vector3.right;axis=axis.normalized*radius;
-        Vector3 side=new Vector3(-axis.y,axis.x,0);data.Quad(point-axis-side,point-axis+side,point+axis+side,point+axis-side,tint,kind,board);
+        Vector3 side=new Vector3(-axis.y,axis.x,0);data.Quad(point-axis-side,point-axis+side,point+axis+side,point+axis-side,tint,kind,board,laserDepths:new Vector2(laserDepth,laserDepth));
     }
     private void DrawLayer(CircuitStrokeBuffer data,bool feverLayer)
     {
@@ -305,19 +315,22 @@ public sealed class CursorDashCircuits : MonoBehaviour
                 if(burning){DrawBurning(data,e,front,burnRadius,nexus,speed,seconds,decay);continue;}
                 double visible=CircuitPathGraph.VisibleLength(edge,front);if(visible<=.000001)continue;
                 double fraction=visible/edge.Length;float half=HalfWidth(e);
+                float depthA=!feverLayer&&laserDepths!=null?laserDepths[edge.A]:0;
+                float depthB=!feverLayer&&laserDepths!=null?laserDepths[edge.B]:0;
+                float Depth(double t)=>Mathf.LerpUnclamped(depthA,depthB,(float)t);
                 for(int n=0;n<16;n++){
                     double from=n/16d,to=Math.Min(fraction,(n+1)/16d);if(to<=from)break;
                     Vector3 p=World(Warp(e,from,feverLayer)),q=World(Warp(e,to,feverLayer));Vector3 direction=q-p;
                     if(direction.sqrMagnitude<1e-12f)continue;
                     Vector3 first=Side(e,from,fraction,front,half,feverLayer,root),last=Side(e,to,fraction,front,half,feverLayer,root);
                     Color c=At(e,from,front,feverLayer,speed,seconds,decay),end=At(e,to,front,feverLayer,speed,seconds,decay);
-                    data.Quad(p-first,p+first,q+last,q-last,c,0,board,end);
+                    data.Quad(p-first,p+first,q+last,q-last,c,0,board,end,new Vector2(Depth(from),Depth(to)));
                 }
                 bool complete=visible>=edge.Length-.000001;Vector3 finish=World(Warp(e,fraction,feverLayer));
                 Color finishTint=At(e,fraction,front,feverLayer,speed,seconds,decay);
-                if(!complete||graph.Degree[edge.B]==1||front<=edge.Depth+edge.Length+.000001)Glyph(data,finish,half,finishTint,1,finish-World(Warp(e,Math.Max(0,fraction-.02),feverLayer)));
+                if(!complete||graph.Degree[edge.B]==1||front<=edge.Depth+edge.Length+.000001)Glyph(data,finish,half,finishTint,1,finish-World(Warp(e,Math.Max(0,fraction-.02),feverLayer)),Depth(fraction));
                 // A flush, stroke-sized round junction, not a separate terminal ornament. Max-mask union prevents overlap darkening.
-                if(graph.Degree[edge.A]>2){float radius=half;foreach(int other in graph.Incident[edge.A])radius=Mathf.Max(radius,HalfWidth(other));Glyph(data,World(Warp(e,0,feverLayer)),radius,At(e,0,front,feverLayer,speed,seconds,decay),2);}
+                if(graph.Degree[edge.A]>2){float radius=half;foreach(int other in graph.Incident[edge.A])radius=Mathf.Max(radius,HalfWidth(other));Glyph(data,World(Warp(e,0,feverLayer)),radius,At(e,0,front,feverLayer,speed,seconds,decay),2,laserDepth:depthA);}
             }
         }
     }
@@ -355,6 +368,13 @@ public sealed class CursorDashCircuits : MonoBehaviour
         bool effects=CursorDashTuning.Toggle("fx.enabled",true);distortionGain=effects?Mathf.Clamp01(CursorDashTuning.EffectGain("user.distortion")):0;
         flashGain=effects&&PlayerPrefs.GetString("OnFlash","true")=="true"?Mathf.Clamp01(CursorDashTuning.EffectGain("user.flash")):0;
         ambientGain=effects&&PlayerPrefs.GetString("OnFlash","true")=="true"?Mathf.Clamp01(CursorDashTuning.Number("user.flash",1)):0;
+        var charge=flameAge>=0&&!dying&&fever.Flame!=null?fever.Flame.LaserCircuitCharge:Vector2.zero;
+        charge.y*=flashGain;
+        DrawFrame(charge);
+    }
+    private void DrawFrame(Vector2 charge)
+    {
+        if(charge.y>0&&laserDepths==null)laserDepths=graph.LaserChargeDepths(laserWarningBeat);
         DrawLayer(normal,false);DrawLayer(mono,true);normal.Upload(normalMesh);mono.Upload(feverMesh);
         if(dying){normalMaterial.SetVector("_FeverFlow",Vector4.zero);normalMaterial.SetFloat("_CircuitFever",0);}
         else fever.World.SetFlow(normalMaterial,Math.Max(1,board.pixelWidth),Math.Max(1,board.pixelHeight));
@@ -363,7 +383,7 @@ public sealed class CursorDashCircuits : MonoBehaviour
         float hide=ScoreMaskEnabled&&scoreMaskReady?(V==null?1:Value(V.circuitScoreMaskStrength,1,0,1)):0;
         normalMaterial.SetTexture("_CircuitScoreMask",scoreMask!=null?scoreMask:Texture2D.blackTexture);normalMaterial.SetFloat("_ScoreHide",hide);
         feverMaterial.SetTexture("_CircuitScoreMask",scoreMask!=null?scoreMask:Texture2D.blackTexture);feverMaterial.SetFloat("_ScoreHide",hide);
-        RenderNormal();
+        RenderNormal(charge);
     }
     private void EnsureMask()
     {
@@ -373,7 +393,14 @@ public sealed class CursorDashCircuits : MonoBehaviour
         ReleaseMask();normalMask=new RenderTexture(w,h,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear){name="Circuit union mask",hideFlags=HideFlags.DontSave,filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
         if(!normalMask.Create()){ReleaseMask();maskFailed=true;Debug.LogWarning("CursorDash: circuit mask unavailable; using preserved PNG until viewport changes.");return;}maskFailed=false;compositeMaterial.SetTexture("_MainTex",normalMask);
     }
-    private void ReleaseMask(){if(normalMask==null)return;normalMask.Release();Destroy(normalMask);normalMask=null;}
+    private void ReleaseMask(){ReleaseLaserMask();if(normalMask==null)return;normalMask.Release();Destroy(normalMask);normalMask=null;}
+    private void ReleaseLaserMask()
+    {
+        if(laserMask==null)return;
+        compositeMaterial.SetFloat("_FlameLaserStrength",0);
+        compositeMaterial.SetTexture("_FlameLaserMask",Texture2D.blackTexture);
+        RenderTexture.ReleaseTemporary(laserMask);laserMask=null;
+    }
     private sealed class ScorePart
     {
         public MeshFilter filter;public MeshRenderer renderer;public readonly MaterialPropertyBlock properties=new MaterialPropertyBlock();
@@ -427,11 +454,25 @@ public sealed class CursorDashCircuits : MonoBehaviour
             Graphics.ExecuteCommandBuffer(buffer);scoreMaskReady=drawn>0;
         }finally{RenderTexture.active=previous;}
     }
-    private void RenderNormal()
+    private void RenderNormal(Vector2 charge)
     {
         if(normalMask==null)return;var previous=RenderTexture.active;
         try{
             buffer.Clear();buffer.SetRenderTarget(normalMask);buffer.SetViewport(new Rect(0,0,normalMask.width,normalMask.height));buffer.ClearRenderTarget(false,true,Color.clear);buffer.SetViewProjectionMatrices(board.worldToCameraMatrix,board.projectionMatrix);buffer.DrawMesh(normalMesh,Matrix4x4.identity,normalMaterial);
+            if(charge.y>0){
+                if(laserMask==null){
+                    laserMask=RenderTexture.GetTemporary(normalMask.width,normalMask.height,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Linear);
+                    laserMask.filterMode=normalMask.filterMode;laserMask.wrapMode=TextureWrapMode.Clamp;
+                    compositeMaterial.SetTexture("_FlameLaserMask",laserMask);
+                }
+                if(laserMaskProperties==null)laserMaskProperties=new MaterialPropertyBlock();
+                laserMaskProperties.SetFloat("_LaserMaskPass",1);
+                laserMaskProperties.SetFloat("_LaserProgress",charge.x);
+                laserMaskProperties.SetVector("_LaserRestInk",Tint(false,0,0,0,0,1));
+                buffer.SetRenderTarget(laserMask);buffer.ClearRenderTarget(false,true,Color.clear);
+                buffer.DrawMesh(normalMesh,Matrix4x4.identity,normalMaterial,0,0,laserMaskProperties);
+                compositeMaterial.SetFloat("_FlameLaserStrength",charge.y);
+            }else ReleaseLaserMask();
             Graphics.ExecuteCommandBuffer(buffer);
         }
         finally{RenderTexture.active=previous;}
@@ -451,7 +492,7 @@ public sealed class CursorDashCircuits : MonoBehaviour
         CaptureEntry();CaptureExit();CaptureRetreat();
         for(int n=0;n<graph.Roots.Length;n++){normalFronts[n]=graph.RootLengths[n];feverFronts[n]=deathFronts[n]=0;feverStarts[n]=restoreStarts[n]=float.PositiveInfinity;}
     }
-    private void OnDisable(){nexusWaveAge=-1;scoreMaskReady=false;if(legacy!=null)legacy.DynamicCircuits=false;if(view!=null)view.enabled=false;reactions?.Clear();ordinaryReactions?.Clear();ambient?.Clear();normalMesh?.Clear();feverMesh?.Clear();}
+    private void OnDisable(){ReleaseLaserMask();nexusWaveAge=-1;scoreMaskReady=false;if(legacy!=null)legacy.DynamicCircuits=false;if(view!=null)view.enabled=false;reactions?.Clear();ordinaryReactions?.Clear();ambient?.Clear();normalMesh?.Clear();feverMesh?.Clear();}
     private void OnDestroy()
     {
         Camera.onPreCull-=BeforeBoardRender;

@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 internal sealed class FlameCursorShatter
 {
     internal const float Lifetime = .36f;
+    private const float ImpactSeconds = .04f, SlowSeconds = .14f, SlowSpeed = .30f;
     private const float Separation = .012f;
     private const float FirstSparks = .035f, LastSparks = .075f;
 
@@ -127,6 +128,10 @@ internal sealed class FlameCursorShatter
         return written;
     }
 
+    // Only the cursor mesh and its sparks use this clock. Integrating the slow window also handles frames crossing either edge.
+    internal static float MotionAge(float elapsed) =>
+        Mathf.Max(0, elapsed) - (1 - SlowSpeed) * Mathf.Clamp(elapsed - ImpactSeconds, 0, SlowSeconds);
+
     private static float Travel(float age) => (1 - Mathf.Exp(-4.4f * Mathf.Max(0, age - Separation))) / 4.4f;
 
     internal void Advance(float age, FlameEmbers embers)
@@ -146,7 +151,9 @@ internal sealed class FlameCursorShatter
         }
         mesh.vertices = positions; mesh.colors32 = colors; mesh.RecalculateBounds();
         while (sparkWave < 2 && age >= (sparkWave == 0 ? FirstSparks : LastSparks)) {
-            float at = Travel(sparkWave++ == 0 ? FirstSparks : LastSparks);
+            float emissionAge = sparkWave++ == 0 ? FirstSparks : LastSparks;
+            embers?.SimulateTo(emissionAge);
+            float at = Travel(emissionAge);
             foreach (Piece piece in pieces)
                 if (piece.end > piece.start)
                     embers?.ShedCursorSparks((Vector2)root.transform.position + piece.pivot + piece.velocity * at, piece.velocity.normalized, span, Mathf.RoundToInt(4 * gain));
