@@ -92,7 +92,12 @@ public sealed class CursorDashOverdrive
     public float LastSquareB {get;private set;}=float.NaN;
     private float thumpAge=-1,thumpGain;
     /// <summary>A short squeeze of the red core on each telegraph beat.</summary>
-    public void Thump(float strength){thumpAge=0;thumpGain=Mathf.Clamp01(strength);}
+    public void Thump(float strength)
+    {
+        // Both rings can release on this frame. Keep the stronger of their two core accents.
+        thumpGain=Mathf.Clamp01(thumpAge==0?Mathf.Max(thumpGain,strength):strength);
+        thumpAge=0;
+    }
     /// <summary>Seconds since the Flame death started (-1 = none). Squares spasm, shrink and are sucked into the core.</summary>
     public float DeathAge=-1;
     private float deathHold,deathSuckEnd,deathBaseA,deathBaseB;
@@ -308,7 +313,7 @@ public sealed class CursorDashOverdrive
         }
         material.SetVectorArray("_HeatSparks",sparkUniforms);
         // One stroke weight for the heat ring, the Flame rim and both squares: the outer gauge's own thickness.
-        float half=StrokeRatio*.5f;int threshold=m==null?4:m.OverdriveThreshold;
+        float half=StrokeRatio*.5f;int threshold=m==null?FeverSettings.DefaultBonusesToFlame:m.OverdriveThreshold;
         material.SetVector("_HeatRing",new Vector4(RingRadius,half,GapDegrees/360f,threshold<=MaxSegments?threshold:0));
         if(show&&squaresAge>=0){
             float a1,s1,a2,s2;
@@ -330,8 +335,8 @@ public sealed class CursorDashOverdrive
             if(!AmberEntering)s2*=fx.SquareScale;
             if(DeathAge>=0){
                 DeathSquares(closingScale,out a1,out s1,out a2,out s2);
-                if(split&&combat.LastCause==CursorDashFlameCombat.DeathCause.Laser)s1=0;
-                if(split&&combat.LastCause==CursorDashFlameCombat.DeathCause.Zone){
+                if(split&&combat.DeathBeamVisible)s1=0;
+                if(split&&combat.DeathCrossReleased){
                     a2=combat.ZoneRingAngle;
                     s2=combat.ZoneReleasing?lockedAmberScale:0;
                 }

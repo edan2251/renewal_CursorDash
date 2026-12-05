@@ -7,16 +7,16 @@ using System.Numerics;
 [Serializable]
 public sealed class FeverSettings
 {
-    // Temporary Flame playtest threshold. A normal Cyberpunk score fills the gauge.
-    public const double DefaultChargePerKill=1;
+    public const int DefaultKillsToFever=8;
+    public const int DefaultBonusesToFlame=72;
+    public const double DefaultChargePerKill=1d/DefaultKillsToFever;
     public double chargePerKill=DefaultChargePerKill,decayGrace=4,decayPerSecond=.03;
     public double closeSeconds=.22,enterSeconds=1.05,feverSeconds=8,exitSeconds=.95,gapRevealSeconds=.12;
     public int bonusInitial=18,bonusPerWave=6,bonusCapacity=36;
     public double bonusWaveSeconds=.85,bonusLife=2.8,bonusRadius=.205;
     public double gaugeSmoothSeconds=.06,gaugeThickness=.14,gaugeFontSize=32,gaugeGapDegrees=4;
     public double bonusStop=.012,bonusStopGap=.18,bonusScreenGap=.10,bonusShake=.06;
-    // Flame prototype: collected fever bonuses per run before the nexus overheats. 4 is a test value.
-    public int overdriveBonuses=4;
+    public int overdriveBonuses=DefaultBonusesToFlame;
     public static double Safe(double value,double fallback,double min) => double.IsNaN(value)||double.IsInfinity(value)?fallback:Math.Max(min,value);
 }
 

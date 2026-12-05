@@ -8,15 +8,15 @@ public sealed class FlameCombatSettings
 {
     [Tooltip("불꽃 박자(초). 사각형 리듬과 같은 기준.")] public float beatSeconds=.48f;
     [UnityEngine.Serialization.FormerlySerializedAs("aimBeats")]
-    [Min(1),Tooltip("십자 예고 전에 주황 테두리가 자유롭게 회전하는 박자")] public int rotationBeats=2;
-    [Tooltip("발사 뒤 쉬는 박자(제안). 단계마다 1박씩 줄어든다.")] public int restBeats=2;
+    [Min(1),Tooltip("첫 십자 예고 전에 테두리가 자유롭게 회전하는 박자")] public int rotationBeats=2;
+    [Tooltip("공격 묶음 사이 휴식 박자. 단계마다 1박씩 줄고 동시 발사 뒤에는 생략한다.")] public int restBeats=2;
     public int minimumRestBeats=0;
     [Header("십자 테두리 방출")]
     [Min(0),Tooltip("방출 순간의 화면 흔들림")] public float fireShake=.09f;
     [Min(0),Tooltip("십자 방향으로 반응하는 회로의 파동 폭(월드)")] public float waveCircuitWidth=2.4f;
     [Header("불꽃 전투 진행")]
     [Tooltip("불꽃 전환 직후 첫 공격까지 쉬는 박자(제안)")] public float startGraceBeats=2;
-    [Tooltip("사용자 결정: 30초마다 단계 상승")] public float tierSeconds=30;
+    [Min(1),Tooltip("불꽃 득점 노드를 이 수만큼 깰 때마다 연속 레이저, 시간차, 동시 발사를 차례로 연다.")] public int dotsPerTier=8;
     [Header("불꽃 득점 노드 (커서 머리로 파괴)")]
     [Tooltip("새 점이 나오는 간격(초)")] public float dotInterval=.9f;
     [Tooltip("동시에 있을 수 있는 점 수")] public int dotLimit=3;
@@ -348,20 +348,27 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
     public bool Running=>Current==State.Running;
     public bool Dying=>Current==State.Dying;
     public DeathCause LastCause {get;private set;}
-    public int Tier=>Mathf.FloorToInt(clock/Mathf.Max(1,settings.tierSeconds));
+    public int Tier=>settings==null?0:Mathf.Min(FlamePatternBag.MaxTier,DotsCollected/Mathf.Max(1,settings.dotsPerTier));
     public float CombatSeconds=>clock;
     public int Attacks {get;private set;}
     public int GuardsDefended {get;private set;}
     public int DotsCollected {get;private set;}
-    private float clock,graceAge;private int lastBeat=-1,cycleStart;
+    private float clock,graceAge;
+    private int lastBeat=-1,nextPatternBeat;
+    private readonly FlamePatternBag patternBag=new FlamePatternBag();
+    private FlameAttackPattern? pattern;
+    private int patternTier,patternChargeBeats,pendingCrossBeat=-1;
+    private float patternBeatSeconds,pendingLaserBeat=float.PositiveInfinity;
+    private bool waitingForRings,secondLaserPending;
     private float Beat=>Mathf.Max(.05f,settings.beatSeconds);
+    private float AttackBeat=>pattern.HasValue?patternBeatSeconds:Beat;
     private ZonePhase zonePhase;
     private Vector2 zoneCenter;
     private readonly FlameCrossHead zoneHead=new FlameCrossHead();
     private float zoneAngle,zoneEntryAngle,zoneHalfSide,zoneBeat,zoneWarningClock,zoneHoldClock;
     private int zoneLaunchBeat=-1;
     private float ZoneLaunchClock=>zoneLaunchBeat*zoneBeat;
-    private float ZoneClock=>clock+(Dying&&LastCause==DeathCause.Zone?deathAge:0);
+    private float ZoneClock=>clock+(Dying?deathAge:0);
     public bool ZoneReleasing=>zonePhase==ZonePhase.Releasing;
     public float ZoneReleaseAge=>ZoneClock-ZoneLaunchClock;
     private bool ShowingPieces=>ZoneReleasing||zonePhase==ZonePhase.Holding&&ZoneLaunchClock-clock<Mathf.Min(FlameCrossPose.GatherSeconds,zoneBeat);
@@ -384,13 +391,13 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
         }
     }
     private LaserPhase laserPhase;
-    private bool laserTurn;
-    private float laserChargeClock,laserChargeEndClock,laserFireClock,laserFlightSeconds,nextZoneClock;
+    private float laserChargeClock,laserChargeEndClock,laserFireClock,laserFlightSeconds;
     private float circuitTravelAtFinalBeat;
     private Vector2 laserHeading=Vector2.right,beamDirection=Vector2.right,trackedHead,laserTip;
     private Vector2 blockPoint,blockTangent;
     private float blockClock,redReformAt=-1;
     private float FeedEndClock=>Mathf.Max(blockClock,laserFireClock+laserFlightSeconds);
+    private float RedReadyClock=>redReformAt<0?0:redReformAt+OverdriveSquareMotion.SpasmSeconds(0);
     public float RedEntryAge=>redReformAt<0?-1:clock-redReformAt;
     public bool HasLaserHeading=>laserPhase!=LaserPhase.Idle&&RedEntryAge<0;
     public float LaserAngle=>Mathf.Atan2(laserHeading.y,laserHeading.x);
@@ -412,7 +419,16 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
         }
     }
     private float LaserWidth=>stage.NexusRadius*fever.Overdrive.StrokeRatio;
-    public float LaserChargeKick=>laserPhase==LaserPhase.Warning?FlameCombatMath.LaserChargeKick(WarningProgress):0;
+    public float LaserChargeKick {
+        get {
+            if(laserPhase!=LaserPhase.Warning)return 0;
+            float kick=FlameCombatMath.LaserChargeKick(WarningProgress);
+            float age=(clock-laserChargeClock)/AttackBeat;
+            if(!secondLaserPending||age<0||age>=1)return kick;
+            float pulse=Mathf.Sin(2*Mathf.PI*age);
+            return Mathf.Max(kick,.8f*pulse*pulse);
+        }
+    }
     public float LaserCharge=>laserPhase==LaserPhase.Warning?FlameCombatMath.LaserRailCharge(WarningProgress):
         laserPhase==LaserPhase.Idle?0:1;
     public float LaserFlash {
@@ -426,7 +442,7 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
         Mathf.Clamp01((clock-laserFireClock)/laserFlightSeconds):0;
     public float LaserRecoil {
         get {
-            bool laserDeath=Dying&&LastCause==DeathCause.Laser;
+            bool laserDeath=Dying&&DeathBeamVisible;
             if(!laserDeath&&laserPhase!=LaserPhase.Outgoing&&laserPhase!=LaserPhase.Blocked)return 0;
             float age=clock-laserFireClock+(laserDeath?deathAge:0);
             const float peak=.025f,settle=.20f;
@@ -446,6 +462,9 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
     // Death
     private float deathAge;private Vector2 deathOrigin;private bool blasted;
     private FlameDeathTiming deathTiming;
+    internal bool DeathBeamVisible {get;private set;}
+    internal bool DeathCrossReleased {get;private set;}
+    private Vector2 deathBeamEnd;
     internal bool DeathCoreVisible=>Dying&&(!blasted||deathTiming.FinaleAge(deathAge)<NexusImpactVfx.BreakAt);
     private SpriteRenderer shatteredCursor;
     private FlameCursorShatter cursorBreak;
@@ -478,30 +497,89 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
                 float previousClock=clock;
                 clock+=step;int now=Mathf.FloorToInt(clock/Beat);
                 while(lastBeat<now&&Current==State.Running)OnBeat(++lastBeat);
-                if(Current==State.Running){AdvanceRunning(previousClock);if(Current==State.Running){AdvanceDots(step);sweepOpen=true;}}
+                StartDueWarnings();
+                AdvanceRunning(previousClock);
+                if(Running){FinishPattern();AdvanceDots(step);sweepOpen=true;}
             }
         }
         Draw();
     }
     private void StartRunning()
     {
-        Current=State.Running;clock=0;lastBeat=-1;cycleStart=0;
+        Current=State.Running;clock=0;lastBeat=-1;
+        Attacks=GuardsDefended=DotsCollected=0;
+        ResetPatterns();
+        nextPatternBeat=Mathf.Max(1,settings.rotationBeats);
         ClearDots();dotTimer=0;
     }
-    private int RestBeats=>Mathf.Max(0,Mathf.Max(settings.minimumRestBeats,settings.restBeats-Tier));
+    private void ResetPatterns()
+    {
+        patternBag.Reset();
+        pattern=null;waitingForRings=secondLaserPending=false;
+        nextPatternBeat=0;pendingCrossBeat=-1;pendingLaserBeat=float.PositiveInfinity;
+    }
+
     private void OnBeat(int beat)
     {
-        if(laserTurn){
-            if(laserPhase!=LaserPhase.Idle||zonePhase==ZonePhase.Releasing||beat*Beat<nextZoneClock)return;
-            laserTurn=false;cycleStart=beat;zoneHead.Reset();zoneLaunchBeat=-1;
+        if(!pattern.HasValue&&beat>=nextPatternBeat){
+            patternTier=Tier;
+            pattern=patternBag.Next(patternTier);
+            waitingForRings=true;
         }
-        int rotation=Mathf.Max(1,settings.rotationBeats),rel=beat-cycleStart;
-        if(rel==rotation){
-            if(fever.Overdrive.AmberEntering)cycleStart++;
-            else LockZone(beat);
+        if(waitingForRings){
+            bool cross=pattern!=FlameAttackPattern.Laser&&pattern!=FlameAttackPattern.DoubleLaser;
+            bool laser=pattern!=FlameAttackPattern.Cross;
+            if((cross&&fever.Overdrive.AmberEntering)||(laser&&beat*Beat<RedReadyClock))return;
+            waitingForRings=false;
+            SchedulePattern(beat,cross,laser);
         }
-        else if(zonePhase==ZonePhase.Warning&&rel>=rotation+FlameCrossPose.RevealBeats&&rel<rotation+FlameCrossPose.WarningBeats)
+        int elapsed=beat-(zoneLaunchBeat-FlameCrossPose.LaunchBeats);
+        if(zonePhase==ZonePhase.Warning&&elapsed>=FlameCrossPose.RevealBeats&&elapsed<FlameCrossPose.WarningBeats)
             fever.Overdrive.Thump(.35f);
+    }
+
+    private void SchedulePattern(int beat,bool cross,bool laser)
+    {
+        patternBeatSeconds=Beat;
+        patternChargeBeats=Mathf.Max(1,settings.laserWarningBeats);
+        pendingCrossBeat=cross?beat:-1;
+        pendingLaserBeat=laser?beat:float.PositiveInfinity;
+        secondLaserPending=pattern==FlameAttackPattern.DoubleLaser;
+        if(!cross||!laser)return;
+
+        // Work backwards from the two releases. Even a longer custom charge gets its full warning.
+        float releaseGap=pattern==FlameAttackPattern.Staggered?2.5f:0;
+        float laserOffset=FlameCrossPose.LaunchBeats+releaseGap-(patternChargeBeats+.5f);
+        pendingCrossBeat+=Mathf.Max(0,Mathf.CeilToInt(-laserOffset));
+        pendingLaserBeat=pendingCrossBeat+laserOffset;
+    }
+
+    private void StartDueWarnings()
+    {
+        if(!pattern.HasValue||waitingForRings)return;
+        if(pendingCrossBeat>=0&&clock>=pendingCrossBeat*patternBeatSeconds){
+            LockZone(pendingCrossBeat);
+            pendingCrossBeat=-1;
+        }
+        if(clock>=pendingLaserBeat*patternBeatSeconds){
+            StartLaserWarning(pendingLaserBeat);
+            pendingLaserBeat=float.PositiveInfinity;
+        }
+    }
+
+    private void FinishPattern()
+    {
+        if(!pattern.HasValue||waitingForRings||pendingCrossBeat>=0||!float.IsPositiveInfinity(pendingLaserBeat)
+            ||zonePhase!=ZonePhase.Idle||laserPhase!=LaserPhase.Idle)return;
+        if(secondLaserPending){
+            secondLaserPending=false;
+            pendingLaserBeat=Mathf.CeilToInt(Mathf.Max(clock,RedReadyClock)/patternBeatSeconds);
+            return;
+        }
+        int rest=pattern==FlameAttackPattern.Simultaneous?0:
+            Mathf.Max(0,Mathf.Max(settings.minimumRestBeats,settings.restBeats-patternTier));
+        nextPatternBeat=Mathf.CeilToInt(clock/Beat)+rest;
+        pattern=null;
     }
     private Vector2 PlayerPosition(out bool valid)
     {
@@ -510,10 +588,11 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
     }
     private void LockZone(int beat)
     {
+        zoneHead.Reset();
         fever.Overdrive.LockZoneSquare(out zoneAngle,out zoneHalfSide);
         zoneEntryAngle=zoneAngle;
         zoneCenter=stage.NexusPosition;
-        zoneBeat=Beat;zoneWarningClock=beat*zoneBeat;
+        zoneBeat=AttackBeat;zoneWarningClock=beat*zoneBeat;
         zoneHoldClock=(beat+FlameCrossPose.WarningBeats)*zoneBeat;
         zoneLaunchBeat=beat+FlameCrossPose.LaunchBeats;
         zonePhase=ZonePhase.Warning;
@@ -542,7 +621,7 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
     }
     private void AdvanceRunning(float previousClock)
     {
-        if(!laserTurn){
+        if(zonePhase!=ZonePhase.Idle){
             Vector2 head=PlayerPosition(out bool hasPlayer);
             bool visible=zoneHead.Sample(hasPlayer?PlayerCharacterController.instance.CursorVisual:null,head);
             if(zonePhase==ZonePhase.Warning){
@@ -554,7 +633,10 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
                 if(visible&&CrossHit(previousClock,out Vector2 hit,out float hitClock)){
                     clock=hitClock;
                     if(launching)ReleaseZone(previousClock);
-                    BeginDeath(hit,DeathCause.Zone);return;
+                    // Resolve a beam already in flight by this contact time. Only one injury can end the run.
+                    AdvanceLaser();
+                    if(Running)BeginDeath(hit,DeathCause.Zone);
+                    return;
                 }
                 if(launching)ReleaseZone(previousClock);
             }
@@ -564,9 +646,6 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
             zonePhase=ZonePhase.Idle;
             fever.Overdrive.ReformAmber(returnAge);
         }
-        if(!laserTurn&&zonePhase==ZonePhase.Idle&&zoneLaunchBeat>=0&&lastBeat>=zoneLaunchBeat+Mathf.Max(0,RestBeats-1)
-            &&(redReformAt<0||lastBeat*Beat>=redReformAt+OverdriveSquareMotion.SpasmSeconds(0)))
-            StartLaserWarning(lastBeat);
         AdvanceLaser();
     }
     private bool CrossHit(float previousClock,out Vector2 hit,out float hitClock)
@@ -663,13 +742,12 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
         return grow*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(life-.3f,life,age)));
     }
 
-    private void StartLaserWarning(int beat)
+    private void StartLaserWarning(float beat)
     {
-        laserTurn=true;
         laserPhase=LaserPhase.Warning;
-        fever?.Circuits?.BeginLaserCharge(beat);
-        float beatSeconds=Beat;
-        int chargeEndBeat=beat+Mathf.Max(1,settings.laserWarningBeats);
+        fever?.Circuits?.BeginLaserCharge(Mathf.FloorToInt(beat));
+        float beatSeconds=AttackBeat;
+        float chargeEndBeat=beat+(pattern.HasValue?patternChargeBeats:Mathf.Max(1,settings.laserWarningBeats));
         float fireBeat=chargeEndBeat+.5f; // The shot follows the last two flashes at the same half-beat interval.
         laserChargeClock=beat*beatSeconds;
         laserChargeEndClock=chargeEndBeat*beatSeconds;
@@ -685,15 +763,13 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
     {
         if(laserPhase==LaserPhase.Idle)return;
         if(laserPhase==LaserPhase.Blocked){
-            if(clock>=FeedEndClock+Mathf.Max(ArrowNode.DefaultBeamAfterglow,SparkLife)){
+            if(clock>=FeedEndClock+Mathf.Max(ArrowNode.DefaultBeamAfterglow,SparkLife))
                 laserPhase=LaserPhase.Idle;
-                nextZoneClock=clock+RestBeats*Beat;
-            }
             return;
         }
         var player=PlayerCharacterController.instance;
         var box=player!=null?player.GetComponent<BoxCollider2D>():null;
-        if(box==null||!box.isActiveAndEnabled){laserPhase=LaserPhase.Idle;nextZoneClock=clock+Beat;return;}
+        if(box==null||!box.isActiveAndEnabled){laserPhase=LaserPhase.Idle;return;}
         trackedHead=box.transform.TransformPoint(box.offset);
         Vector2 fromCenter=trackedHead-stage.NexusPosition;
         if(fromCenter.sqrMagnitude>.000001f)laserHeading=fromCenter.normalized;
@@ -754,15 +830,26 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
     private void BeginDeath(Vector2 origin,DeathCause cause)
     {
         if(Current==State.Dying||Current==State.Done)return;
+        DeathCrossReleased=ZoneReleasing;
+        DeathBeamVisible=cause==DeathCause.Laser||laserPhase==LaserPhase.Outgoing||laserPhase==LaserPhase.Blocked;
+        deathBeamEnd=cause==DeathCause.Laser?origin:blockPoint;
+        if(cause==DeathCause.Zone&&laserPhase==LaserPhase.Outgoing){
+            var player=PlayerCharacterController.instance;
+            var box=player!=null?player.GetComponent<BoxCollider2D>():null;
+            deathBeamEnd=trackedHead;
+            if(box!=null){
+                var contact=FirstLaserContact(box,player.GetComponent<PlayerCharacterAfterImage>(),LaserMuzzle,
+                    trackedHead,Mathf.Max(0,settings.laserHitRadius),LaserWidth,out _);
+                if(contact.hit)deathBeamEnd=contact.surface;
+            }
+        }
         Current=State.Dying;LastCause=cause;deathOrigin=origin;deathAge=0;cursorImpactFrameTime=0;impactFrame=Time.frameCount;blasted=false;
         stage.FlameDying=true;PlayerCharacterController.instance?.MoveStop();
         var board=stage.NexusPresentation?.GameboardCamera;
         deathTiming=new FlameDeathTiming(settings,board!=null?board:Camera.main,origin,stage.NexusPosition,stage.NexusRadius);
         var od=fever.Overdrive;if(od!=null){od.BeginDeath(deathTiming.AbsorbStart,deathTiming.AbsorbEnd);od.CancelAttack();}
-        if(cause==DeathCause.Laser){
-            zonePhase=ZonePhase.Idle;
-            if(laserView!=null)laserView.Renderer.sortingOrder=45;
-        }
+        if(!DeathCrossReleased)zonePhase=ZonePhase.Idle;
+        if(DeathBeamVisible&&laserView!=null)laserView.Renderer.sortingOrder=45;
         laserPhase=LaserPhase.Idle;
         ShatterCursor();
         Draw();
@@ -930,15 +1017,15 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
                 if(beam.a>0)DrawBlockedBeam(muzzle,width,beam);
                 DrawGuardSparks(width);
             }
-        }else if(Dying&&LastCause==DeathCause.Laser){
-            // A direct hit destroys the cursor immediately. The connected flash dies at that world point.
+        }else if(Dying&&DeathBeamVisible){
+            // A shot already discharged keeps its contact flash while either attack shatters the cursor.
             float age=Time.frameCount==impactFrame?0:deathAge;
             if(age<ArrowNode.DefaultBeamAfterglow){
                 Color beam=EmissionColor;
                 beam.a*=1-age/ArrowNode.DefaultBeamAfterglow;
-                if((deathOrigin-muzzle).sqrMagnitude<.00000001f)
-                    laserView.Sector(deathOrigin,0,Mathf.PI,0,width*.5f,beam,8);
-                else laserView.Line(muzzle,deathOrigin,width,beam);
+                if((deathBeamEnd-muzzle).sqrMagnitude<.00000001f)
+                    laserView.Sector(deathBeamEnd,0,Mathf.PI,0,width*.5f,beam,8);
+                else laserView.Line(muzzle,deathBeamEnd,width,beam);
             }
         }
         laserView.End();
@@ -1012,15 +1099,16 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
     // ---------------------------------------------------------------- lifecycle
     private void ClearCombat()
     {
-        zonePhase=ZonePhase.Idle;crossX=Vector4.zero;zoneHead.Reset();laserTurn=false;zoneLaunchBeat=-1;redReformAt=-1;
-        laserPhase=LaserPhase.Idle;laserChargeClock=laserChargeEndClock=laserFireClock=nextZoneClock=blockClock=circuitTravelAtFinalBeat=0;
+        ResetPatterns();DeathCrossReleased=DeathBeamVisible=false;
+        zonePhase=ZonePhase.Idle;crossX=Vector4.zero;zoneHead.Reset();zoneLaunchBeat=-1;redReformAt=-1;
+        laserPhase=LaserPhase.Idle;laserChargeClock=laserChargeEndClock=laserFireClock=blockClock=circuitTravelAtFinalBeat=0;
         laserHeading=beamDirection=Vector2.right;
         fever?.Overdrive?.CancelAttack();ClearDots();RestoreCursor();
     }
     private void HideCombat(){ClearCursorBreak();zonePhase=ZonePhase.Idle;crossX=Vector4.zero;laserPhase=LaserPhase.Idle;ClearDots();zoneView?.Hide();laserView?.Hide();}
     public void ResetCombat()
     {
-        ClearCombat();Current=State.Idle;LastCause=DeathCause.None;clock=graceAge=deathAge=0;lastBeat=-1;cycleStart=0;
+        ClearCombat();Current=State.Idle;LastCause=DeathCause.None;clock=graceAge=deathAge=0;lastBeat=-1;
         Attacks=GuardsDefended=DotsCollected=0;blasted=false;dotTimer=0;
         if(stage!=null)stage.FlameDying=false;
         if(zoneView!=null)zoneView.Renderer.sortingOrder=-960;

@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -216,6 +218,201 @@ namespace CursorDashTests
                 playerCache.SetValue(null, previousPlayer);
                 gameCache.SetValue(null, previousGame);
             }
+        }
+
+        private static T Property<T>(object owner,string name) =>
+            (T)owner.GetType().GetProperty(name,Instance).GetValue(owner);
+
+        private static void EnableFlameRound(Component combat)
+        {
+            var stage=Field<Component>(combat,"stage");
+            var fever=Field<Component>(combat,"fever");
+            Set(fever,"stage",stage);
+            Set(stage,"boundaryReady",true);
+            Set(stage,"scoreManager",stage.gameObject.AddComponent(Runtime("ScoreManager")));
+            var model=Property<object>(fever,"Model");
+            model.GetType().GetProperty("Overdriven").SetValue(model,true);
+            Set(Field<object>(combat,"settings"),"dotInterval",9999f);
+            Call(combat,"StartRunning");
+        }
+
+        [Test]
+        public void OnlyCollectedFlameDotsUnlockPatternsAfterTheCurrentAttack()
+        {
+            WithFlameCombat(.48f,(combat,drive)=>{
+                EnableFlameRound(combat);
+                var model=Property<object>(Field<object>(combat,"fever"),"Model");
+                model.GetType().GetProperty("Multiplier").SetValue(model,4);
+                var dots=(IList)Field<object>(combat,"dots");
+                var breaks=(IList)Field<object>(combat,"dotBreaks");
+                var dotType=combat.GetType().GetNestedType("Dot",BindingFlags.NonPublic);
+                void Dot(Vector2 point,float age){
+                    object dot=Activator.CreateInstance(dotType);
+                    Set(dot,"position",point);Set(dot,"age",age);dots.Add(dot);
+                }
+                var count=combat.GetType().GetProperty("DotsCollected");
+                try {
+                    Set(combat,"clock",1000f);
+                    for(int i=0;i<4;i++) Call(Field<Component>(combat,"fever"),"AwardFlameDefense",2);
+                    Dot(Vector2.zero,10f);Call(combat,"AdvanceDots",.1f);
+                    Assert.AreEqual(0,dots.Count);
+                    Assert.AreEqual(0,Property<int>(combat,"Tier"));
+                    Assert.AreEqual("32",Property<string>(model,"PointsText"));
+                    Set(combat,"clock",0f);
+                    count.SetValue(combat,7);
+                    Call(combat,"Advance",1f);
+                    float crossAt=Property<float>(combat,"ZoneLaunchClock");
+                    Dot((Vector2)head.transform.position,0f);
+                    var player=head.GetComponent(Runtime("PlayerCharacterController"));
+                    for(int pass=0;pass<2;pass++)
+                        Call(combat,"SweepDots",player,Vector2.right*2,Vector2.right*3);
+                    Assert.AreEqual(8,count.GetValue(combat));
+                    Assert.AreEqual("36",Property<string>(model,"PointsText"));
+                    Assert.AreEqual(1,Property<int>(combat,"Tier"));
+                    Assert.AreEqual(0,Field<int>(combat,"patternTier"));
+                    Assert.AreEqual("Cross",Field<object>(combat,"pattern").ToString());
+                    Call(combat,"Advance",0f);
+                    Assert.AreEqual(crossAt,Property<float>(combat,"ZoneLaunchClock"));
+                    foreach(int n in new[]{15,16,23,24,999}){
+                        count.SetValue(combat,n);
+                        Assert.AreEqual(Math.Min(3,n/8),Property<int>(combat,"Tier"));
+                    }
+                } finally {
+                    foreach(Component burst in breaks){
+                        SceneManager.MoveGameObjectToScene(burst.gameObject,preview);
+                        foreach(string name in new[]{"mesh","material"}){
+                            var asset=Field<UnityEngine.Object>(burst,name);
+                            Set(burst,name,null);UnityEngine.Object.DestroyImmediate(asset);
+                        }
+                        UnityEngine.Object.DestroyImmediate(burst.gameObject);
+                    }
+                    breaks.Clear();Call(combat,"ResetCombat");
+                }
+                Assert.AreEqual(0,count.GetValue(combat));
+                Assert.AreEqual(0,Property<int>(combat,"Tier"));
+            });
+        }
+
+        [Test]
+        public void EachUnlockAddsJustOnePatternAndDealsTheWholeBag()
+        {
+            var bag=Activator.CreateInstance(Runtime("FlamePatternBag"),true);
+            var names=new[]{"Cross","Laser","DoubleLaser","Staggered","Simultaneous"};
+            Assert.AreEqual("Cross",Call(bag,"Next",0).ToString());
+            string last=Call(bag,"Next",0).ToString();
+            Assert.AreEqual("Laser",last);
+            for(int tier=0;tier<=3;tier++){
+                for(int round=0;round<5;round++){
+                    var seen=new List<string>();
+                    for(int index=0;index<tier+2;index++){
+                        string next=Call(bag,"Next",tier).ToString();
+                        if(tier>0&&round==0&&index==0)Assert.AreEqual(names[tier+1],next);
+                        Assert.AreNotEqual(last,next);
+                        seen.Add(next);last=next;
+                    }
+                    CollectionAssert.AreEquivalent(names.Take(tier+2),seen);
+                }
+            }
+            Call(bag,"Reset");
+            Assert.AreEqual("Cross",Call(bag,"Next",0).ToString());
+        }
+
+        [TestCase(.48f,4,30)]
+        [TestCase(.48f,4,120)]
+        [TestCase(.30f,7,60)]
+        public void FullCombatDealsAllPatternsWithIndependentWarningsAndOneRewardPerBeam(float beat,int chargeBeats,int fps)
+        {
+            WithFlameCombat(beat,(combat,drive)=>{
+                EnableFlameRound(combat);
+                Set(Field<object>(combat,"settings"),"laserWarningBeats",chargeBeats);
+                combat.GetType().GetProperty("DotsCollected").SetValue(combat,24);
+                var patterns=new List<string>();
+                var fires=new List<float>();
+                int finished=0,priorGuards=0,priorCrosses=0;
+                float crossAt=-1,redReady=0,angle=45;
+                float dt=1f/fps;
+                for(int frame=0;finished<12&&frame<fps*160;frame++){
+                    string before=Field<object>(combat,"pattern")?.ToString();
+                    string zone=Field<object>(combat,"zonePhase").ToString(),laser=Field<object>(combat,"laserPhase").ToString();
+                    if(zone!="Idle")angle=Property<float>(combat,"ZoneRingAngle")*Mathf.Rad2Deg+45;
+                    var outward=Quaternion.Euler(0,0,angle)*Vector3.right;
+                    head.transform.SetPositionAndRotation(outward*3,Quaternion.Euler(0,0,angle-90));
+                    Set(drive,"squaresAge",3f+frame*dt);
+                    Call(combat,"Advance",dt);
+                    Assert.IsTrue(Property<bool>(combat,"Running"),"A safe diagonal with the cursor rear toward the beam must survive.");
+                    string after=Field<object>(combat,"pattern")?.ToString();
+                    if(before==null&&after!=null){
+                        patterns.Add(after);fires.Clear();crossAt=-1;redReady=0;
+                        Set(Field<object>(combat,"settings"),"minimumRestBeats",after=="Simultaneous"?5:0);
+                        priorGuards=Property<int>(combat,"GuardsDefended");
+                        priorCrosses=Property<int>(combat,"Attacks");
+                    }
+                    if(zone=="Idle"&&Field<object>(combat,"zonePhase").ToString()=="Warning")
+                        crossAt=Property<float>(combat,"ZoneLaunchClock");
+                    if(laser!="Warning"&&Field<object>(combat,"laserPhase").ToString()=="Warning"){
+                        float start=Field<float>(combat,"laserChargeClock"),fire=Field<float>(combat,"laserFireClock");
+                        Assert.That(fire-start,Is.EqualTo((chargeBeats+.5f)*beat).Within(.00003f));
+                        if(fires.Count>0)Assert.GreaterOrEqual(start,redReady);
+                        if(after=="DoubleLaser"){
+                            float now=Property<float>(combat,"CombatSeconds");
+                            foreach(float phase in new[]{.25f,.50f,.75f}){
+                                Set(combat,"clock",start+phase*beat);
+                                float accent=fires.Count==0&&phase!=.5f?.8f:0;
+                                Assert.That(Property<float>(combat,"LaserChargeKick"),Is.EqualTo(accent).Within(.0001f));
+                            }
+                            Set(combat,"clock",now);
+                        }
+                        fires.Add(fire);
+                    }
+                    if(Field<object>(combat,"laserPhase").ToString()=="Blocked")redReady=Property<float>(combat,"RedReadyClock");
+                    if(before==null||after!=null)continue;
+                    finished++;
+                    bool hasCross=before=="Cross"||before=="Staggered"||before=="Simultaneous";
+                    int shots=before=="DoubleLaser"?2:before=="Cross"?0:1;
+                    Assert.AreEqual(hasCross,crossAt>=0,before);
+                    Assert.AreEqual(hasCross?1:0,Property<int>(combat,"Attacks")-priorCrosses,before);
+                    Assert.AreEqual(shots,fires.Count,before);
+                    Assert.AreEqual(shots,Property<int>(combat,"GuardsDefended")-priorGuards,before);
+                    if(before=="Staggered"||before=="Simultaneous")
+                        Assert.That(fires[0]-crossAt,Is.EqualTo(before=="Staggered"?2.5f*beat:0).Within(.00003f));
+                    if(before=="Simultaneous")
+                        Assert.AreEqual(Mathf.CeilToInt(Property<float>(combat,"CombatSeconds")/beat),Field<int>(combat,"nextPatternBeat"));
+                }
+                Assert.AreEqual(12,finished);
+                CollectionAssert.AreEqual(new[]{"Cross","Laser"},patterns.Take(2));
+                var five=new[]{"Cross","Laser","DoubleLaser","Staggered","Simultaneous"};
+                CollectionAssert.AreEquivalent(five,patterns.Skip(2).Take(5));
+                CollectionAssert.AreEquivalent(five,patterns.Skip(7).Take(5));
+                for(int i=1;i<patterns.Count;i++)Assert.AreNotEqual(patterns[i-1],patterns[i]);
+            });
+        }
+
+        [TestCase(true,30)]
+        [TestCase(false,60)]
+        public void EitherLethalHitDuringSimultaneousFireFinishesTheCrossAndOneDeath(bool onCross,int fps)
+        {
+            WithFlameCombat(.48f,(combat,drive)=>{
+                EnableFlameRound(combat);
+                Set(combat,"pattern",Enum.Parse(Runtime("FlameAttackPattern"),"Simultaneous"));
+                Call(combat,"SchedulePattern",0,true,true);
+                try {
+                    for(int frame=0;frame<fps*4&&Property<bool>(combat,"Running");frame++){
+                        float angle=Property<float>(combat,"ZoneRingAngle")*Mathf.Rad2Deg+(onCross?0:45);
+                        var outward=Quaternion.Euler(0,0,angle)*Vector3.right;
+                        head.transform.SetPositionAndRotation(outward*2.6f,Quaternion.Euler(0,0,angle+90));
+                        Call(combat,"Advance",1f/fps);
+                    }
+                    Assert.AreEqual(onCross?"Zone":"Laser",Property<object>(combat,"LastCause").ToString());
+                    Assert.IsTrue(Property<bool>(combat,"DeathBeamVisible"));
+                    Assert.IsTrue(Property<bool>(combat,"DeathCrossReleased"));
+                    Assert.IsTrue(Property<bool>(combat,"ZoneReleasing"));
+                    Assert.AreEqual(0,Property<int>(combat,"GuardsDefended"));
+                    Assert.AreEqual(1,Property<int>(combat,"Attacks"));
+                    for(int i=0;i<8;i++)Call(combat,"AdvanceDeath",.02f);
+                    Assert.IsFalse(Property<bool>(combat,"ZoneReleasing"));
+                    Assert.IsTrue(Property<bool>(combat,"Dying"));
+                } finally {Call(combat,"ResetCombat");Call(drive,"Dispose");}
+            });
         }
 
         private void WithFlameDeath(string cause, bool hasCursorMesh, Action<Component, object> check, Camera board = null, Vector2? hit = null, bool onHeartbeat = false)

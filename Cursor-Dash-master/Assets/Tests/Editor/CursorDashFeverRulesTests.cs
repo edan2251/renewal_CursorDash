@@ -216,14 +216,52 @@ namespace CursorDashTests
             Assert.IsFalse(Blocks(false,0f,true,.2f));
         }
 
-        [Test] public void FirstCyberpunkScoreStartsFeverAndKillTokensAwardOnce()
+        [Test] public void EighthDistinctCyberpunkKillFillsFeverAtAnyMultiplier()
         {
-            var m=New();Assert.IsTrue((bool)Call(m,"Kill",42,1ul));
-            Assert.AreEqual("1",Get(m,"PointsText"));Assert.AreEqual("Closing",Get(m,"Current").ToString());
-            Assert.IsFalse((bool)Call(m,"Kill",42,1ul));
-            Assert.IsTrue((bool)Call(m,"Kill",42,2ul));Assert.IsFalse((bool)Call(m,"Kill",42,1ul));
-            Assert.AreEqual("2",Get(m,"PointsText"));Assert.AreEqual(1d,Get(m,"Gauge"));
-            Call(m,"Tick",1.27d);Assert.AreEqual("Fever",Get(m,"Current").ToString());
+            for(int multiplier=1;multiplier<=4;multiplier++){
+                var m=New();
+                for(int i=1;i<multiplier;i++)Cycle(m);
+                for(ulong token=1;token<=8;token++){
+                    Assert.IsTrue((bool)Call(m,"Kill",42,token));
+                    Assert.IsFalse((bool)Call(m,"Kill",42,token));
+                    Assert.IsFalse((bool)Call(m,"Kill",42,token-1));
+                    Assert.AreEqual(token/8d,Get(m,"Gauge"));
+                    Assert.AreEqual(token<8?"Normal":"Closing",Get(m,"Current").ToString());
+                }
+                Assert.AreEqual((8*multiplier).ToString(),Get(m,"PointsText"));
+                Call(m,"Tick",1.27d);Assert.AreEqual("Fever",Get(m,"Current").ToString());
+            }
+        }
+
+        [Test] public void SeventySecondCollectedFeverBonusTriggersFlameOnceAcrossFeversAndNexusHits()
+        {
+            var m=New();
+            Assert.AreEqual(72,Get(m,"OverdriveThreshold"));
+            for(int round=0;round<6;round++){
+                Assert.IsFalse((bool)Call(m,"AddHeat"));
+                for(ulong token=1;token<=8;token++)Call(m,"Kill",round,token);
+                Assert.IsFalse((bool)Call(m,"AddHeat"));
+                Call(m,"Tick",1.27d);
+                for(int pick=1;pick<=12;pick++){
+                    int total=round*12+pick;
+                    Assert.AreEqual(total==72,Call(m,"AddHeat"));
+                    Assert.AreEqual(total,Get(m,"Heat"));
+                    Assert.AreEqual(total==72,Get(m,"Overdriven"));
+                }
+                if(round==5)break;
+                Call(m,"Tick",8d);
+                Assert.IsFalse((bool)Call(m,"AddHeat"));
+                Call(m,"Tick",.95d);
+                if(round==2){
+                    Call(m,"Kill",100,1ul);Call(m,"NexusHit");
+                    Assert.AreEqual(0d,Get(m,"Gauge"));Assert.AreEqual(1,Get(m,"Multiplier"));
+                    Assert.AreEqual(36,Get(m,"Heat"));
+                }
+            }
+            Assert.IsFalse((bool)Call(m,"AddHeat"));Assert.AreEqual(72,Get(m,"Heat"));
+            Call(m,"FinishOverdrive");Call(m,"Tick",.95d);
+            Assert.IsTrue((bool)Get(m,"Overdriven"));Assert.AreEqual("Normal",Get(m,"Current").ToString());
+            Call(m,"ResetRun");Assert.AreEqual(0,Get(m,"Heat"));Assert.IsFalse((bool)Get(m,"Overdriven"));
         }
         [Test] public void ExitCompletionChangesMultiplierOnceAndCapsAtFour()
         {
@@ -253,7 +291,7 @@ namespace CursorDashTests
         }
         [Test] public void NaturalDecayToZeroRetainsMultiplier()
         {
-            var m=New();var settings=m.GetType().GetField("Settings").GetValue(m);settings.GetType().GetField("chargePerKill").SetValue(settings,.125d);
+            var m=New();
             Cycle(m);Call(m,"Kill",8,1ul);Call(m,"Tick",4d);Assert.AreEqual(.125d,Get(m,"Gauge"));
             Call(m,"Tick",10d);Assert.AreEqual(0d,Get(m,"Gauge"));Assert.AreEqual(2,Get(m,"Multiplier"));
         }
