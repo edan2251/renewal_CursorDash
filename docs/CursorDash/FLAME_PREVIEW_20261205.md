@@ -14,6 +14,8 @@
 
 `PASS` — 편집 모드 78/78, 격리 전투 81,570개 단언. 내보낸 파일 24개의 SHA-256, 로더·프레임워크 JS 구문, Brotli 압축 해제, WebAssembly 모듈 유효성, UnityFS 안의 런타임 빌드 ID를 확인했다. 전용 Chrome 프로필에서 네 런타임 파일을 읽고 게임을 초기화했으며 오프라인 플레이 버튼이 보이는 로그인 화면을 확인했다.
 
-`BLOCKED` — 준비한 두 브랜치의 일반 동시 푸시에 GitHub가 `Invalid username or token`을 반환했다. 원격 공개본은 종전 `cursordash-flame-preview-20261203`이다. 계정 인증 후 일반 푸시와 공개 주소·24개 파일의 SHA-256·기존 루트 버전을 확인한다.
+`PASS` — 사용자 재인증 후 Windows Git Credential Manager로 소스와 Pages를 함께 푸시했다. Pages 작업 47471253218이 커밋 `c2328f0`으로 성공했다. 일반 공개 주소에서 새 로더가 선택되고 파일 24개 모두 HTTP 200 및 로컬 SHA-256 일치를 확인했다. 루트는 기존 빌드 `cursordash-20261105-difficulty-f70fb565edb7`을 제공한다. [불꽃 미리보기](https://edan2251.github.io/renewal_CursorDash/flame/)
 
-`NOT_RUN` — 이번 빌드의 공개본 WebGL, 손으로 조작하는 전투 체감, 모바일. 사용자 플레이 검수는 공개본 갱신 뒤 진행한다.
+`PASS` — 공개본이 Chrome에서 WebGL을 초기화하고 오프라인 플레이 버튼이 있는 로그인 화면을 표시했다. 실행 예외와 콘솔 오류는 0건이었다.
+
+`NOT_RUN` — 손으로 조작하는 전투 체감과 모바일.
