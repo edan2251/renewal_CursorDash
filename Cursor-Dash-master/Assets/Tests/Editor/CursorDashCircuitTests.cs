@@ -2,12 +2,30 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.Rendering;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CursorDashTests
 {
     public class CursorDashCircuitTests
     {
+        [TestCase(GraphicsTier.Tier1)]
+        [TestCase(GraphicsTier.Tier2)]
+        [TestCase(GraphicsTier.Tier3)]
+        public void CircuitPathCompilesForWebGL(GraphicsTier tier)
+        {
+            var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Resources/CursorDash/CircuitPath.shader");
+            Assert.IsNotNull(shader);
+            var pass = ShaderUtil.GetShaderData(shader).GetSubshader(0).GetPass(0);
+            foreach (var stage in new[] { ShaderType.Vertex, ShaderType.Fragment }) {
+                var variant = pass.CompileVariant(stage, Array.Empty<string>(), ShaderCompilerPlatform.GLES3x, BuildTarget.WebGL, tier, true);
+                Assert.IsTrue(variant.Success, string.Join("\n", variant.Messages.Select(message => message.message)));
+                Assert.IsNotEmpty(variant.ShaderData, stage.ToString());
+            }
+        }
+
         // This asmdef intentionally cannot reference Assembly-CSharp. Match the existing regression tests.
         private static Type Runtime(string name)=>AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType(name)).First(t=>t!=null);
         private static object Field(object value,string name)=>value.GetType().GetField(name).GetValue(value);

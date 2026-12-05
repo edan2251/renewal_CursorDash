@@ -15,7 +15,7 @@ Shader "CursorDash/CircuitPath"
    float4 _FeverCenterAspect,_FeverFlow;float _FeverCoreRadius,_CircuitFever,_ScoreHide;sampler2D _CircuitScoreMask;
    float _LaserMaskPass,_LaserProgress;float4 _LaserRestInk;
    F vert(V i){F o;o.vertex=UnityObjectToClipPos(i.vertex);o.color=i.color;o.edge=i.edge;o.viewport=i.viewport;return o;}
-   fixed4 frag(F i):SV_Target{
+   float4 frag(F i):SV_Target{
     float d=1-abs(i.edge.y),r=length(i.edge.xy);
     if(i.edge.z>.5&&i.edge.z<1.5)d=min(1-r,i.edge.x); // Outward semicircle: no alpha overlap on the existing stroke.
     else if(i.edge.z>=1.5)d=1-r; // Flush stroke-sized junction only; no target rings/pads.
@@ -27,9 +27,9 @@ Shader "CursorDash/CircuitPath"
      // R follows each stroke's scheduled arrival. G protects highlights across overlapping strokes.
      float fill=i.edge.w>=1?smoothstep(0,.10,1.10*_LaserProgress-(i.edge.w-1)):0;
      float highlight=any(abs(i.color-_LaserRestInk)>.000004)?1:0;
-     return alpha>0?fixed4(fill*coverage,highlight,0,0):0;
+     return alpha>0?float4(fill*coverage,highlight,0,0):0;
     }
-    return fixed4(i.color.rgb*alpha,alpha);
+    return float4(i.color.rgb*alpha,alpha);
    }
   ENDCG}
  } Fallback Off
