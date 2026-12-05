@@ -1,8 +1,8 @@
 {
-  "buildId": "cursordash-flame-20261205-d109",
-  "sourceCommit": "5d2da7c954515c0a6af26fc0de2be18fc642b4c7",
+  "buildId": "cursordash-flame-20261206-d124",
+  "sourceCommit": "0936debe63b1fa1ffc924cf2b5d519e3e10b78c5",
   "unity": "6000.3.23f1",
   "compression": "Brotli + decompression fallback",
   "purpose": "GitHub Pages /flame/ offline playtest",
-  "builtUtc": "2026-12-04T20:49:40.0546554Z"
+  "builtUtc": "2026-12-05T20:28:10.8895633Z"
 }
