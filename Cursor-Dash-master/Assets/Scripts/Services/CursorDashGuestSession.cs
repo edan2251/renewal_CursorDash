@@ -225,6 +225,7 @@ public sealed partial class CursorDashGuestSession : MonoBehaviour
         LoginError = "";
         double.TryParse(lifetime, NumberStyles.None, Invariant, out var life);
         expiresAt = Time.realtimeSinceStartupAsDouble + Math.Max(1, (life > 0 ? life : 3600) - 60);
+        DummyIAP.Init(nextUid, token, null);
     }
 
     public void SignOut()
@@ -242,6 +243,7 @@ public sealed partial class CursorDashGuestSession : MonoBehaviour
         GoogleDisplayName = "";
         SigningIn = syncing = syncAgain = NeedsNewGuest = false;
         uid = refreshToken = idToken = null;
+        ResetWallet();
         expiresAt = 0;
         ServerBest = null;
         sessionBest = null;

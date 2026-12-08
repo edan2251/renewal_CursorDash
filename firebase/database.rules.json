@@ -42,6 +42,75 @@
         },
         "$other": { ".validate": false }
       }
+    },
+    "wallets": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['coins','last']) && !root.child('walletEvents').child($uid).child(newData.child('last').val()).exists() && newData.parent().parent().child('walletEvents').child($uid).child(newData.child('last').val()).child('delta').isNumber() && newData.child('coins').val() === (data.child('coins').exists() ? data.child('coins').val() : 0) + newData.parent().parent().child('walletEvents').child($uid).child(newData.child('last').val()).child('delta').val()",
+        "coins": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 9007199254740991"
+        },
+        "last": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.isString() && newData.val().matches(/^[rapus][0-9a-f]{32}$/)"
+        },
+        "cursors": {
+          "$cursor": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && !data.exists()",
+            ".validate": "newData.val() === true && newData.parent().parent().parent().parent().child('walletEvents').child($uid).child(newData.parent().parent().parent().parent().child('wallets').child($uid).child('last').val()).child('kind').val() === 'unlock' && newData.parent().parent().parent().parent().child('walletEvents').child($uid).child(newData.parent().parent().parent().parent().child('wallets').child($uid).child('last').val()).child('item').val() === $cursor"
+          }
+        },
+        "noAds": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && !data.exists()",
+          ".validate": "newData.val() === true && newData.parent().parent().parent().child('walletEvents').child($uid).child(newData.parent().parent().parent().child('wallets').child($uid).child('last').val()).child('item').val() === 'no_ads'"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "walletEvents": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$tx": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && !data.exists()",
+          ".validate": "newData.hasChildren(['kind','item','delta']) && $tx.matches(/^[rapus][0-9a-f]{32}$/) && newData.parent().parent().parent().child('wallets').child($uid).child('last').val() === $tx && ((newData.child('kind').val() === 'round' && $tx === 'r' + newData.child('item').val() && newData.child('delta').val() > 0) || (newData.child('kind').val() === 'bonus' && $tx === 'a' + newData.child('item').val() && root.child('walletEvents').child($uid).child('r' + newData.child('item').val()).child('kind').val() === 'round' && newData.child('delta').val() === root.child('walletEvents').child($uid).child('r' + newData.child('item').val()).child('delta').val()) || (newData.child('kind').val() === 'purchase' && $tx.matches(/^p[0-9a-f]{32}$/) && newData.parent().parent().parent().child('purchases').child($uid).child($tx).child('product').val() === newData.child('item').val() && ((newData.child('item').val() === 'cursor_1200' && newData.child('delta').val() === 1200) || (newData.child('item').val() === 'no_ads' && newData.child('delta').val() === 0 && !root.child('wallets').child($uid).child('noAds').exists() && newData.parent().parent().parent().child('wallets').child($uid).child('noAds').val() === true))) || (newData.child('kind').val() === 'spend' && $tx.matches(/^s[0-9a-f]{32}$/) && newData.child('item').val() === 'coins' && newData.child('delta').val() < 0) || (newData.child('kind').val() === 'unlock' && $tx.matches(/^u[0-9a-f]{32}$/) && !root.child('wallets').child($uid).child('cursors').child(newData.child('item').val()).exists() && newData.parent().parent().parent().child('wallets').child($uid).child('cursors').child(newData.child('item').val()).val() === true && ((newData.child('item').val() === 'stream' && newData.child('delta').val() === -600) || (newData.child('item').val() === 'pivot' && newData.child('delta').val() === -1200) || (newData.child('item').val() === 'crest' && newData.child('delta').val() === -1800))))",
+          "delta": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() <= 9007199254740991"
+          },
+          "kind": {
+            ".validate": "newData.isString()"
+          },
+          "item": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-9a-z_]{1,40}$/)"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "purchases": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".indexOn": [
+          "product"
+        ],
+        "$tx": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && !data.exists()",
+          ".validate": "newData.hasChildren(['product','time']) && newData.parent().parent().parent().child('walletEvents').child($uid).child($tx).child('kind').val() === 'purchase' && newData.parent().parent().parent().child('walletEvents').child($uid).child($tx).child('item').val() === newData.child('product').val() && newData.parent().parent().parent().child('wallets').child($uid).child('last').val() === $tx",
+          "product": {
+            ".validate": "newData.val() === 'no_ads' || newData.val() === 'cursor_1200'"
+          },
+          "time": {
+            ".validate": "newData.isNumber() && newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

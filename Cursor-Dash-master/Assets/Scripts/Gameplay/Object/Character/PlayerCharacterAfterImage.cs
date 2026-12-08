@@ -46,6 +46,8 @@ public class PlayerCharacterAfterImage : MonoBehaviour
     public float DisplayedTrailLength=>visualLength;
 
     public float Lifetime => lifetime;
+    internal Gradient DisplayGradient { get; private set; }
+    internal float LifetimeFor(DashCursor style) => CursorDashTuning.Number("trail.lifetime",sourceLifetime) * (style?.Tail ?? 100) / 100f;
     public CursorDashGhostDemonstration Demonstration {get;private set;}
     public void ConfigureDemonstration(CursorDashGhostDemonstration owner,GameObject collisionPool){Demonstration=owner;trailCollisions=collisionPool;}
     // Timed collider telemetry only; retained beam defense uses the rendered path below.
@@ -72,7 +74,7 @@ public class PlayerCharacterAfterImage : MonoBehaviour
     public void ApplyTuning()
     {
         ClearTrail();
-        lifetime=CursorDashTuning.Number("trail.lifetime",sourceLifetime);
+        lifetime=LifetimeFor(Demonstration==null && player!=null ? player.CursorStyle : null);
         sampleInterval=CursorDashTuning.Number("trail.sample",sourceSample);
         segmentWidth=CursorDashTuning.Number("trail.hitWidth",sourceWidth);
         minimumDistance=CursorDashTuning.Number("trail.distance",sourceDistance);
@@ -144,6 +146,7 @@ public class PlayerCharacterAfterImage : MonoBehaviour
         var gradient=new Gradient();
         gradient.SetKeys(new[]{new GradientColorKey(color,0),new GradientColorKey(color,1)},
             new[]{new GradientAlphaKey(alpha*color.a,0),new GradientAlphaKey(tail*color.a,FadeStart(fade)),new GradientAlphaKey(0,1)});
+        DisplayGradient=gradient;
         visual.colorGradient=gradient;
         if(ribbon!=null)ribbon.colorGradient=gradient;
     }
@@ -271,7 +274,7 @@ public class PlayerCharacterAfterImage : MonoBehaviour
     internal bool TryGetLaserBlock(Vector2 start,Vector2 end,float radius,out CursorLaserContact closest,out bool rearFacesBeam)
     {
         radius=Mathf.Max(0,radius);
-        rearFacesBeam=rearGuard.TryHit(player!=null?player.CursorVisual:null,start,end,radius,out closest);
+        rearFacesBeam=rearGuard.TryHit(player!=null?player.CursorVisual:null,start,end,radius,out closest, player!=null && player.CursorStyle != DashCursor.All[0] ? player.BaseArtwork : null);
         if(!rearFacesBeam)closest=default;
         if(visualPath==null||recordedCount==0||ribbon==null)return closest.hit;
 

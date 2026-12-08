@@ -3,6 +3,67 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { randomUUID } from 'node:crypto';
 
+// The same atomic fields as WalletEntry.Changes in the game. Only a local demo emulator is accepted above.
+test('wallet settles the score and ad once, buys four cursor styles and restores purchases', async () => {
+    const user = await guest(), other = await guest();
+    const uid = user.localId, token = user.idToken;
+    const read = async (path, who = token) => {
+        const target = new URL('/' + path + '.json', database);
+        target.searchParams.set('ns', project + '-default-rtdb'); target.searchParams.set('auth', who);
+        return fetch(target);
+    };
+    const patch = async (id, kind, item, delta, who = token) => {
+        const changes = {
+            ['wallets/' + uid + '/coins']: { '.sv': { increment: delta } },
+            ['wallets/' + uid + '/last']: id,
+            ['walletEvents/' + uid + '/' + id]: { kind, item, delta }
+        };
+        if (kind === 'purchase') {
+            changes['purchases/' + uid + '/' + id] = { product: item, time: { '.sv': 'timestamp' } };
+            if (item === 'no_ads') changes['wallets/' + uid + '/noAds'] = true;
+        }
+        if (kind === 'unlock') changes['wallets/' + uid + '/cursors/' + item] = true;
+        const target = new URL('/.json', database);
+        target.searchParams.set('ns', project + '-default-rtdb'); target.searchParams.set('auth', who);
+        return fetch(target, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes) });
+    };
+    const key = () => randomUUID().replaceAll('-', '');
+    const balance = async () => (await read('wallets/' + uid + '/coins')).json();
+    const run = key();
+    assert.equal((await record(uid, token, 'PUT', {name:'Cursor',score:150})).status, 200);
+    assert.equal((await patch('r' + run,'round',run,150)).status, 200);
+    assert.equal(await balance(), 150);
+    assert.equal((await patch('r' + run,'round',run,150)).status, 401);
+    assert.equal((await patch('a' + run,'bonus',run,150)).status, 200);
+    assert.equal((await patch('a' + run,'bonus',run,150)).status, 401);
+    assert.equal(await balance(), 300);
+    assert.equal((await (await read('scores/' + uid)).json()).score, 150);
+    assert.equal((await patch('u' + key(),'unlock','stream',-600)).status, 401);
+    const fork = key();
+    assert.equal((await patch('r' + fork,'round',fork,125,other.idToken)).status, 401);
+    const purchases = ['p' + key(), 'p' + key(), 'p' + key()];
+    const pack = await Promise.all(purchases.map(id => patch(id,'purchase','cursor_1200',1200)));
+    assert.deepEqual(pack.map(r => r.status), [200,200,200]);
+    assert.equal(await balance(), 3900);
+    assert.equal((await patch(purchases[0],'purchase','cursor_1200',1200)).status, 401);
+    for (const [cursor, price] of [['stream',600],['pivot',1200],['crest',1800]]) {
+        const both = await Promise.all([0,1].map(() => patch('u' + key(),'unlock',cursor,-price)));
+        assert.deepEqual(both.map(r => r.status).sort(), [200,401]);
+    }
+    const permanent = 'p' + key();
+    assert.equal((await patch(permanent,'purchase','no_ads',0)).status, 200);
+    assert.equal((await patch('p' + key(),'purchase','no_ads',0)).status, 401);
+    assert.equal(await balance(), 300);
+    const restored = await (await read('wallets/' + uid)).json();
+    assert.deepEqual(restored.cursors, {stream:true,pivot:true,crest:true});
+    assert.equal(restored.noAds, true);
+    const receipts = await (await read('purchases/' + uid)).json();
+    assert.equal(Object.keys(receipts).length, 4);
+    assert.equal(receipts[permanent].product, 'no_ads');
+    assert.equal(typeof receipts[permanent].time, 'number');
+    assert.equal((await read('wallets/' + uid, other.idToken)).status, 401);
+});
+
 function emulator(variable) {
     const value = process.env[variable];
     if (!/^127\.0\.0\.1:\d+$/.test(value ?? '')) throw new Error('Set ' + variable + ' to a loopback emulator');

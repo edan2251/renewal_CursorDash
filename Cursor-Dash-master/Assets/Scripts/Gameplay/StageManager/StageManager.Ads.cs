@@ -15,10 +15,18 @@ public partial class StageManager
     private int adCloseFrame;
     private Action pendingAdStart;
     private EventSystem pausedEventSystem;
+    private string walletRound;
+    private long roundCurrency;
+    private bool baseSaved, bonusQueued, bonusSaved, rewardSaveFailed;
+    public long EarnedCurrency => rewardSaveFailed && !baseSaved ? 0 : roundCurrency + (bonusQueued ? roundCurrency : 0);
+    public bool HasRoundCurrency => walletRound != null && SameRoundPlayer && RecordEligible;
+    public bool CurrencySettling => roundCurrency > 0 && (!baseSaved || (bonusQueued && !bonusSaved));
+    public bool CurrencySaveFailed => rewardSaveFailed;
 
     public CursorDashRoundAds Ads { get; private set; }
     public bool AdInputBlocked => Ads?.IsShowing == true || waitForAdRelease;
-    public bool CanWatchResultAd => Ads?.CanReward == true && SameRoundPlayer && RecordEligible;
+    public bool CanWatchResultAd => Ads?.CanReward == true && HasRoundCurrency && roundCurrency > 0 &&
+        baseSaved && !bonusQueued && DummyIAP.IsReady;
     private bool SameRoundPlayer => CursorDashGuestSession.Instance?.AdOwner == roundAdOwner;
 
     private void InitializeAds()
@@ -46,6 +54,8 @@ public partial class StageManager
 
     public void StartAfterInterstitial(Action start)
     {
+        var account = CursorDashGuestSession.Instance;
+        Ads.InterstitialsRemoved = account != null && (account.DeviceTesting ? account.ShopNoAds : account.SignedIn && (!account.WalletReady || account.CheckingLegacyNoAds || account.OwnsNoAds));
         Ads.BeforeReplay(() =>
         {
             if (waitForAdRelease) pendingAdStart = start;
@@ -111,16 +121,37 @@ public partial class StageManager
             CursorDashPointsRecord.ReadForPlayer(map) == points;
     }
 
+    private void BeginCurrencyRound()
+    {
+        var account = CursorDashGuestSession.Instance;
+        roundAdOwner = account?.AdOwner;
+        walletRound = account?.SignedIn == true && !account.DeviceTesting && RecordEligible ? Guid.NewGuid().ToString("N") : null;
+        roundCurrency = 0;
+        baseSaved = bonusQueued = bonusSaved = rewardSaveFailed = false;
+    }
+
+    private void AwardRoundCurrency(BigInteger score)
+    {
+        if (!HasRoundCurrency || roundCurrency > 0 || !WalletEntry.TryPoints(score, out roundCurrency)) return;
+        var id = walletRound;
+        CursorDashGuestSession.Instance.EnqueueWallet(WalletEntry.Round(id, roundCurrency, false), ok => {
+            if (walletRound != id || !SameRoundPlayer) return;
+            baseSaved = ok; rewardSaveFailed = !ok;
+        });
+    }
+
     public void WatchResultAd()
     {
         if (AdInputBlocked || !CanWatchResultAd || Space?.AwaitingReturnClick != true) return;
-        Ads.WatchReward(points =>
+        var id = walletRound;
+        Ads.WatchReward(totalCurrency =>
         {
-            if (!SameRoundPlayer || Space?.AwaitingReturnClick != true || !RecordEligible) return false;
-            Fever.Model.ApplyResultReward(points);
-            lastRoundRecord = SettleFinalPoints(GameManager.instance.MapInformation.mapName, points, true) || lastRoundRecord;
-            Space.PresentReward(points, lastRoundRecord);
-            return true;
+            if (walletRound != id || !HasRoundCurrency || Space?.AwaitingReturnClick != true || bonusQueued) return false;
+            bonusQueued = CursorDashGuestSession.Instance.EnqueueWallet(WalletEntry.Round(id, roundCurrency, true), ok => {
+                if (walletRound != id || !SameRoundPlayer) return;
+                bonusSaved = ok; if (!ok) bonusQueued = false; rewardSaveFailed = !ok;
+            });
+            return bonusQueued;
         });
     }
 }

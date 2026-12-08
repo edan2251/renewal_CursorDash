@@ -56,6 +56,8 @@ public sealed partial class CursorDashGuestSession
     // Stats use their own queue. A pending or denied statistics write must not hold up a leaderboard read.
     private void Update()
     {
+        TickDeviceShop();
+        TickWallet();
         double now = Time.realtimeSinceStartupAsDouble;
         if (!SignedIn || SigningIn || sendingAds || pendingAds == null || pendingAds.Count == 0 || now < nextAdAttempt) return;
         if (now >= expiresAt)

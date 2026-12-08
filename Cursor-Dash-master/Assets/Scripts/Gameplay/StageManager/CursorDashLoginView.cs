@@ -13,9 +13,15 @@ public sealed class CursorDashLoginView : MonoBehaviour
     private CursorDashGuestSession session;
     private CursorDashViewFonts fonts;
     private bool entering;
+    private Rect safePixels;
+    private Vector2 canvasSize;
+    private RectTransform safeLayout;
+
+    private bool GoogleAvailable => Application.platform == RuntimePlatform.WebGLPlayer;
 
     private void Start()
     {
+        BuildSafeLayout();
         session = CursorDashGuestSession.Open();
         fonts = new CursorDashViewFonts();
         string language = CursorDashTuning.MenuLanguage;
@@ -28,12 +34,45 @@ public sealed class CursorDashLoginView : MonoBehaviour
             else fonts.Bind(label);
         }
         offlineLabel.text = CursorDashGuestCopy.Text(Line.OfflinePlay);
-        if (googleLabel != null) googleLabel.text = CursorDashGuestCopy.Text(Line.GoogleLogin);
+        if (googleLabel != null) googleLabel.text = CursorDashGuestCopy.Text(GoogleAvailable ? Line.GoogleLogin : Line.GoogleBrowserLabel);
         session.Changed += Refresh;
         loginButton.onClick.AddListener(Login);
         if (googleButton != null) googleButton.onClick.AddListener(session.BeginGoogle);
         offlineButton.onClick.AddListener(Offline);
         Refresh();
+    }
+
+    // The existing scene supplies all placements in 540 × 960 design units.
+    // Fit that composition inside the safe area on narrow phones and landscape windows.
+    private void BuildSafeLayout()
+    {
+        var root = (RectTransform)transform;
+        var content = new System.Collections.Generic.List<RectTransform>();
+        foreach (Transform child in root)
+            if (child is RectTransform rect && child.GetComponent<CursorDashLoginBackdrop>() == null) content.Add(rect);
+        safeLayout = (RectTransform)new GameObject("Login safe area", typeof(RectTransform)).transform;
+        safeLayout.SetParent(root, false);
+        foreach (var item in content) item.SetParent(safeLayout, false);
+        FitSafeArea();
+    }
+
+    private void LateUpdate() => FitSafeArea();
+
+    private void FitSafeArea()
+    {
+        if (safeLayout == null) return;
+        var root = (RectTransform)transform;
+        var safe = Screen.safeArea;
+        if (safe.width <= 0 || safe.height <= 0 || Screen.width <= 0 || Screen.height <= 0) return;
+        if (safePixels == safe && canvasSize == root.rect.size) return;
+        safePixels = safe; canvasSize = root.rect.size;
+        Vector2 screen = new Vector2(Screen.width, Screen.height);
+        Vector2 usable = Vector2.Scale(canvasSize, safe.size / screen);
+        float scale = CursorDashOptionStyle.ContentScale(canvasSize.y, usable);
+        safeLayout.anchorMin = safeLayout.anchorMax = safe.center / screen;
+        safeLayout.anchoredPosition = Vector2.zero;
+        safeLayout.sizeDelta = usable / scale;
+        safeLayout.localScale = Vector3.one * scale;
     }
 
     private void Login() => session.Login(session.NeedsNewGuest);
@@ -45,7 +84,7 @@ public sealed class CursorDashLoginView : MonoBehaviour
         if (session.SignedIn && !session.SigningIn) { EnterMenu(); return; }
         loginButton.interactable = !session.SigningIn;
         offlineButton.interactable = !session.SigningIn;
-        if (googleButton != null) googleButton.interactable = !session.SigningIn;
+        if (googleButton != null) googleButton.interactable = GoogleAvailable && !session.SigningIn;
         loginLabel.text = CursorDashGuestCopy.Text(session.SigningIn ? Line.Connecting : session.NeedsNewGuest ? Line.NewGuest : Line.Login);
         status.text = session.LoginError;
     }

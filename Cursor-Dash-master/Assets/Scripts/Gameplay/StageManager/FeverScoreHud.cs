@@ -195,7 +195,10 @@ public sealed class FeverBackgroundScore
         color.a=(float)pulse.Opacity(rest,boost,maximum);
         // D-053 score tint/response: no additional cyan recoloring during an award.
         if(best){
-            float alpha=Mathf.Lerp(authored!=null?authored.MainTint.a:Value(v==null?.85f:v.spaceMainScoreOpacity,.85f,.4f,1),color.a,space.ScoreOpacityTravel);
+            float mainAlpha=authored!=null?authored.MainTint.a:Value(v==null?.85f:v.spaceMainScoreOpacity,.85f,.4f,1);
+            if (stage.MainMenuView != null)
+                mainAlpha = space.IsReturning ? Mathf.Lerp(mainAlpha, .30f, space.ReturnRevealProgress) : .30f;
+            float alpha=Mathf.Lerp(mainAlpha,color.a,space.ScoreOpacityTravel);
             color=Color.Lerp(authored==null?Color.white:authored.MainTint,color,space.ScoreTintTravel);color.a=alpha;
         }
         if(tutorial){glyphScale*=Mathf.Lerp(.025f,1,reveal);root.transform.position=Vector2.Lerp(stage.NexusPosition,destination,reveal);color.a*=reveal;}

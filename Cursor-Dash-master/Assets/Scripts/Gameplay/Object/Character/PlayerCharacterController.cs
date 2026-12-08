@@ -21,6 +21,8 @@ public class PlayerCharacterController : Singleton<PlayerCharacterController>
     private Vector2 maximum;
     [SerializeField] private SpriteRenderer cursorVisual;
     internal SpriteRenderer CursorVisual=>cursorVisual;
+    internal Sprite BaseArtwork { get; private set; }
+    internal DashCursor CursorStyle { get; private set; } = DashCursor.All[0];
     private Color initialVisualColor;
     private float sourceVisualScale;private Vector2 sourceColliderSize;
     private Vector3 sourceVisualPose;
@@ -44,6 +46,7 @@ public class PlayerCharacterController : Singleton<PlayerCharacterController>
         // The visible cursor lives on a child so resizing it does not shrink the body collider.
         SpriteRenderer visual = cursorVisual!=null?cursorVisual:transform.Find("CursorVisual").GetComponent<SpriteRenderer>();
         cursorVisual=visual;
+        BaseArtwork=visual.sprite;
         sourceVisualScale=visual.transform.localScale.x;
         sourceVisualPose=visual.transform.localScale;
         var box=GetComponent<BoxCollider2D>();
@@ -75,7 +78,7 @@ public class PlayerCharacterController : Singleton<PlayerCharacterController>
         maximum=boundsCamera.ViewportToWorldPoint(new Vector3(1-margin,1-margin,0));
         Vector2 displacement = AdvanceMotion(ref travelDirection, ref travelSpeed, moveVector,
             MoveSpeed, CursorDashTuning.Number("player.acceleration",acceleration),CursorDashTuning.Number("player.release",releaseDeceleration),
-            CursorDashTuning.Number("player.turn",DefaultTurnDegreesPerSecond), Time.fixedDeltaTime);
+            CursorDashTuning.Number("player.turn",DefaultTurnDegreesPerSecond) * CursorStyle.Turn / 100f, Time.fixedDeltaTime);
         if (displacement == Vector2.zero)
         {
             if (previousSpeed > 0f && body != null)
@@ -154,6 +157,11 @@ public class PlayerCharacterController : Singleton<PlayerCharacterController>
     }
     public void ApplyRoundTuning()
     {
+        if (!useCharacterSettings && Demonstration == null && gameObject.scene.name == "Cyberpunk")
+        {
+            CursorStyle = DashCursor.Find(CursorDashGuestSession.Instance?.ShopEquipped) ?? DashCursor.All[0];
+            if (cursorVisual != null) cursorVisual.sprite = CursorArtwork.For(CursorStyle, BaseArtwork);
+        }
         if(cursorVisual!=null){
             float visualScale=CursorDashTuning.FeedbackNumber("player.visualScale",sourceVisualScale);
             // Authored aspect/scale is the default. Explicit developer scale keeps its existing uniform override semantics.

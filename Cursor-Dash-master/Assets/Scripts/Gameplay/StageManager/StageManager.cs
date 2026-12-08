@@ -324,7 +324,7 @@ public partial class StageManager : MonoBehaviour
         }
         bool eligible = RecordEligible && !CursorDashSession.IsPractice && !CursorDashTuning.DevEnabled;
         lastRoundRecord = SettleFinalPoints(map.mapName, Fever.Model.Points, eligible);
-        if (eligible) Ads?.CompleteRound(Fever.Model.Points);
+        if (eligible) { Ads?.CompleteRound(Fever.Model.Points); AwardRoundCurrency(Fever.Model.Points); }
         Fever.SnapDisplayedScore();
         manager.soundManager.PullSound(manager.soundManager.BGMSource);
         Vector2 point=pendingLethal?lastContact:NexusPosition;
@@ -415,8 +415,8 @@ public partial class StageManager : MonoBehaviour
     }
     public void BeginSpaceGameplay()
     {
-        roundAdOwner = CursorDashGuestSession.Instance?.AdOwner;
         RecordEligible=!CursorDashSession.IsPractice&&!CursorDashTuning.DevEnabled;
+        BeginCurrencyRound();
         RecordExclusionReason=RecordEligible?"":CursorDashSession.IsPractice?"훈련·가이드 모드":"개발자 모드";
         state=RoundState.Playing;GameManager.instance.CurrentSceneType=GameManager.SceneType.InGame;
         if(CursorDashSession.IsPractice){Practice=gameObject.AddComponent<CursorDashPractice>();Practice.Initialize(this);}else GetComponent<PatternReader>()?.StartRound();

@@ -16,10 +16,14 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     [SerializeField] private TMP_Text caption;
     [SerializeField] private TMP_Text guestLabel;
     [SerializeField] private Button resultReward;
+    [SerializeField] private TestMode purchaseTestMode;
+    public TestMode PurchaseTestMode => purchaseTestMode;
     [SerializeField] private TMP_Text rewardLabel;
     private int presentedMultiplier;
     private float rewardLineWidth;
-    private TMP_FontAsset authoredGuestFont;
+    private float economyScale = 2f;
+    private TMP_FontAsset authoredGuestFont, authoredPromptFont, authoredRewardFont;
+    private string rewardLanguage;
     [SerializeField] private GameObject pauseButton;
     [SerializeField] private string bestLabel = "BEST";
     [SerializeField] private string newBestLabel = "NEW BEST";
@@ -31,6 +35,21 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     public bool IsConfigured => canvas != null && promptPlacement != null && promptAnimation != null && prompt != null && captionPlacement != null && captionAnimation != null && captionOpacity != null && caption != null;
     public Canvas Canvas => canvas;
     public TMP_Text Prompt => prompt;
+    internal TMP_FontAsset MenuFont => authoredPromptFont != null ? authoredPromptFont : prompt.font;
+
+    internal void SizeEconomyActions(float scale)
+    {
+        economyScale = scale;
+        promptPlacement.sizeDelta = new Vector2(460f,64f) * scale;
+        prompt.color = CursorDashOptionStyle.Ink;
+        prompt.fontSize = prompt.fontSizeMax = 18f * scale;
+        prompt.fontSizeMin = 15f * scale;
+        prompt.enableAutoSizing = true;
+        if (rewardLabel == null) return;
+        rewardLabel.fontSize = rewardLabel.fontSizeMax = 18f * scale;
+        rewardLabel.fontSizeMin = 15f * scale;
+        rewardLineWidth = rewardLabel.preferredWidth + 24f * scale;
+    }
     public TMP_Text Caption => caption;
     public RectTransform PromptPlacement => promptPlacement;
     public RectTransform CaptionPlacement => captionPlacement;
@@ -40,8 +59,16 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     public void PrepareRendering()
     {
         if (fonts != null) return;
+        authoredPromptFont = prompt.font;
+        if (rewardLabel != null) authoredRewardFont = rewardLabel.font;
         fonts = new CursorDashViewFonts(); fonts.Bind(prompt); fonts.Bind(caption);
         if (guestLabel != null) authoredGuestFont = guestLabel.font;
+    }
+
+    public void SetEconomyFont(TMP_FontAsset regional)
+    {
+        fonts?.Bind(prompt, regional != null ? regional : authoredPromptFont);
+        if (rewardLabel != null) fonts?.Bind(rewardLabel, regional != null ? regional : authoredRewardFont);
     }
 
     public void BindResultReward(UnityAction reward)
@@ -55,10 +82,14 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     {
         if (resultReward != null && resultReward.gameObject.activeSelf != ready)
             resultReward.gameObject.SetActive(ready);
-        if (ready && rewardLabel != null && multiplier != presentedMultiplier)
+        if (ready && rewardLabel != null && (multiplier != presentedMultiplier || rewardLanguage != CursorDashTuning.MenuLanguage))
         {
-            rewardLabel.text = $"▷  광고 보고 점수 ×{multiplier}";
-            rewardLineWidth = rewardLabel.preferredWidth + 48f;
+            rewardLanguage = CursorDashTuning.MenuLanguage;
+            string label = rewardLanguage == "en" ? "Watch ad · cursors" : rewardLanguage == "ja" ? "広告でカーソル" :
+                rewardLanguage == "zh-Hans" ? "看广告 · 光标" : "광고 보고 커서";
+            rewardLabel.color = CursorDashOptionStyle.Accent;
+            rewardLabel.text = $"{label} ×{multiplier}";
+            rewardLineWidth = rewardLabel.preferredWidth + 24f * economyScale;
             presentedMultiplier = multiplier;
         }
     }
@@ -76,7 +107,7 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
         // The transparent hit area follows the lettering and leaves the rest of the score screen tappable.
         var box = (RectTransform)resultReward.transform;
         float width = Mathf.Min(rewardLineWidth, max.x - min.x);
-        float height = Mathf.Min(144f, max.y - min.y);
+        float height = Mathf.Min(60f * economyScale, max.y - min.y);
         box.sizeDelta = new Vector2(width, height);
         box.anchoredPosition = new Vector2(
             Mathf.Clamp(bottom.x, min.x + width * .5f, max.x - width * .5f),
@@ -95,7 +126,7 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     {
         if (guestLabel == null) return;
         var session = CursorDashGuestSession.Instance;
-        bool show = main && session != null && session.SignedIn;
+        bool show = main && session != null && session.SignedIn && GetComponent<CursorDashMenuEconomy>() == null;
         guestLabel.gameObject.SetActive(show);
         if (!show) return;
         string lang = CursorDashTuning.MenuLanguage;

@@ -77,11 +77,12 @@ internal sealed class CursorRearGuard
         world = new Vector2[count];
     }
 
-    public bool TryHit(SpriteRenderer view, Vector2 start, Vector2 end, float beamRadius, out CursorLaserContact rear)
+    public bool TryHit(SpriteRenderer view, Vector2 start, Vector2 end, float beamRadius, out CursorLaserContact rear, Sprite guardShape = null)
     {
         rear = default;
         if (view == null || !view.enabled || view.forceRenderingOff || !view.gameObject.activeInHierarchy || view.sprite == null) return false;
-        if (sprite != view.sprite) ReadOutline(view.sprite);
+        Sprite shape = guardShape != null ? guardShape : view.sprite;
+        if (sprite != shape) ReadOutline(shape);
         Vector2 flip = new Vector2(view.flipX ? -1 : 1, view.flipY ? -1 : 1);
         var pose = view.transform;
         Vector2 localStart = Vector2.Scale(pose.InverseTransformPoint(start), flip);

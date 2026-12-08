@@ -87,7 +87,7 @@ namespace CursorDashTests
                 Assert.IsFalse(reward.gameObject.activeSelf);
                 present.Invoke(view, new object[] { true, 3 });
                 Assert.IsTrue(reward.gameObject.activeSelf);
-                Assert.AreEqual("▷  광고 보고 점수 ×3", label.GetType().GetProperty("text").GetValue(label));
+                Assert.AreEqual("▷  광고 보고 커서 ×3", label.GetType().GetProperty("text").GetValue(label));
                 Canvas.ForceUpdateCanvases();
                 var safe = new Rect(0, 0, width, height);
                 var scoreBottom = new Vector2(safe.center.x, safe.height * .42f);
@@ -129,58 +129,27 @@ namespace CursorDashTests
             }
         }
 
-        [Test] public void FinalRewardChangesOnlyTheFinishedScore()
+        [Test] public void DoublingEarnedCurrencyLeavesTheDisplayedRoundScoreAtItsOriginalValue()
         {
-            var type = Type.GetType("FeverState, Assembly-CSharp", true);
-            var model = Activator.CreateInstance(type, new object[] { null });
-            var apply = type.GetMethod("ApplyResultReward", BindingFlags.Instance | BindingFlags.NonPublic);
-            type.GetMethod("Kill").Invoke(model, new object[] { 5, 1ul });
-            apply.Invoke(model, new object[] { new BigInteger(2) });
-            Assert.AreEqual("1", type.GetProperty("PointsText").GetValue(model));
-            type.GetMethod("Abort").Invoke(model, null);
-            apply.Invoke(model, new object[] { new BigInteger(2) });
-            apply.Invoke(model, new object[] { new BigInteger(2) });
-            Assert.AreEqual("2", type.GetProperty("PointsText").GetValue(model));
-            Assert.AreEqual("Stopped", type.GetProperty("Current").GetValue(model).ToString());
-            Assert.AreEqual(1, type.GetProperty("Multiplier").GetValue(model));
-            Assert.AreEqual(0d, type.GetProperty("Gauge").GetValue(model));
-        }
-
-        [Test] public void ResultScoreRisesOnTheExistingDisplayWhileItsFinalValueStaysFixed()
-        {
-            var root = new GameObject("Ad result presentation test");
+            var root = new GameObject("Currency result");
             root.SetActive(false);
-            var menu = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/MainMenuView.prefab"), root.transform);
             try
             {
-                var stageType = Type.GetType("StageManager, Assembly-CSharp", true);
-                var stage = root.AddComponent(stageType);
-                var flowType = Type.GetType("CursorDashSpaceFlow, Assembly-CSharp", true);
-                var flow = root.AddComponent(flowType);
                 const BindingFlags fields = BindingFlags.NonPublic | BindingFlags.Instance;
+                var stageType = Type.GetType("StageManager, Assembly-CSharp", true);
+                var flowType = Type.GetType("CursorDashSpaceFlow, Assembly-CSharp", true);
+                var stage = root.AddComponent(stageType);
+                var flow = root.AddComponent(flowType);
                 var state = stageType.GetField("state", fields);
                 state.SetValue(stage, Enum.Parse(state.FieldType, "Returning"));
                 flowType.GetField("stage", fields).SetValue(flow, stage);
-                flowType.GetField("menuView", fields).SetValue(flow, menu.GetComponent("CursorDashMainMenuView"));
-                flowType.GetField("roundValue", fields).SetValue(flow, "12");
-                flowType.GetMethod("PresentReward").Invoke(flow, new object[] { new BigInteger(24), true });
-                var displayed = flowType.GetProperty("DisplayedPoints");
-                var advance = flowType.GetMethod("AdvanceReturn", fields);
-                Assert.AreEqual("24", flowType.GetProperty("RoundText").GetValue(flow));
-                Assert.AreEqual("12", displayed.GetValue(flow));
-                advance.Invoke(flow, new object[] { 3f }); // A slow first frame after dismissal.
-                Assert.AreEqual("12", displayed.GetValue(flow));
-                int previous = 12, visibleSteps = 0;
-                for (int frame = 0; frame < 100; frame++)
-                {
-                    advance.Invoke(flow, new object[] { 1f / 60 });
-                    int current = int.Parse((string)displayed.GetValue(flow));
-                    Assert.That(current, Is.InRange(previous, 24));
-                    if (current > previous) visibleSteps++;
-                    previous = current;
-                }
-                Assert.GreaterOrEqual(visibleSteps, 8);
-                Assert.AreEqual("24", displayed.GetValue(flow));
+                flowType.GetField("roundValue", fields).SetValue(flow, "150");
+                stageType.GetField("roundCurrency", fields).SetValue(stage, 150L);
+                Assert.AreEqual(150L, stageType.GetProperty("EarnedCurrency").GetValue(stage));
+                stageType.GetField("bonusQueued", fields).SetValue(stage, true);
+                Assert.AreEqual(300L, stageType.GetProperty("EarnedCurrency").GetValue(stage));
+                Assert.AreEqual("150", flowType.GetProperty("DisplayedPoints").GetValue(flow));
+                Assert.AreEqual("150", flowType.GetProperty("RoundText").GetValue(flow));
             }
             finally { Object.DestroyImmediate(root); }
         }

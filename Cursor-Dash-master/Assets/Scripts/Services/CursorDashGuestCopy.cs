@@ -5,7 +5,7 @@ public static class CursorDashGuestCopy
         Guest, Offline, Logout, ServerBest, Checking, Saved, Empty, Retry, Range,
         MyRecord, RankingLoading, RankingEmpty, RankingRetry, RankingOffline,
         GoogleLogin, GoogleLink, GoogleSetup, GoogleUnavailable, GoogleWebOnly, GoogleConflict, GoogleOtherProvider, UseGoogle,
-        AccountBest, AccountLoadFailed }
+        AccountBest, AccountLoadFailed, GoogleBrowserLabel }
 
     // Order follows the existing menu language selector.
     private static readonly string[][] lines = {
@@ -40,7 +40,8 @@ public static class CursorDashGuestCopy
         new[] { "다른 로그인 수단에 연결된 계정입니다.", "This account uses a different sign-in method.", "このアカウントは別の方法でログインします。", "此账号已使用其他登录方式。" },
         new[] { "Google에 연결한 기록은 Google 로그인으로 열어 주세요.", "Sign in with Google to open the linked record.", "連携済みの記録は Google でログインしてください。", "请使用 Google 登录查看已关联的纪录。" },
         new[] { "계정 최고 점수", "ACCOUNT BEST", "アカウントベスト", "账号最高分" },
-        new[] { "계정 기록을 불러오지 못했습니다. 다시 로그인해 주세요.", "Could not load your account. Sign in again.", "記録を確認できません。再度ログインしてください。", "无法读取记录，请重新登录。" }
+        new[] { "계정 기록을 불러오지 못했습니다. 다시 로그인해 주세요.", "Could not load your account. Sign in again.", "記録を確認できません。再度ログインしてください。", "无法读取记录，请重新登录。" },
+        new[] { "Google 로그인 · 웹 전용", "Google sign-in · web only", "Google ログイン · Web 版のみ", "Google 登录 · 仅限网页版" }
     };
 
     public static string Text(Line line, string language)
