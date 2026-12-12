@@ -1,7 +1,8 @@
 {
-  "buildId": "cursordash-20261105-difficulty-f70fb565edb7",
-  "sourceCommit": "62c7d31110a891dd45cded6dd2491ef9dd08c5c7",
+  "buildId": "cursordash-20261213-0636-fa77ca9",
+  "sourceCommit": "fa77ca9b802e9aa04264da76385566af0bb7005b",
   "unity": "6000.3.23f1",
-  "builtUtc": "2026-11-04T15:37:26.2197115Z",
-  "playValidation": "NOT_RUN - user will review WebGL"
+  "compression": "Brotli",
+  "decompressionFallback": true,
+  "builtUtc": "2026-12-12T21:43:13Z"
 }
