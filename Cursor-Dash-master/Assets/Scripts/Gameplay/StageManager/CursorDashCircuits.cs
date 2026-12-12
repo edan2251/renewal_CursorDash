@@ -234,12 +234,11 @@ public sealed class CursorDashCircuits : MonoBehaviour
     private P Warp(int index,double t,bool feverLayer)
     {
         var edge=graph.Edges[index];P p=graph.Points[edge.A]+(graph.Points[edge.B]-graph.Points[edge.A])*t;float fx=distortionGain;
-        if(dying)return p;
-        var phase=fever.Model.Current;P center=Local(stage.NexusPosition),d=p-center;double r=Math.Max(.0001,d.Length);
-        if(!feverLayer&&phase==FeverState.Phase.Entering&&!dying){
-            double force=White(p)*entryPush*fx;
-            return p+d*(force/r);
-        }return p;
+        // Called ~10k times per frame: only the normal layer, while fever is entering, is pushed outward.
+        if(dying||feverLayer||fever.Model.Current!=FeverState.Phase.Entering)return p;
+        P center=Local(stage.NexusPosition),d=p-center;double r=Math.Max(.0001,d.Length);
+        double force=White(p)*entryPush*fx;
+        return p+d*(force/r);
     }
     private static readonly Color EmberLine=new Color(.56f,.19f,.11f),EmberHighlight=new Color(1,.46f,.20f);
     private Color Tint(bool feverLayer,double level,double tip,double quiet,double damage,float ember=0)
@@ -318,13 +317,17 @@ public sealed class CursorDashCircuits : MonoBehaviour
                 float depthA=!feverLayer&&laserDepths!=null?laserDepths[edge.A]:0;
                 float depthB=!feverLayer&&laserDepths!=null?laserDepths[edge.B]:0;
                 float Depth(double t)=>Mathf.LerpUnclamped(depthA,depthB,(float)t);
+                // Each piece starts where the previous one ended: same edge, same t, same point/side/tint. Reuse it instead of recomputing.
+                double shared=-1;Vector3 sharedPoint=default,sharedSide=default;Color sharedTint=default;
                 for(int n=0;n<16;n++){
                     double from=n/16d,to=Math.Min(fraction,(n+1)/16d);if(to<=from)break;
-                    Vector3 p=World(Warp(e,from,feverLayer)),q=World(Warp(e,to,feverLayer));Vector3 direction=q-p;
-                    if(direction.sqrMagnitude<1e-12f)continue;
-                    Vector3 first=Side(e,from,fraction,front,half,feverLayer,root),last=Side(e,to,fraction,front,half,feverLayer,root);
-                    Color c=At(e,from,front,feverLayer,speed,seconds,decay),end=At(e,to,front,feverLayer,speed,seconds,decay);
+                    bool reuse=from==shared;
+                    Vector3 p=reuse?sharedPoint:World(Warp(e,from,feverLayer)),q=World(Warp(e,to,feverLayer));Vector3 direction=q-p;
+                    if(direction.sqrMagnitude<1e-12f){shared=-1;continue;}
+                    Vector3 first=reuse?sharedSide:Side(e,from,fraction,front,half,feverLayer,root),last=Side(e,to,fraction,front,half,feverLayer,root);
+                    Color c=reuse?sharedTint:At(e,from,front,feverLayer,speed,seconds,decay),end=At(e,to,front,feverLayer,speed,seconds,decay);
                     data.Quad(p-first,p+first,q+last,q-last,c,0,board,end,new Vector2(Depth(from),Depth(to)));
+                    shared=to;sharedPoint=q;sharedSide=last;sharedTint=end;
                 }
                 bool complete=visible>=edge.Length-.000001;Vector3 finish=World(Warp(e,fraction,feverLayer));
                 Color finishTint=At(e,fraction,front,feverLayer,speed,seconds,decay);

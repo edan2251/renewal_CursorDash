@@ -323,7 +323,18 @@ public static class CursorDashTuning
     public static void ResetHexTimeline(){foreach(var p in Parameters.Where(p=>p.section=="hexTimeline"))requested.Remove(p.key);Changed?.Invoke();}
     public static double DisplayValue(Parameter p,double stored)=>p.reciprocal?1/stored:stored;
     public static double StoredValue(Parameter p,double display)=>p.reciprocal?1/display:display;
-    public static Parameter Find(string key) => Parameters.Find(p=>p.key==key);
+    // Hot path: gameplay reads tuning values every frame. Index by key (first entry wins, like List.Find) instead of scanning.
+    private static readonly Dictionary<string,Parameter> parameterIndex=new Dictionary<string,Parameter>();
+    private static int indexedParameters=-1;
+    public static Parameter Find(string key)
+    {
+        if(key==null)return null;
+        if(indexedParameters!=Parameters.Count){
+            parameterIndex.Clear();foreach(var p in Parameters)if(p.key!=null&&!parameterIndex.ContainsKey(p.key))parameterIndex.Add(p.key,p);
+            indexedParameters=Parameters.Count;
+        }
+        return parameterIndex.TryGetValue(key,out var found)?found:null;
+    }
     public static void EnableDev(bool enabled)
     {
         DevEnabled=enabled;
@@ -354,15 +365,25 @@ public static class CursorDashTuning
         if(a.Type==JTokenType.Float||a.Type==JTokenType.Integer)return Math.Abs((double)a-(double)b)<.00001;
         return JToken.DeepEquals(a,b);
     }
+    private static string lastValidColor;
+    // Same text as before, built once per label instead of on every validated read.
+    private static readonly Dictionary<Parameter,KeyValuePair<string,string>> invalidMessages=new Dictionary<Parameter,KeyValuePair<string,string>>();
+    private static string InvalidMessage(Parameter p)
+    {
+        if(invalidMessages.TryGetValue(p,out var cached)&&ReferenceEquals(cached.Key,p.label))return cached.Value;
+        string message=p.label+"의 타입/범위가 올바르지 않습니다.";invalidMessages[p]=new KeyValuePair<string,string>(p.label,message);return message;
+    }
     private static bool Validate(Parameter p,JToken v,out string error)
     {
-        error=p.label+"의 타입/범위가 올바르지 않습니다.";
+        error=InvalidMessage(p);
         if(v==null) return false;
         if(p.type=="color") {
             if(v.Type!=JTokenType.String) return false;
             string s=(string)v;
             Color c;
-            return s!=null && System.Text.RegularExpressions.Regex.IsMatch(s,"^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$") && ColorUtility.TryParseHtmlString(s,out c);
+            if(s!=null&&s==lastValidColor)return true; // The user cursor color is validated every frame; same text, same answer.
+            bool valid=s!=null && System.Text.RegularExpressions.Regex.IsMatch(s,"^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$") && ColorUtility.TryParseHtmlString(s,out c);
+            if(valid)lastValidColor=s;return valid;
         }
         if(p.type=="toggle") return v.Type==JTokenType.Boolean;
         if(v.Type!=JTokenType.Float&&v.Type!=JTokenType.Integer) return false;
@@ -380,7 +401,7 @@ public static class CursorDashTuning
     }
     private static JToken Read(string key,JToken fallback,bool affectsRecord=true)
     {
-        liveFallbacks[key]=fallback.DeepClone();
+        Remember(liveFallbacks,key,fallback);
         var parameter=Find(key);
         if(affectsRecord&&Application.isPlaying&&parameter!=null&&parameter.scope=="개발자"&&!Equivalent(key,fallback,parameter.defaultValue)){
             LastRuleReadMismatch=key+": source="+fallback+", metadata="+parameter.defaultValue;
@@ -388,15 +409,31 @@ public static class CursorDashTuning
         }
         JToken value;
         if(DevEnabled&&requested.TryGetValue(key,out value)) {}
-        else if(Find(key)?.scope=="사용자"&&userValues.TryGetValue(key,out value) && Validate(Find(key),value,out _)) {}
+        else if(parameter?.scope=="사용자"&&userValues.TryGetValue(key,out value) && Validate(parameter,value,out _)) {}
         else value=fallback;
-        effective[key]=value.DeepClone();
+        Remember(effective,key,value);
         return value;
     }
-    public static float Number(string key,float fallback) => (float)Read(key,new JValue(fallback));
+    /// <summary>Stores a private copy, but only when the value changed. Re-reading the same value every frame allocates nothing.</summary>
+    private static void Remember(Dictionary<string,JToken> store,string key,JToken value)
+    {
+        if(store.TryGetValue(key,out var stored)&&stored!=null&&stored.Type==value.Type&&JToken.DeepEquals(stored,value))return;
+        store[key]=value.DeepClone();
+    }
+    // Reused fallback tokens. Read() never hands them out: callers get a number, and the stores keep their own copies.
+    private static readonly Dictionary<string,JValue> fallbackTokens=new Dictionary<string,JValue>();
+    private static JValue Fallback(string key,float value){if(fallbackTokens.TryGetValue(key,out var t)&&t.Value is float v&&v.Equals(value))return t;return fallbackTokens[key]=new JValue(value);}
+    private static JValue Fallback(string key,double value){if(fallbackTokens.TryGetValue(key,out var t)&&t.Value is double v&&v.Equals(value))return t;return fallbackTokens[key]=new JValue(value);}
+    private static JValue Fallback(string key,bool value){if(fallbackTokens.TryGetValue(key,out var t)&&t.Value is bool v&&v==value)return t;return fallbackTokens[key]=new JValue(value);}
+    private static readonly Dictionary<string,KeyValuePair<Color,JValue>> colorFallbacks=new Dictionary<string,KeyValuePair<Color,JValue>>();
+    private static JValue Fallback(string key,Color value){
+        if(colorFallbacks.TryGetValue(key,out var cached)&&cached.Key.Equals(value))return cached.Value;
+        var token=new JValue("#"+ColorUtility.ToHtmlStringRGBA(value));colorFallbacks[key]=new KeyValuePair<Color,JValue>(value,token);return token;
+    }
+    public static float Number(string key,float fallback) => (float)Read(key,Fallback(key,fallback));
     // Effect readers may use event-specific authored defaults; reading them is not a rule change.
     // Explicit Dev/setting/import operations still disqualify, as do changed gameplay fallbacks.
-    public static float FeedbackNumber(string key,float fallback) => (float)Read(key,new JValue(fallback),false);
+    public static float FeedbackNumber(string key,float fallback) => (float)Read(key,Fallback(key,fallback),false);
     // Output only. Never store a reduced result back into a detail preference.
     public static float EffectGain(string detail) => Mathf.Clamp01(Number(detail,1))*(1-Mathf.Clamp01(Number("user.vfxReduction",0)));
     public static readonly string[] AudioVisualKeys={"user.master","user.bgm","user.sfx","user.vfxReduction","user.shake","user.flash","user.distortion"};
@@ -407,14 +444,14 @@ public static class CursorDashTuning
     // Menu preference uses the existing user JSON; it is not a combat/developer parameter.
     public static string MenuLanguage {get{var token=userValues["menu.language"];string value=token!=null&&token.Type==JTokenType.String?(string)token:null;return value=="en"||value=="ja"||value=="zh-Hans"?value:"ko";}}
     public static void CycleMenuLanguage(){var languages=new[]{"ko","en","ja","zh-Hans"};userValues["menu.language"]=languages[(Array.IndexOf(languages,MenuLanguage)+1)%languages.Length];Changed?.Invoke();}
-    public static double DoubleNumber(string key,double fallback) => (double)Read(key,new JValue(fallback));
+    public static double DoubleNumber(string key,double fallback) => (double)Read(key,Fallback(key,fallback));
     public static int Integer(string key,int fallback) => Mathf.RoundToInt(Number(key,fallback));
-    public static bool Toggle(string key,bool fallback) => (bool)Read(key,new JValue(fallback));
+    public static bool Toggle(string key,bool fallback) => (bool)Read(key,Fallback(key,fallback));
     public static Color ColorValue(string key,Color fallback) {
-        Color parsed; return ColorUtility.TryParseHtmlString((string)Read(key,"#"+ColorUtility.ToHtmlStringRGBA(fallback)),out parsed)?parsed:fallback;
+        Color parsed; return ColorUtility.TryParseHtmlString((string)Read(key,Fallback(key,fallback)),out parsed)?parsed:fallback;
     }
     public static Color FeedbackColorValue(string key,Color fallback) {
-        Color parsed;return ColorUtility.TryParseHtmlString((string)Read(key,"#"+ColorUtility.ToHtmlStringRGBA(fallback),false),out parsed)?parsed:fallback;
+        Color parsed;return ColorUtility.TryParseHtmlString((string)Read(key,Fallback(key,fallback),false),out parsed)?parsed:fallback;
     }
     public static JToken Requested(string key) {
         JToken v; if(DevEnabled&&requested.TryGetValue(key,out v)) return v;

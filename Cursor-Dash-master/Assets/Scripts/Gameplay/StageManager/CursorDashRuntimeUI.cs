@@ -19,7 +19,7 @@ public sealed class CursorDashRuntimeUI : MonoBehaviour
     public string Message {get;private set;}="";
     public string Transfer {get;private set;}="";
     public string PresetName {get;private set;}="현재 세션";
-    private bool webFocus,webCapture,htmlReady;
+    private bool webFocus,webCapture,htmlReady,hiddenSnapshotSent;
     private float nextSnapshot,baseBgm,baseSfx,frameMs;
     private bool soundCaptured;
     private Vector2 scroll;
@@ -51,7 +51,10 @@ public sealed class CursorDashRuntimeUI : MonoBehaviour
         RefreshAudio();
 #if UNITY_WEBGL && !UNITY_EDITOR
         if(!htmlReady){htmlReady=CDPanelAttach(gameObject.name)!=0;UnityEngine.WebGLInput.captureAllKeyboardInput=false;}
-        if(htmlReady&&Time.unscaledTime>=nextSnapshot){nextSnapshot=Time.unscaledTime+.25f;CDPanelReceive(Snapshot().ToString(Formatting.None));}
+        // The HTML tools are hidden unless developer mode is on. Outside it, one hidden snapshot keeps them hidden;
+        // rebuilding every parameter as JSON four times a second would only cost frames.
+        if(htmlReady&&Time.unscaledTime>=nextSnapshot){bool hidden=!CursorDashTuning.DevEnabled&&!PanelOpen;
+            if(!hidden||!hiddenSnapshotSent){nextSnapshot=Time.unscaledTime+.25f;CDPanelReceive(Snapshot().ToString(Formatting.None));hiddenSnapshotSent=hidden;}}
 #endif
     }
     public void RefreshAudio(){if(GameManager.instance==null||GameManager.instance.soundManager==null)return;var s=GameManager.instance.soundManager;if(!soundCaptured){baseBgm=s.BGMVolume;baseSfx=s.SFXVolume;soundCaptured=true;}s.ApplyRuntimeVolumes(CursorDashTuning.Number("user.bgm",baseBgm),CursorDashTuning.Number("user.sfx",baseSfx),CursorDashTuning.Number("user.master",1));}
@@ -157,13 +160,13 @@ public sealed class CursorDashRuntimeUI : MonoBehaviour
         var list=new JArray();foreach(var v in CursorDashTuning.Parameters){var requested=CursorDashTuning.Requested(v.key);var effective=CursorDashTuning.Effective(v.key);list.Add(new JObject{["key"]=v.key,["label"]=v.label,["group"]=v.group,["section"]=v.section,["reciprocal"]=v.reciprocal,["type"]=v.type,["unit"]=v.unit,["min"]=v.min,["max"]=v.max,["step"]=v.step,["default"]=v.defaultValue.DeepClone(),["requested"]=requested.DeepClone(),["effective"]=effective.DeepClone(),["apply"]=v.apply,["scope"]=v.scope,["description"]=v.description,["changed"]=!CursorDashTuning.Equivalent(v.key,requested,v.defaultValue),["pending"]=!CursorDashTuning.HasConsumed(v.key)||!CursorDashTuning.Equivalent(v.key,requested,effective)});}data["parameters"]=list;return data;
     }
     private void Command(string command){BrowserCommand(new JObject{["cmd"]=command}.ToString());}
+    // HTML owns Web input; do not request desktop OS fonts, even during initial attach.
+    // No OnGUI at all on the Web: an empty OnGUI still costs an IMGUI pass every frame.
+#if !UNITY_WEBGL || UNITY_EDITOR
     private void OnGUI(){
-#if UNITY_WEBGL && !UNITY_EDITOR
-        return; // HTML owns Web input; do not request desktop OS fonts, even during initial attach.
-#else
         if(htmlReady)return;var original=GUI.skin;if(ownedSkin==null){ownedSkin=Instantiate(original);font=CursorDashTypography.MediumFont;ownedSkin.font=font!=null?font:original.font;}GUI.skin=ownedSkin;try{DrawGUI();}finally{GUI.skin=original;}
-#endif
     }
+#endif
     private void DrawGUI(){
         if(htmlReady||!CursorDashTuning.DevEnabled&&!PanelOpen)return;
         float scale=Mathf.Max(1,Screen.width/900f);GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));float w=Screen.width/scale,h=Screen.height/scale;
