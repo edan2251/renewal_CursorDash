@@ -14,7 +14,15 @@ public sealed class CursorDashProjectedScoreView : MonoBehaviour
     [Header("Combat endpoint")]
     [SerializeField] private Vector2 combatViewport = new Vector2(.5f, .5f);
     [SerializeField] private Color combatTint = new Color(.36f, .76f, .84f, .105f);
+    [Header("Lobby endpoint (BEST above the cursor; the main endpoint holds the round result)")]
+    [SerializeField] private Vector2 lobbyViewport = new Vector2(.5f, .745f);
+    [SerializeField, Range(.2f, .95f)] private float lobbyGlyphScale = .40f;
+    [SerializeField] private Color lobbyTint = new Color(1, 1, 1, .92f);
     private CursorDashViewFonts fonts;
+
+    public Vector2 LobbyViewport => lobbyViewport;
+    public float LobbyGlyphScale => lobbyGlyphScale;
+    public Color LobbyTint => lobbyTint;
 
     public RectTransform PlacementRoot => placementRoot;
     public RectTransform AnimationRoot => animationRoot;

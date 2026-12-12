@@ -148,10 +148,12 @@ public class PlayerCharacterController : Singleton<PlayerCharacterController>
     }
 
     // Only the start presentation writes this pose. Normal movement/rotation/collision math is unchanged.
-    public void PresentEntry(bool visible,Vector2 position,Vector2 direction)
+    public void PresentEntry(bool visible,Vector2 position,Vector2 direction)=>PresentEntry(visible,position,direction,1f);
+    // The lobby hands its large cursor to this one: the visual alone is scaled, never the collider.
+    public void PresentEntry(bool visible,Vector2 position,Vector2 direction,float visualScale)
     {
         moveVector=travelDirection=lastMotionDirection=Vector2.zero;travelSpeed=0;lastMotionTime=float.NegativeInfinity;
-        if(cursorVisual!=null)cursorVisual.enabled=visible;
+        if(cursorVisual!=null){cursorVisual.enabled=visible;cursorVisual.transform.localScale=VisualPose*Mathf.Max(.01f,visualScale);}
         if(body!=null){body.linearVelocity=Vector2.zero;body.position=position;body.MovePosition(position);}transform.position=position;
         if(direction.sqrMagnitude>.001f)transform.LookAt2D(position+direction);
     }
@@ -162,13 +164,14 @@ public class PlayerCharacterController : Singleton<PlayerCharacterController>
             CursorStyle = DashCursor.Find(CursorDashGuestSession.Instance?.ShopEquipped) ?? DashCursor.All[0];
             if (cursorVisual != null) cursorVisual.sprite = CursorArtwork.For(CursorStyle, BaseArtwork);
         }
-        if(cursorVisual!=null){
-            float visualScale=CursorDashTuning.FeedbackNumber("player.visualScale",sourceVisualScale);
-            // Authored aspect/scale is the default. Explicit developer scale keeps its existing uniform override semantics.
-            cursorVisual.transform.localScale=CursorDashTuning.DevEnabled?Vector3.one*visualScale:sourceVisualPose;
-        }
+        if(cursorVisual!=null)cursorVisual.transform.localScale=VisualPose;
         var box=GetComponent<BoxCollider2D>();if(box!=null)box.size=new Vector2(CursorDashTuning.Number("player.colliderX",sourceColliderSize.x),CursorDashTuning.Number("player.colliderY",sourceColliderSize.y));
     }
+
+    // Authored aspect/scale is the default. Explicit developer scale keeps its existing uniform override semantics.
+    private Vector3 VisualPose=>CursorDashTuning.DevEnabled?Vector3.one*CursorDashTuning.FeedbackNumber("player.visualScale",sourceVisualScale):sourceVisualPose;
+    /// <summary>World height of the cursor art at play size.</summary>
+    internal float PlayArtworkHeight=>cursorVisual==null||cursorVisual.sprite==null?.32f:Mathf.Max(cursorVisual.sprite.bounds.size.x,cursorVisual.sprite.bounds.size.y)*Mathf.Abs(VisualPose.y)*transform.lossyScale.y;
 
     private void OnDisable(){MoveStop();lastMotionDirection=Vector2.zero;lastMotionTime=float.NegativeInfinity;}
 

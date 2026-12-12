@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
 using UnityEngine.UI;
 
-using static CursorDashOptionStyle;
+using Kit = CursorDashUiKit;
+using Glyph = CursorDashLineIcon.Glyph;
 
 internal static class CursorDashOptionStyle
 {
@@ -26,188 +26,311 @@ internal static class CursorDashOptionStyle
     }
 }
 
+/// <summary>
+/// Lobby, shop sheet, purchase confirmation and the round award line, in the 390 × 693 frame of <see cref="CursorDashUiKit"/>.
+/// The cursor sits where the Nexus will appear; BEST (the world score) sits above it.
+/// </summary>
 public sealed partial class CursorDashMenuEconomy
 {
-    private static readonly Vector2 Center = new Vector2(.5f, .5f);
-    private static readonly Vector2 Top = new Vector2(.5f, 1f);
-    private readonly List<TMP_Text> labels = new List<TMP_Text>();
+    private const float FloatHeight = 5f, FloatLean = 1.5f, FloatSeconds = 2.6f;
+    private const float BrowseSeconds = .34f, BrowseSlide = 90f, SwipeTop = 110f, SwipeBottom = -165f, SwipeDistance = 48f, SwipeSpeed = 700f;
+    private Vector2 showcaseCenter, showcaseDrift, showcaseOffset;
+    private Image showcaseOut;
+    private float browseAge = 1f, outFrom, dragX, swipeStart, swipeVelocity;
+    private int browseDir = 1;
+    private bool swiping;
+    private float tailTarget, turnTarget, shownTail, shownTurn;
+    private const float ShowcaseSize = 96f, ShowcaseTilt = -25f, StatY = -133.5f, ActionY = -233.5f, SheetHeight = 493f;
+    private static readonly Vector2 Mid = new Vector2(.5f, .5f);
+    private readonly List<KeyValuePair<TMP_Text, bool>> labels = new List<KeyValuePair<TMP_Text, bool>>();
+
+    private RectTransform sheetSafe, sheetFrame, confirmLayer, shopList, walletGroup, awardGroup, rewardRect, priceGroup;
+    private Image showcase, priceIcon, confirmCurrency;
+    private CursorDashLineIcon walletPlus, confirmBlock;
+    private CursorDashBox[] tailSegments, turnSegments;
+    private Button priceButton, rewardButton;
+    private CursorDashBox priceFill;
+    private CursorDashBox priceLine;
+    private TMP_Text priceLabel, unlockNote, rewardLabel, confirmAmount, confirmPrice, confirmCancel, shopNotice, adsLabel, adsPriceLabel;
+    private CanvasGroup rewardFade, confirmFade;
+    private Image walletIcon, awardIcon;
+    private Button adsButton;
+    private CursorDashBox adsButtonLine;
+    private readonly List<BundleRow> bundleRows = new List<BundleRow>();
+
+    private sealed class BundleRow
+    {
+        public DummyProduct product;
+        public Button button;
+        public TMP_Text amount, bonus, price;
+        public RectTransform amountRect;
+        public CursorDashBox fill, line;
+    }
+
+    private TMP_FontAsset BoldFont => CursorDashTypography.Bold != null ? CursorDashTypography.Bold : menu.MenuFont;
+    private TMP_FontAsset BodyFont => menu.MenuFont != null ? menu.MenuFont : CursorDashTypography.Medium;
+
+    private TMP_Text Text(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, float fontSize,
+        TextAlignmentOptions align, Color color, bool bold)
+    {
+        var label = Kit.Label(name, parent, anchor, position, size, fontSize, align, color, fonts, bold ? BoldFont : BodyFont);
+        labels.Add(new KeyValuePair<TMP_Text, bool>(label, bold));
+        return label;
+    }
 
     private void ApplyLanguageFonts(string language)
     {
-        var regional = language == "ja" ? Resources.Load<TMP_FontAsset>("CursorDash/Fonts/Sarasa UI J Menu SDF") :
-            language == "zh-Hans" ? Resources.Load<TMP_FontAsset>("CursorDash/Fonts/Sarasa UI SC Menu SDF") : null;
-        foreach (var label in labels) fonts.Bind(label, regional != null ? regional : menu.MenuFont);
+        var regional = Kit.RegionalFont(language);
+        foreach (var entry in labels) fonts.Bind(entry.Key, regional != null ? regional : entry.Value ? BoldFont : BodyFont);
         menu.SetEconomyFont(regional);
     }
 
     private void Build()
     {
-        safeArea = Box("Cursor UI safe area", (RectTransform)menu.Canvas.transform);
-        design = Box("Cursor UI layout", safeArea);
-        selector = Box("Cursor selection", design);
-        Stretch(selector);
-        var controlsCanvas = selector.gameObject.AddComponent<Canvas>();
-        controlsCanvas.overrideSorting = true;
-        controlsCanvas.sortingOrder = menu.Canvas.sortingOrder + 120;
+        var canvas = (RectTransform)menu.Canvas.transform;
+        safeArea = Kit.Rect("Lobby safe area", canvas, Mid, Vector2.zero, Vector2.zero);
+        design = Kit.Rect("Lobby frame", safeArea, Mid, Vector2.zero, Vector2.zero);
+        selector = Kit.Stretch("Lobby", design);
+        var controls = selector.gameObject.AddComponent<Canvas>();
+        controls.overrideSorting = true; controls.sortingOrder = menu.Canvas.sortingOrder + 120;
         selector.gameObject.AddComponent<GraphicRaycaster>();
         selectorFade = selector.gameObject.AddComponent<CanvasGroup>();
 
-        walletButton = Hit("Wallet", selector, new Vector2(0,1), new Vector2(25,-42), new Vector2(128,64), OpenSheet);
-        var walletRect = (RectTransform)walletButton.transform;
-        walletRect.pivot = new Vector2(0,.5f);
-        Icon("currency", walletRect, new Vector2(0,.5f), new Vector2(22,0), 24, Ink);
-        balance = Label("Balance", walletRect, new Vector2(0,.5f), new Vector2(85,0), new Vector2(80,40), 18, TextAlignmentOptions.MidlineLeft, Ink);
-        Label("Open wallet", walletRect, new Vector2(1,.5f), new Vector2(-17,0), new Vector2(22,36), 18, TextAlignmentOptions.Center, Quiet).text = "+";
+        // Top: the balance opens the shop. Ranking, shop and settings live in the bottom bar.
+        walletButton = Kit.Hit("Wallet", selector, new Vector2(0, 1), new Vector2(82, -34), new Vector2(140, 44), OpenSheet);
+        walletGroup = (RectTransform)walletButton.transform; walletGroup.pivot = new Vector2(0, .5f);
+        walletGroup.anchoredPosition = new Vector2(12, -34);
+        walletIcon = Kit.Art("currency", walletGroup, new Vector2(0, .5f), new Vector2(22, 0), 28, Kit.Ink);
+        balance = Text("Balance", walletGroup, new Vector2(0, .5f), new Vector2(84, 0), new Vector2(80, 32), 20, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
+        walletPlus = Kit.Icon("Top up", walletGroup, new Vector2(0, .5f), new Vector2(130, 0), 18, Glyph.Plus, Kit.Dim);
 
-        var previewRect = Box("Cursor path", selector);
-        previewRect.anchorMin = new Vector2(.16f,.39f); previewRect.anchorMax = new Vector2(.84f,.65f);
-        previewRect.offsetMin = previewRect.offsetMax = Vector2.zero;
-        preview = previewRect.gameObject.AddComponent<CursorPathPreview>();
-        var head = Box("Preview cursor", previewRect);
-        var artwork = head.gameObject.AddComponent<Image>(); artwork.raycastTarget = false;
-        preview.Initialize(artwork);
-        for (int direction = -1; direction <= 1; direction += 2)
+        // The cursor waits where the Nexus will appear. Its position follows the board in UpdateLayout.
+        showcase = new GameObject("Lobby cursor", typeof(RectTransform)).AddComponent<Image>();
+        showcase.rectTransform.SetParent(selector, false);
+        showcase.rectTransform.anchorMin = showcase.rectTransform.anchorMax = Mid;
+        showcase.rectTransform.sizeDelta = Vector2.one * ShowcaseSize;
+        showcase.rectTransform.localEulerAngles = new Vector3(0, 0, ShowcaseTilt);
+        showcase.preserveAspect = true; showcase.raycastTarget = false;
+        // The outgoing cursor while browsing, drawn behind the incoming one.
+        showcaseOut = Instantiate(showcase, selector, false);
+        showcaseOut.name = "Leaving cursor"; showcaseOut.enabled = false;
+        showcaseOut.transform.SetSiblingIndex(showcase.transform.GetSiblingIndex());
+
+        for (int side = -1; side <= 1; side += 2)
         {
-            int change = direction;
-            var arrow = Hit(change < 0 ? "Previous cursor" : "Next cursor", selector,
-                new Vector2(change < 0 ? .095f : .905f,.52f), Vector2.zero, new Vector2(80,80), () => Browse(change));
-            var glyph = Icon("previous", (RectTransform)arrow.transform, Center, Vector2.zero, 24, Quiet);
-            if (change > 0) glyph.rectTransform.localScale = new Vector3(-1,1,1);
+            int step = side;
+            var arrow = Kit.Hit(step < 0 ? "Previous cursor" : "Next cursor", selector, Mid, new Vector2(157 * step, 0), new Vector2(44, 44), () => Browse(step));
+            var art = Kit.Art("previous", arrow.transform, Mid, Vector2.zero, 32, Kit.Ink);
+            if (step > 0) art.rectTransform.localScale = new Vector3(-1, 1, 1);
+            if (step < 0) previousArrow = (RectTransform)arrow.transform; else nextArrow = (RectTransform)arrow.transform;
         }
-        statRow = Box("Improved stat", selector, new Vector2(.5f,.32f), Vector2.zero, new Vector2(66,42));
-        trailIcon = Icon("trail", statRow, Center, new Vector2(-17,0), 23, Quiet);
-        turnIcon = Icon("turn", statRow, Center, new Vector2(-17,0), 23, Quiet);
-        statValue = Label("Bonus", statRow, Center, new Vector2(16,0), new Vector2(36,32), 18, TextAlignmentOptions.MidlineLeft, Ink);
-        unlockButton = Hit("Unlock cursor", selector, new Vector2(.5f,.19f), Vector2.zero, new Vector2(448,80), Unlock);
 
-        result = Box("Round cursor award", design, new Vector2(.5f,.245f), Vector2.zero, new Vector2(400,42));
-        var group = result.gameObject.AddComponent<HorizontalLayoutGroup>();
-        group.childAlignment = TextAnchor.MiddleCenter; group.spacing = 8;
-        group.childControlWidth = group.childControlHeight = false; group.childForceExpandWidth = group.childForceExpandHeight = false;
-        Icon("currency", result, Center, Vector2.zero, 22, Quiet);
-        resultAmount = Label("Earned currency", result, Center, Vector2.zero, new Vector2(156,34), 18, TextAlignmentOptions.MidlineLeft, Ink);
-        resultAmount.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        statRow = Kit.Rect("Cursor stats", selector, Mid, new Vector2(0, StatY), new Vector2(176, 60));
+        tailSegments = StatLine("trail", 18);
+        turnSegments = StatLine("turn", -18);
+
+        // Locked cursor: one price button where "tap to start" would be.
+        priceButton = Kit.Hit("Unlock cursor", selector, Mid, new Vector2(0, ActionY), new Vector2(200, 48), Unlock);
+        unlockButton = priceButton;
+        priceFill = Kit.Fill(priceButton.transform, Kit.Ink);
+        priceLine = Kit.Border(priceButton.transform, Kit.Ink, 2);
+        priceGroup = Kit.Rect("Price", priceButton.transform, Mid, Vector2.zero, new Vector2(160, 32));
+        priceIcon = Kit.Art("currency", priceGroup, new Vector2(0, .5f), new Vector2(12, 0), 24, Kit.Dark);
+        priceLabel = Text("Amount", priceGroup, new Vector2(0, .5f), new Vector2(80, 0), new Vector2(120, 30), 20, TextAlignmentOptions.MidlineLeft, Kit.Dark, true);
+        unlockNote = Text("Unlock status", selector, Mid, new Vector2(0, ActionY - 42), new Vector2(300, 24), 13, TextAlignmentOptions.Center, Kit.Dim, false);
+
+        BuildAward();
         BuildWallet();
+        BuildTabs();
+        BuildCollect();
         result.gameObject.SetActive(false);
         selector.gameObject.SetActive(false);
     }
 
+    private RectTransform previousArrow, nextArrow;
+
+    private CursorDashBox[] StatLine(string icon, float y)
+    {
+        var line = Kit.Rect(icon, statRow, Mid, new Vector2(0, y), new Vector2(176, 24));
+        Kit.Art(icon, line, Mid, new Vector2(-76, 0), 24, Kit.Ink);
+        var cells = new CursorDashBox[8];
+        for (int k = 0; k < cells.Length; k++)
+        {
+            var cell = Kit.Rect("Segment", line, Mid, new Vector2(-45 + 18 * k, 0), new Vector2(14, 6)).gameObject.AddComponent<CursorDashBox>();
+            cell.raycastTarget = false; cells[k] = cell;
+        }
+        return cells;
+    }
+
+    /// <summary>Round award: "[currency] +N" and, when an ad can double it, a highlighted "×2 [ad]".</summary>
+    private void BuildAward()
+    {
+        result = Kit.Rect("Round award", design, Mid, Vector2.zero, Vector2.zero);
+        awardGroup = Kit.Rect("Earned", result, Mid, Vector2.zero, new Vector2(120, 32));
+        awardIcon = Kit.Art("currency", awardGroup, new Vector2(0, .5f), new Vector2(12, 0), 24, Kit.Ink);
+        resultAmount = Text("Earned currency", awardGroup, new Vector2(0, .5f), new Vector2(80, 0), new Vector2(120, 30), 20, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
+
+        rewardButton = Kit.Hit("Double with ad", result, Mid, Vector2.zero, new Vector2(84, 44), WatchReward);
+        rewardRect = (RectTransform)rewardButton.transform;
+        rewardFade = rewardButton.GetComponent<CanvasGroup>();
+        // A dark plate keeps the gold readable while it sits over the score; it fades as the offer settles.
+        // Drawn behind the award so it slides out from underneath it.
+        rewardRect.SetSiblingIndex(0);
+        rewardLabel = Text("Multiplier", rewardRect, new Vector2(0, .5f), new Vector2(24, 0), new Vector2(44, 30), 20, TextAlignmentOptions.MidlineLeft, Kit.Gold, true);
+        Kit.Icon("Ad", rewardRect, new Vector2(1, .5f), new Vector2(-16, 0), 24, Glyph.Ad, Kit.Gold);
+        rewardButton.gameObject.SetActive(false);
+    }
+
     private void BuildWallet()
     {
-        dimmer = Box("Wallet overlay", design); Stretch(dimmer);
+        var canvas = (RectTransform)menu.Canvas.transform;
+        dimmer = Kit.Stretch("Shop overlay", canvas);
         var overlay = dimmer.gameObject.AddComponent<Canvas>(); overlay.overrideSorting = true; overlay.sortingOrder = menu.Canvas.sortingOrder + 180;
         dimmer.gameObject.AddComponent<GraphicRaycaster>();
         sheetFade = dimmer.gameObject.AddComponent<CanvasGroup>();
-        var shade = dimmer.gameObject.AddComponent<Image>(); shade.color = new Color(.01f,.02f,.045f,.32f);
-        var dismiss = dimmer.gameObject.AddComponent<Button>(); dismiss.targetGraphic = shade; dismiss.transition = Selectable.Transition.None; dismiss.onClick.AddListener(CloseSheet);
+        var scrim = dimmer.gameObject.AddComponent<Image>(); scrim.color = Kit.Scrim;
+        var dismiss = dimmer.gameObject.AddComponent<Button>(); dismiss.targetGraphic = scrim; dismiss.transition = Selectable.Transition.None; dismiss.onClick.AddListener(CloseSheet);
 
-        sheet = Box("Wallet panel", dimmer);
-        sheet.anchorMin = Vector2.zero; sheet.anchorMax = Vector2.right; sheet.pivot = new Vector2(.5f,0);
-        sheet.anchoredPosition = Vector2.zero; sheet.sizeDelta = new Vector2(0,378);
-        var surface = sheet.gameObject.AddComponent<Image>(); surface.color = Surface;
-        var catchTap = sheet.gameObject.AddComponent<Button>(); catchTap.targetGraphic = surface; catchTap.transition = Selectable.Transition.None;
-        var content = Box("Wallet content", sheet);
-        content.anchorMin = new Vector2(.5f,0); content.anchorMax = Top; content.sizeDelta = new Vector2(ContentWidth,0);
+        sheetSafe = Kit.Rect("Shop safe area", dimmer, Mid, Vector2.zero, Vector2.zero);
+        sheetFrame = Kit.Rect("Shop frame", sheetSafe, Mid, Vector2.zero, Vector2.zero);
+        sheet = Kit.Rect("Shop sheet", sheetFrame, new Vector2(.5f, 0), Vector2.zero, Vector2.zero);
+        sheet.anchorMin = Vector2.zero; sheet.anchorMax = Vector2.right; sheet.pivot = new Vector2(.5f, 0);
+        sheet.sizeDelta = new Vector2(0, SheetHeight);
+        // The surface continues below the safe area to the screen edge.
+        var surface = Kit.Fill(sheet, Kit.Sheet, "Surface");
+        surface.rectTransform.offsetMin = new Vector2(-400, -600); surface.rectTransform.offsetMax = new Vector2(400, 0);
+        surface.raycastTarget = true;
+        var catchTap = surface.gameObject.AddComponent<Button>(); catchTap.targetGraphic = surface; catchTap.transition = Selectable.Transition.None;
+        var edge = Kit.Fill(sheet, Kit.Ink, "Top line");
+        edge.rectTransform.anchorMin = new Vector2(0, 1); edge.rectTransform.anchorMax = Vector2.one;
+        edge.rectTransform.offsetMin = new Vector2(-400, -2); edge.rectTransform.offsetMax = new Vector2(400, 0);
 
-        sheetTitle = Label("Wallet title", content, Top, new Vector2(-75,-39), new Vector2(310,44), 22, TextAlignmentOptions.MidlineLeft, Ink);
-        var close = Hit("Close wallet", content, Top, new Vector2(182,-39), new Vector2(96,60), CloseSheet);
-        closeLabel = Label("Close", (RectTransform)close.transform, Center, Vector2.zero, new Vector2(96,40), 18, TextAlignmentOptions.MidlineRight, Quiet);
-        detailLabel = Label("Detail caption", content, Top, new Vector2(-150,-98), new Vector2(160,38), 15, TextAlignmentOptions.MidlineLeft, Quiet);
-        sheetBalance = Label("Wallet balance or item", content, Top, new Vector2(85,-98), new Vector2(290,44), 18, TextAlignmentOptions.MidlineRight, Ink);
+        var top = new Vector2(.5f, 1);
+        sheetBalance = Text("Balance", sheet, new Vector2(0, 1), new Vector2(126, -34), new Vector2(140, 32), 20, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
+        Kit.Art("currency", sheet, new Vector2(0, 1), new Vector2(36, -34), 24, Kit.Ink);
 
-        packButton = ProductRow(content, 160, DummyIAP.PackId, out packTitle, out packPrice);
-        removeButton = ProductRow(content, 234, DummyIAP.NoAdsId, out adsTitle, out adsPrice);
-        cancelButton = Hit("Cancel purchase", content, Top, new Vector2(-115,-185), new Vector2(230,64), () => Confirm(false));
-        yesButton = Hit("Confirm purchase", content, Top, new Vector2(115,-185), new Vector2(230,64), () => Confirm(true));
-        cancelText = Label("Cancel", (RectTransform)cancelButton.transform, Center, Vector2.zero, new Vector2(210,42), 18, TextAlignmentOptions.Center, Quiet);
-        yesText = Label("Confirm", (RectTransform)yesButton.transform, Center, Vector2.zero, new Vector2(210,42), 18, TextAlignmentOptions.Center, Accent);
-        notice = Label("Payment status", content, Top, new Vector2(0,-287), new Vector2(ContentWidth,40), 15, TextAlignmentOptions.MidlineLeft, Quiet);
+        shopList = Kit.Rect("Cursor bundles", sheet, top, Vector2.zero, Vector2.zero);
+        shopList.anchorMin = new Vector2(0, 1); shopList.anchorMax = Vector2.one; shopList.pivot = new Vector2(.5f, 1);
+        shopList.offsetMin = new Vector2(24, -416); shopList.offsetMax = new Vector2(-24, -72);
+        var bundles = DummyIAP.Bundles;
+        for (int i = 0; i < bundles.Count; i++) bundleRows.Add(BundleLine(bundles[i], i, i == bundles.Count - 1));
+
+        var ads = Kit.Rect("Remove ads", shopList, top, new Vector2(0, -312), Vector2.zero);
+        ads.anchorMin = new Vector2(0, 1); ads.anchorMax = Vector2.one; ads.sizeDelta = new Vector2(0, 64);
+        Kit.Icon("Glyph", ads, new Vector2(0, .5f), new Vector2(12, 0), 24, Glyph.Block, Kit.Ink);
+        adsLabel = Text("Name", ads, new Vector2(0, .5f), new Vector2(128, 0), new Vector2(184, 30), 16, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
+        adsButton = Kit.TextButton("Price", ads, new Vector2(1, .5f), new Vector2(-56, 0), new Vector2(112, 44), Kit.ButtonStyle.Line,
+            () => ChooseProduct(DummyIAP.NoAdsId), fonts, BoldFont, null, out var adsPrice);
+        adsPriceLabel = adsPrice; labels.Add(new KeyValuePair<TMP_Text, bool>(adsPrice, true));
+        adsButtonLine = adsButton.GetComponentInChildren<CursorDashBox>();
+        removeButton = adsButton;
+
+        notice = Text("Payment status", sheet, top, new Vector2(0, -440), new Vector2(342, 40), 13, TextAlignmentOptions.Center, Kit.Dim, false);
         notice.textWrappingMode = TextWrappingModes.Normal;
-        modeButton = Hit("Switch test wallet", content, Top, new Vector2(0,-340), new Vector2(ContentWidth,60), ChangeWallet);
-        modeLabel = Label("Test wallet action", (RectTransform)modeButton.transform, Center, Vector2.zero, new Vector2(ContentWidth,42), 18, TextAlignmentOptions.Center, Ink);
+        modeButton = Kit.TextButton("Switch test wallet", sheet, top, new Vector2(0, -470), new Vector2(240, 28), Kit.ButtonStyle.Text,
+            ChangeWallet, fonts, BodyFont, null, out var mode);
+        modeLabel = mode; mode.fontSize = mode.fontSizeMax = 13; labels.Add(new KeyValuePair<TMP_Text, bool>(mode, false));
+        resetTestButton = Kit.TextButton("Reset test wallet", sheet, top, new Vector2(80, -470), new Vector2(150, 28), Kit.ButtonStyle.Text,
+            ResetTestWallet, fonts, BodyFont, null, out var reset);
+        resetTestLabel = reset; reset.fontSize = reset.fontSizeMax = 13; labels.Add(new KeyValuePair<TMP_Text, bool>(reset, false));
+
+        BuildConfirm();
         dimmer.gameObject.SetActive(false);
     }
 
-    private Button ProductRow(RectTransform parent, float y, string id, out TMP_Text name, out TMP_Text price)
+    private BundleRow BundleLine(DummyProduct product, int index, bool largest)
     {
-        var button = Hit(id, parent, Top, new Vector2(0,-y), new Vector2(ContentWidth,74), () => ChooseProduct(id));
-        var rect = (RectTransform)button.transform;
-        name = Label("Product", rect, Center, new Vector2(-80,0), new Vector2(300,54), 21, TextAlignmentOptions.MidlineLeft, Ink);
-        price = Label("Price", rect, Center, new Vector2(158,0), new Vector2(144,46), 18, TextAlignmentOptions.MidlineRight, Quiet);
-        return button;
+        var row = new BundleRow { product = product };
+        var line = Kit.Rect(product.id, shopList, new Vector2(.5f, 1), new Vector2(0, -32 - 64 * index), Vector2.zero);
+        line.anchorMin = new Vector2(0, 1); line.anchorMax = Vector2.one; line.sizeDelta = new Vector2(0, 64);
+        var rule = Kit.Fill(line, Kit.Faint, "Rule");
+        rule.rectTransform.anchorMin = Vector2.zero; rule.rectTransform.anchorMax = Vector2.right;
+        rule.rectTransform.offsetMin = Vector2.zero; rule.rectTransform.offsetMax = new Vector2(0, 1);
+        Kit.Art("currency", line, new Vector2(0, .5f), new Vector2(12, 0), 24, Kit.Ink);
+        row.amount = Text("Amount", line, new Vector2(0, .5f), new Vector2(92, 0), new Vector2(120, 34), 24, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
+        row.amountRect = row.amount.rectTransform;
+        row.bonus = Text("Bonus", line, new Vector2(0, .5f), new Vector2(170, -2), new Vector2(60, 22), 14, TextAlignmentOptions.MidlineLeft, Kit.Dim, false);
+        row.button = Kit.TextButton("Price", line, new Vector2(1, .5f), new Vector2(-56, 0), new Vector2(112, 44),
+            Kit.ButtonStyle.Line, () => ChooseProduct(product.id), fonts, BoldFont, null, out var price);
+        row.price = price; labels.Add(new KeyValuePair<TMP_Text, bool>(price, true));
+        foreach (var box in row.button.GetComponentsInChildren<CursorDashBox>()) { if (box.Thickness > 0) row.line = box; else row.fill = box; }
+        if (index == 0) packButton = row.button;
+        return row;
     }
+
+    private void BuildConfirm()
+    {
+        confirmLayer = Kit.Stretch("Purchase confirmation", dimmer);
+        // The question covers the bottom bar too.
+        var above = confirmLayer.gameObject.AddComponent<Canvas>(); above.overrideSorting = true; above.sortingOrder = menu.Canvas.sortingOrder + 240;
+        confirmLayer.gameObject.AddComponent<GraphicRaycaster>();
+        var shade = confirmLayer.gameObject.AddComponent<Image>(); shade.color = new Color(.047f, .031f, .086f, .94f);
+        confirmFade = confirmLayer.gameObject.AddComponent<CanvasGroup>();
+        var frameSafe = Kit.Rect("Safe area", confirmLayer, Mid, Vector2.zero, Vector2.zero);
+        var frame = Kit.Rect("Frame", frameSafe, Mid, Vector2.zero, Vector2.zero);
+        confirmFrames = new[] { frameSafe, frame };
+        confirmCurrency = Kit.Art("currency", frame, Mid, new Vector2(0, 86.5f), 56, Kit.Ink);
+        confirmBlock = Kit.Icon("Remove ads", frame, Mid, new Vector2(0, 86.5f), 56, Glyph.Block, Kit.Ink);
+        confirmAmount = Text("Item", frame, Mid, new Vector2(0, 24), new Vector2(320, 44), 30, TextAlignmentOptions.Center, Kit.Ink, true);
+        cancelButton = Kit.TextButton("Cancel", frame, Mid, new Vector2(-84, -49.5f), new Vector2(120, 48), Kit.ButtonStyle.Line,
+            () => Confirm(false), fonts, BodyFont, null, out var cancel);
+        confirmCancel = cancelText = cancel; labels.Add(new KeyValuePair<TMP_Text, bool>(cancel, false));
+        yesButton = Kit.TextButton("Pay", frame, Mid, new Vector2(64, -49.5f), new Vector2(160, 48), Kit.ButtonStyle.Line,
+            () => Confirm(true), fonts, BoldFont, null, out var pay);
+        confirmPrice = yesText = pay; labels.Add(new KeyValuePair<TMP_Text, bool>(pay, true));
+        confirmNotice = Text("Test purchase", frame, Mid, new Vector2(0, -100), new Vector2(320, 24), 13, TextAlignmentOptions.Center, Kit.Dim, false);
+        confirmLayer.gameObject.SetActive(false);
+    }
+
+    private RectTransform[] confirmFrames;
+    private Button resetTestButton;
+    private TMP_Text resetTestLabel;
+    private TMP_Text confirmNotice;
 
     private void DisplayBalance(string amount)
     {
         balance.text = amount;
         float width = Mathf.Ceil(balance.GetPreferredValues(amount).x) + 2f;
-        balance.rectTransform.sizeDelta = new Vector2(width,40);
-        balance.rectTransform.anchoredPosition = new Vector2(42f + width * .5f,0);
-        ((RectTransform)walletButton.transform).sizeDelta = new Vector2(78f + width,64);
+        balance.rectTransform.sizeDelta = new Vector2(width, 32);
+        balance.rectTransform.anchoredPosition = new Vector2(44f + width * .5f, 0);
+        walletPlus.rectTransform.anchoredPosition = new Vector2(44f + width + 16f, 0);
+        walletGroup.sizeDelta = new Vector2(44f + width + 32f, 44);
+        sheetBalance.text = amount;
     }
 
     private void UpdateLayout()
     {
         var screen = Screen.safeArea;
         var canvas = (RectTransform)menu.Canvas.transform;
-        if (previousSafe == screen && previousCanvas == canvas.rect.size) return;
-        previousSafe = screen; previousCanvas = canvas.rect.size;
-        if (screen.width <= 0f || screen.height <= 0f) return;
-        Vector2 pixels = new Vector2(Mathf.Max(1,Screen.width), Mathf.Max(1,Screen.height));
-        safeArea.anchorMin = screen.min / pixels; safeArea.anchorMax = screen.max / pixels;
-        safeArea.offsetMin = safeArea.offsetMax = Vector2.zero;
-        var size = Vector2.Scale(canvas.rect.size, safeArea.anchorMax - safeArea.anchorMin);
-        float scale = ContentScale(canvas.rect.height, size);
-        design.sizeDelta = size/scale; design.localScale = Vector3.one * scale;
-        menu.SizeEconomyActions(scale);
-        var prompt = menu.PromptPlacement; var parent = (RectTransform)prompt.parent;
-        Vector3 world = design.TransformPoint(new Vector3(0, design.rect.height * (-.31f), 0));
-        Vector2 local = parent.InverseTransformPoint(world);
-        prompt.anchorMin = prompt.anchorMax = Center;
-        prompt.anchoredPosition = local - parent.rect.center;
+        if (previousSafe != screen || previousCanvas != canvas.rect.size)
+        {
+            previousSafe = screen; previousCanvas = canvas.rect.size;
+            if (screen.width <= 0f || screen.height <= 0f) return;
+            float scale = Kit.FitSafeArea(canvas, safeArea, design);
+            Kit.FitSafeArea(canvas, sheetSafe, sheetFrame);
+            Kit.FitSafeArea(canvas, confirmFrames[0], confirmFrames[1]);
+            menu.SizeEconomyActions(scale);
+            var prompt = menu.PromptPlacement; var parent = (RectTransform)prompt.parent;
+            Vector2 local = parent.InverseTransformPoint(design.TransformPoint(new Vector3(0, ActionY, 0)));
+            prompt.anchorMin = prompt.anchorMax = Mid;
+            prompt.anchoredPosition = local - parent.rect.center;
+        }
+        SizeTabBar();
+        // The cursor, arrows and stats follow the Nexus point on the board.
+        var board = Camera.main;
+        if (board == null || flow == null) return;
+        Vector2 nexus = board.WorldToScreenPoint(StageManager.instance != null ? (Vector3)StageManager.instance.NexusPosition : Vector3.zero);
+        Vector2 center = Kit.Local(design, nexus, menu.Canvas) - design.rect.center;
+        showcaseCenter = center;
+        showcase.rectTransform.anchoredPosition = center + showcaseOffset;
+        previousArrow.anchoredPosition = new Vector2(center.x - 157, center.y);
+        nextArrow.anchoredPosition = new Vector2(center.x + 157, center.y);
+        statRow.anchoredPosition = new Vector2(center.x, center.y + StatY);
     }
 
-    private static RectTransform Box(string name, RectTransform parent) => Box(name,parent,Center,Vector2.zero,Vector2.zero);
-    private static RectTransform Box(string name, RectTransform parent, Vector2 anchor, Vector2 offset, Vector2 size)
-    {
-        var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-        rect.SetParent(parent, false); rect.anchorMin = rect.anchorMax = anchor;
-        rect.anchoredPosition = offset; rect.sizeDelta = size; return rect;
-    }
-    private static void Stretch(RectTransform rect)
-    {
-        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-    }
-    private static Button Hit(string name, RectTransform parent, Vector2 anchor, Vector2 offset, Vector2 size, UnityAction onTap)
-    {
-        var rect = Box(name,parent,anchor,offset,size);
-        var image = rect.gameObject.AddComponent<Image>();
-        image.canvasRenderer.cullTransparentMesh = false;
-        image.canvasRenderer.SetColor(Color.clear);
-        var button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = image; button.onClick.AddListener(onTap);
-        var colors = button.colors;
-        colors.normalColor = colors.disabledColor = Color.clear;
-        colors.highlightedColor = colors.selectedColor = new Color(Accent.r,Accent.g,Accent.b,.08f);
-        colors.pressedColor = new Color(Accent.r,Accent.g,Accent.b,.14f);
-        colors.fadeDuration = .08f; button.colors = colors;
-        return button;
-    }
-
-    private TMP_Text Label(string name, RectTransform parent, Vector2 anchor, Vector2 offset, Vector2 size, float fontSize, TextAlignmentOptions align, Color tint)
-    {
-        var rect = Box(name,parent,anchor,offset,size);
-        var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-        fonts.Bind(label, menu.MenuFont); labels.Add(label);
-        label.fontSize = label.fontSizeMax = fontSize; label.fontSizeMin = Mathf.Min(15f,fontSize);
-        label.enableAutoSizing = true; label.alignment = align; label.color = tint;
-        label.raycastTarget = false; label.richText = false; label.textWrappingMode = TextWrappingModes.NoWrap;
-        return label;
-    }
-    private static Image Icon(string id, RectTransform parent, Vector2 anchor, Vector2 offset, float size, Color tint)
-    {
-        var rect = Box(id, parent, anchor, offset, Vector2.one*size);
-        var image = rect.gameObject.AddComponent<Image>(); image.raycastTarget = false; image.preserveAspect = true;
-        image.sprite = Resources.Load<Sprite>("CursorDash/Cursors/" + id); image.color = tint; return image;
-    }
+    /// <summary>Screen height in pixels of the lobby cursor artwork, for the hand-off to the playable cursor.</summary>
+    public float ShowcasePixels => showcase == null ? 0 : ShowcaseSize * Mathf.Abs(showcase.rectTransform.lossyScale.y);
+    public float ShowcaseTiltDegrees => ShowcaseTilt;
+    /// <summary>Current float offset of the lobby cursor in screen pixels, so the launch starts exactly where it is drawn.</summary>
+    public Vector2 ShowcaseDriftPixels => showcase == null ? Vector2.zero : showcaseOffset * Mathf.Abs(design.lossyScale.y);
 }

@@ -138,6 +138,23 @@ public class VirtualJoyStick : MonoBehaviour
         return true;
     }
 
+    /// <summary>Take over a pointer pressed before control began. The stick centres on it, so nothing moves until it drags.</summary>
+    public bool AdoptHeldPointer()
+    {
+        if (HasGesture || !CanMove) return false;
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+            Touch touch = Input.GetTouch(i);
+            if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled) continue;
+            if (TryBeginPointer(touch.fingerId, touch.position, IsOverButton(touch.position))) return true;
+        }
+        if (Input.touchCount > 0 || !Input.GetMouseButton(0) || IsOverButton(Input.mousePosition)) return false;
+        origin = Input.mousePosition;
+        mouseGesture = true;
+        SetVisible(true);
+        return true;
+    }
+
     public void ReleasePointer(int id) { if (id == fingerId) ReleaseGesture(); }
     public void CancelPointer(int id) { if (id == fingerId) ResetInput(); }
 

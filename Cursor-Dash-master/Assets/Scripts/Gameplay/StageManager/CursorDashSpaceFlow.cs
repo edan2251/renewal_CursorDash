@@ -15,6 +15,11 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     private CursorDashMainMenuView menuView;
     private CursorDashMenuEconomy economy;
     public bool ShopOpen => economy != null && economy.ShopOpen;
+    /// <summary>The lobby keeps the cursor at the Nexus point and BEST above it.</summary>
+    public bool HasLobby => economy != null;
+    public bool QuickStart => quick;
+    private float launchScale = 1;
+    private Vector2 launchOrigin;
     public void RequireFreshTap() { releaseToStart = true; releaseToAcknowledge = true; }
     private Vector2 direction=Vector2.up,endpoint;private float age,distance;
     private System.Numerics.BigInteger bestNumber;
@@ -23,7 +28,9 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     private bool revealingMain;
     private float revealAge;
     private System.Numerics.BigInteger revealStartScore;
-    public float ReturnRevealProgress => revealingMain ? (float)CursorDashStartTimeline.Smooth(revealAge / RecordRevealSeconds) : 0;
+    public float ReturnRevealProgress => revealingMain ? (float)CursorDashStartTimeline.Glide(revealAge / RecordRevealSeconds) : 0;
+    /// <summary>Leaving the result for the lobby: the lobby already fades in while the score glides up to BEST.</summary>
+    public bool RevealingLobby => IsReturning && revealingMain && economy != null;
     public bool AwaitingReturnClick=>IsReturning&&!revealingMain&&age>=returnMove+returnHold;
     public string RoundText=>roundValue;
     private readonly List<RaycastResult> uiHits=new List<RaycastResult>();private EventSystem pointerSystem;private PointerEventData pointerData;
@@ -123,14 +130,41 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         if(IsStarting)return false;
         stage.Ads?.BeginRound();
         CursorDashSession.EnterGameOnLoad=false;stage.PrepareSpace();stage.SetSpaceState(StageManager.RoundState.Starting);quick=fast;age=0;ringStarted=cursorStarted=false;
-        timeline=new CursorDashStartTimeline(profile==null?1.35:profile.spaceStartSeconds,profile==null?.28:profile.spaceRetreatEnd,profile==null?.82:profile.spaceRebuildEnd,profile==null?.42:profile.spaceNexusAt,profile==null?.64:profile.spaceCursorAt,profile==null?.10:profile.spaceRingLead,profile==null?.045:profile.spaceBodyOvershoot,profile==null?.18:profile.spaceCursorAcceleration,profile==null?.55:profile.spaceScoreOpacityEnd);
-        direction=launchDirection.sqrMagnitude>.001f?launchDirection.normalized:Vector2.up;
+        bool lobbyLaunch=HasLobby&&!fast;
+        // From the lobby the cursor leaves first and the Nexus forms where it stood.
+        double nexusAt=lobbyLaunch?.30:profile==null?.42:profile.spaceNexusAt;
+        // From the lobby the launch ends the moment the cursor arrives: no idle wait before control.
+        double seconds=(profile==null?1.35:profile.spaceStartSeconds)*(lobbyLaunch?LobbyPace:1);
+        timeline=new CursorDashStartTimeline(seconds,profile==null?.28:profile.spaceRetreatEnd,profile==null?.82:profile.spaceRebuildEnd,nexusAt,profile==null?.64:profile.spaceCursorAt,profile==null?.10:profile.spaceRingLead,profile==null?.045:profile.spaceBodyOvershoot,profile==null?.18:profile.spaceCursorAcceleration,profile==null?.55:profile.spaceScoreOpacityEnd);
+        direction=lobbyLaunch?LobbyHeading:launchDirection.sqrMagnitude>.001f?launchDirection.normalized:Vector2.up;
+        launchScale=lobbyLaunch?LobbyCursorScale():1;
+        launchOrigin=stage.NexusPosition+(lobbyLaunch?LobbyCursorDrift():Vector2.zero);
         distance=profile==null?.95f:Mathf.Clamp(profile.spaceCursorDistance,.2f,1.5f);
         var camera=Camera.main;float margin=CursorDashTuning.Number("player.margin",.08f);
         Vector2 lo=camera.ViewportToWorldPoint(new Vector3(margin,margin,0)),hi=camera.ViewportToWorldPoint(new Vector3(1-margin,1-margin,0));
         endpoint=PlayerCharacterController.ClampPosition(stage.NexusPosition+direction*distance,lo,hi);
-        SetMenuVisible(!fast);SetHud(false);SetNexus(0,0);SetCursor(false,stage.NexusPosition);
+        SetMenuVisible(!fast);SetHud(false);SetNexus(0,0);
+        // The playable cursor takes over the lobby cursor in place, at the same size and heading.
+        if(lobbyLaunch)SetCursor(true,launchOrigin,launchScale);else SetCursor(false,stage.NexusPosition);
         GameManager.instance.CurrentSceneType=GameManager.SceneType.NotInGame;return true;
+    }
+    private const float LobbyPace=.66f,LobbyLaunchFrom=.04f,LobbyRevealPace=1.65f;
+    private Vector2 LobbyHeading
+    {
+        get{float tilt=(economy==null?-25f:economy.ShowcaseTiltDegrees)*Mathf.Deg2Rad;return new Vector2(-Mathf.Sin(tilt),Mathf.Cos(tilt));}
+    }
+    private Vector2 LobbyCursorDrift()
+    {
+        var board=Camera.main;
+        if(board==null||!board.orthographic||economy==null||Screen.height<=0)return Vector2.zero;
+        return economy.ShowcaseDriftPixels*(2*board.orthographicSize/Screen.height);
+    }
+    private float LobbyCursorScale()
+    {
+        var player=PlayerCharacterController.instance;var board=Camera.main;
+        if(player==null||board==null||!board.orthographic||economy==null||Screen.height<=0)return 1;
+        float playPixels=player.PlayArtworkHeight*Screen.height/Mathf.Max(.001f,2*board.orthographicSize);
+        return Mathf.Clamp(economy.ShowcasePixels/Mathf.Max(1,playPixels),1,12);
     }
     private void Update()
     {
@@ -140,7 +174,9 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         bool pressed=Input.GetMouseButtonDown(0);Vector2 screen=Input.mousePosition;
         if(Input.touchCount>0){var touch=Input.GetTouch(0);pressed=touch.phase==TouchPhase.Began;screen=touch.position;}
         if(!pressed||CursorDashRuntimeUI.IsScreenPointBlocked(screen))return;
-        if(AwaitingReturnClick)RequestReturnContinue(screen);else RequestStart(screen);
+        if(AwaitingReturnClick)RequestReturnContinue(screen);
+        // The band around the lobby cursor browses (swipe); the rest of the screen starts the round.
+        else if(economy==null||OverControl(screen)||!economy.ClaimsPress(screen))RequestStart(screen);
     }
     private bool OverControl(Vector2 screen)
     {
@@ -154,9 +190,10 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     public bool RequestReturnContinue(Vector2 screen)
     {
         if(!AwaitingReturnClick||releaseToAcknowledge||CursorDashRuntimeUI.IsScreenPointBlocked(screen)||
-            (menuView!=null && menuView.HitsResultReward(screen))||OverControl(screen))return false;
+            (menuView!=null && menuView.HitsResultReward(screen))||(economy!=null&&economy.HitsReward(screen))||OverControl(screen))return false;
         revealStartScore = CursorDashPointsRecord.Parse(roundValue);
         revealingMain = true;
+        economy?.CollectAward();
         menuView?.PresentResultReward(false, 0);
         return true;
     }
@@ -165,7 +202,8 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         if (economy != null && !economy.AllowsStart) return false;
         if(!IsMenu||releaseToStart||CursorDashGuestSession.Instance?.SigningIn==true||CursorDashRuntimeUI.InputBlocked||CursorDashRuntimeUI.IsScreenPointBlocked(screen)||OverControl(screen))return false;
         CursorDashSession.CurrentMode=CursorDashSession.FirstGuideNeeded?CursorDashSession.Mode.Tutorial:CursorDashSession.Mode.Normal;CursorDashTuning.EnableDev(false);
-        Vector2 aim=(Vector2)Camera.main.ScreenToWorldPoint(screen)-stage.NexusPosition;
+        // From the lobby the cursor launches along its own heading; elsewhere toward the tap.
+        Vector2 aim=HasLobby?LobbyHeading:(Vector2)Camera.main.ScreenToWorldPoint(screen)-stage.NexusPosition;
         if (CursorDashSession.IsPractice || stage.Ads == null) return Begin(false,aim);
         stage.StartAfterInterstitial(() => Begin(false,aim));
         return true;
@@ -188,21 +226,28 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         age+=Mathf.Max(0,delta);timeline.Advance(delta);float progress=StartProgress;
         float ring=quick?Mathf.SmoothStep(0,1,progress/.20f):(float)timeline.Ring;
         float nexus=quick?(float)CursorDashStartTimeline.Body((progress-.12f)/.58f,.045):(float)timeline.Nexus;
-        float cursor=quick?(float)CursorDashStartTimeline.Launch((progress-.24f)/.76f):(float)timeline.Cursor;
+        bool lobbyLaunch=HasLobby&&!quick;
+        float cursor=quick?(float)CursorDashStartTimeline.Launch((progress-.24f)/.76f):lobbyLaunch?(float)CursorDashStartTimeline.Launch((progress-LobbyLaunchFrom)/(1-LobbyLaunchFrom),timeline.CursorAcceleration):(float)timeline.Cursor;
         SetNexus(nexus,ring);
         if(ring>0&&!ringStarted){ringStarted=true;stage.Fever.StartRingPulse(profile==null?780:profile.spaceRingBoost,profile==null?.30f:profile.spaceRingDecay);}
+        // Lobby launch: the large cursor shoots forward and shrinks to its playable size on the way.
+        float size=lobbyLaunch?Mathf.Lerp(launchScale,1,(float)CursorDashStartTimeline.Smooth(cursor*1.15)):1;
         if(cursor>0){
-            if(!cursorStarted){cursorStarted=true;SetCursor(true,stage.NexusPosition);PlayerCharacterAfterImage.instance?.DrawEntryPoint();}
-            SetCursor(true,Vector2.LerpUnclamped(stage.NexusPosition,endpoint,cursor));PlayerCharacterAfterImage.instance?.DrawEntryPoint();
+            Vector2 origin=lobbyLaunch?launchOrigin:stage.NexusPosition;
+            if(!cursorStarted){cursorStarted=true;SetCursor(true,origin,size);PlayerCharacterAfterImage.instance?.DrawEntryPoint();}
+            SetCursor(true,Vector2.LerpUnclamped(origin,endpoint,cursor),size);PlayerCharacterAfterImage.instance?.DrawEntryPoint();
         }
+        else if(lobbyLaunch)SetCursor(true,launchOrigin,launchScale);
         if(!quick){
             SetLogoPose((float)timeline.LogoTravel,(float)timeline.LogoAlpha);
             SetPromptAlpha((float)timeline.PromptAlpha);
         }
         bool released=!Input.GetMouseButton(0)&&Input.touchCount==0;
-        if(progress>=1&&released){
+        // From the lobby a finger already down at the handoff steers at once instead of waiting for a lift and a second press.
+        if(progress>=1&&(released||lobbyLaunch)){
             LastStartSeconds=age;timeline=null;SetMenuVisible(false);
             SetNexus(1,1);SetCursor(true,endpoint);PlayerCharacterAfterImage.instance?.FinishEntry();SetHud(true);stage.BeginSpaceGameplay();
+            if(!released)stage.AdoptHeldPointer();
         }
     }
     public void ReturnFromRound(string finalPoints,bool record)
@@ -233,7 +278,8 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
             newRecord = record;
         }
     }
-    private float RecordRevealSeconds=>profile==null?.45f:Mathf.Clamp(profile.spaceReturnReveal,.2f,1);
+    // The lobby's BEST sits farther from the result, so its glide takes a little longer.
+    private float RecordRevealSeconds=>(profile==null?.45f:Mathf.Clamp(profile.spaceReturnReveal,.2f,1))*(economy!=null?LobbyRevealPace:1);
     public double CircuitFront(double length)
     {
         if(IsReturning)return length*CursorDashStartTimeline.Smooth((age-.15)/Math.Max(.3,returnMove+returnHold-.15));
@@ -244,12 +290,16 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     {
         if (menuView != null)
         {
-            economy?.Present(IsMenu, AwaitingReturnClick && !CursorDashRuntimeUI.InputBlocked, stage);
-            bool rewardReady = AwaitingReturnClick && !CursorDashRuntimeUI.InputBlocked && stage.CanWatchResultAd;
+            economy?.Present(IsMenu||RevealingLobby, AwaitingReturnClick && !CursorDashRuntimeUI.InputBlocked, stage);
+            // With the lobby the ad offer is the highlighted ×2 beside the award, not the authored text button.
+            bool rewardReady = economy == null && AwaitingReturnClick && !CursorDashRuntimeUI.InputBlocked && stage.CanWatchResultAd;
             menuView.PresentResultReward(rewardReady, stage.Ads?.RewardMultiplier ?? 2);
         }
         if(logoView==null&&logo==null)return;
-        if(IsMenu){SetLogoPose(0,1);SetPromptAlpha(economy != null && !economy.AllowsStart ? .9f : .48f+.42f*(.5f+.5f*Mathf.Sin(Time.unscaledTime*2.7f)));}
+        if(IsMenu){
+            float pulse=.48f+.42f*(.5f+.5f*Mathf.Sin(Time.unscaledTime*2.7f));
+            SetLogoPose(0,1);SetPromptAlpha(economy==null?pulse:!economy.ShowsStartPrompt?0:!economy.AllowsStart?.8f:pulse);
+        }
         if(IsMenu||IsReturning||IsStarting&&!quick){
             var canvas=canvasRoot.GetComponent<RectTransform>();
             if(logoView==null){
@@ -267,8 +317,8 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
                 {
                     var bottom = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
                     Vector2 rewardTop = boardCamera.WorldToScreenPoint(bottom);
-                    if (economy != null) rewardTop = economy.PlaceAward(rewardTop);
-                    menuView.PlaceResultReward(rewardTop, Screen.safeArea);
+                    if (economy != null) economy.PlaceAward(rewardTop, boardCamera.WorldToScreenPoint(bounds.center));
+                    else menuView.PlaceResultReward(rewardTop, Screen.safeArea);
                 }
             }
             RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,point,null,out Vector2 local);
@@ -276,9 +326,9 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
             float alpha=IsMenu||IsReturning? .75f: .75f*(1-(float)CursorDashStartTimeline.Smooth(timeline.Progress/.30));
             if (economy != null)
             {
-                if (IsMenu) alpha = .30f;
-                else if (IsReturning) alpha = Mathf.Lerp(.75f, .30f, ReturnRevealProgress);
-                else alpha *= .30f / .75f;
+                if (IsMenu) alpha = .36f;
+                else if (IsReturning) alpha = Mathf.Lerp(.75f, .36f, ReturnRevealProgress);
+                else alpha *= .36f / .75f;
             }
             if(menuView!=null)menuView.PresentCaption(local,ShowingFinal,stage.RecordEligible,newRecord,recordPulse,alpha);
             else{
@@ -304,6 +354,6 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     private void SetLogoPose(float travel,float alpha){if(logoView!=null)logoView.Present(travel,alpha);else if(logo!=null){logoRect.anchoredPosition=new Vector2(travel*150,0);logo.color=new Color(1,1,1,alpha);}}
     private void SetHud(bool value){if(pauseButton!=null)pauseButton.SetActive(value&&pauseWasActive);}
     private void SetNexus(float body,float ring){var view=stage.NexusPresentation;if(view==null)return;view.FinaleScale=1;view.FinaleAlpha=1;view.EntryBodyScale=Mathf.Max(.0001f,body);view.EntryBodyAlpha=body>0?1:0;view.EntryRingScale=.85f+.15f*ring;view.EntryRingAlpha=ring;}
-    private void SetCursor(bool visible,Vector2 point)=>PlayerCharacterController.instance?.PresentEntry(visible,point,direction);
+    private void SetCursor(bool visible,Vector2 point,float size=1)=>PlayerCharacterController.instance?.PresentEntry(visible,point,direction,size);
     private void OnDestroy(){if(pauseButton!=null)pauseButton.SetActive(pauseWasActive);if(menuView!=null)menuView.SetVisible(false);else if(canvasRoot!=null)Destroy(canvasRoot);}
 }

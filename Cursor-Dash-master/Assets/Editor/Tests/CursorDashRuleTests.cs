@@ -291,6 +291,53 @@ namespace CursorDash.EditorTests
         }
     }
 
+    public sealed class StartCountdownTests
+    {
+        [Test]
+        public void CountSpeedsUpIntoZero()
+        {
+            Assert.AreEqual(0, CursorDashStartTimeline.CountIn(0), 1e-9);
+            Assert.AreEqual(1, CursorDashStartTimeline.CountIn(1), 1e-9);
+            double previousStep = 0;
+            for (int i = 1; i <= 10; i++)
+            {
+                double step = CursorDashStartTimeline.CountIn(i / 10.0) - CursorDashStartTimeline.CountIn((i - 1) / 10.0);
+                Assert.Greater(step, previousStep, "각 구간이 앞 구간보다 더 많이 줄어든다");
+                previousStep = step;
+            }
+            Assert.Greater(previousStep, .15, "마지막 10% 시간에 15% 넘게 줄어 0에 늘어지지 않는다");
+            Assert.Greater(CursorDashStartTimeline.CountIn(.1), .03, "시작하자마자 줄기 시작한다");
+        }
+
+        [Test]
+        public void ScoreGlidesToBestAndSettlesSoftly()
+        {
+            Assert.AreEqual(0, CursorDashStartTimeline.Glide(0), 1e-9);
+            Assert.AreEqual(1, CursorDashStartTimeline.Glide(1), 1e-9);
+            double previous = 0;
+            for (int i = 1; i <= 200; i++)
+            {
+                double value = CursorDashStartTimeline.Glide(i / 200.0);
+                Assert.GreaterOrEqual(value, previous, "되돌아가지 않고 한 방향으로만 움직인다");
+                previous = value;
+            }
+            Assert.Less(CursorDashStartTimeline.Glide(.1), .05, "처음에는 천천히 떠난다");
+            Assert.Greater(CursorDashStartTimeline.Glide(.5), .7, "중간까지 대부분 이동한다");
+            Assert.Less(1 - CursorDashStartTimeline.Glide(.9), .01, "끝 10%는 부드럽게 내려앉기만 한다");
+        }
+
+        [Test]
+        public void CountReachesZeroExactlyAtTheEnd()
+        {
+            var timeline = new CursorDashStartTimeline(.9);
+            timeline.Advance(.9 * .999);
+            Assert.AreEqual(new BigInteger(1), CursorDashScoreCountdown.At(new BigInteger(131), timeline.ScoreCountProgress));
+            timeline.Advance(1);
+            Assert.IsTrue(timeline.Complete);
+            Assert.AreEqual(BigInteger.Zero, CursorDashScoreCountdown.At(new BigInteger(131), timeline.ScoreCountProgress));
+        }
+    }
+
     public sealed class WalletRuleTests
     {
         [Test]
@@ -315,6 +362,44 @@ namespace CursorDash.EditorTests
             Assert.AreEqual(0, noAds.coins);
             Assert.AreEqual(ProductType.NonConsumable, noAds.type);
             Assert.IsNull(DummyIAP.GetProduct("unknown"));
+        }
+
+        [Test]
+        public void CursorBundlesMatchTheSpec()
+        {
+            var expected = new[] { ("cursor_1200", 1200, "1,500원", 0), ("cursor_2600", 2600, "3,000원", 8),
+                ("cursor_6800", 6800, "7,500원", 13), ("cursor_14400", 14400, "15,000원", 20) };
+            Assert.AreEqual(expected.Length, DummyIAP.Bundles.Count);
+            for (int i = 0; i < expected.Length; i++)
+            {
+                var bundle = DummyIAP.Bundles[i];
+                Assert.AreEqual(expected[i], (bundle.id, bundle.coins, bundle.price, DummyIAP.BonusPercent(bundle)));
+                Assert.AreSame(bundle, DummyIAP.GetProduct(bundle.id));
+                Assert.AreEqual(ProductType.Consumable, bundle.type);
+            }
+            Assert.AreEqual(DummyIAP.PackId, DummyIAP.Bundles[0].id);
+            Assert.AreEqual(0, DummyIAP.BonusPercent(DummyIAP.GetProduct(DummyIAP.NoAdsId)));
+        }
+
+        [Test]
+        public void ServerRulesAcceptEveryBundle()
+        {
+            string rules = System.IO.File.ReadAllText(System.IO.Path.Combine(UnityEngine.Application.dataPath, "../../firebase/database.rules.json"));
+            foreach (var bundle in DummyIAP.Bundles)
+            {
+                StringAssert.Contains($"newData.child('item').val() === '{bundle.id}' && newData.child('delta').val() === {bundle.coins})", rules);
+                StringAssert.Contains($"newData.val() === '{bundle.id}'", rules);
+            }
+        }
+
+        [Test]
+        public void LobbyStatBarsUseEightSegments()
+        {
+            var expected = new[] { (5, 5), (6, 4), (3, 7), (8, 2) };
+            for (int i = 0; i < DashCursor.All.Length; i++)
+                Assert.AreEqual(expected[i], (CursorDashMenuEconomy.StatSegments(DashCursor.All[i].Tail), CursorDashMenuEconomy.StatSegments(DashCursor.All[i].Turn)), DashCursor.All[i].Id);
+            Assert.AreEqual(1, CursorDashMenuEconomy.StatSegments(0));
+            Assert.AreEqual(8, CursorDashMenuEconomy.StatSegments(200));
         }
 
         [Test]
@@ -396,6 +481,19 @@ namespace CursorDash.EditorTests
             var shop = NewShop(s => false);
             Assert.IsFalse(shop.Apply(WalletEntry.Purchase(DummyIAP.GetProduct(DummyIAP.PackId), 0), 10));
             Assert.AreEqual(0, shop.Coins);
+        }
+    }
+
+    public sealed class RankingRuleTests
+    {
+        [Test]
+        public void MyPlaceCountsOnlyScoresAbove()
+        {
+            Assert.IsTrue(CursorDashGuestSession.TryCountAbove("null", out int none));
+            Assert.AreEqual(0, none, "위에 아무도 없으면 1위");
+            Assert.IsTrue(CursorDashGuestSession.TryCountAbove("{\"a\":{\"score\":50},\"b\":{\"score\":70},\"c\":{\"name\":\"x\"}}", out int two));
+            Assert.AreEqual(2, two, "점수가 있는 기록만 센다");
+            Assert.IsFalse(CursorDashGuestSession.TryCountAbove("<html>", out _), "읽을 수 없는 응답은 순위를 모른다");
         }
     }
 }

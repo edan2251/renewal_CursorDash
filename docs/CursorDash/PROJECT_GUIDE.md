@@ -5,7 +5,7 @@
 | 경로 | 내용 |
 |---|---|
 | `Cursor-Dash-master/` | Unity 프로젝트(6000.3.23f1, WebGL). Unity Hub에는 이 폴더를 등록한다. |
-| `firebase/` | Realtime Database 규칙(`database.rules.json`)과 `firebase.json`. 로그인·랭킹·지갑·결제가 이 규칙에 의존한다. |
+| `firebase/` | Realtime Database 규칙(`database.rules.json`)과 `firebase.json`. 로그인·랭킹·지갑·결제가 이 규칙에 의존한다. 결제 상품을 바꾸면 규칙도 같이 바꾸고 배포해야 한다(`ServerRulesAcceptEveryBundle` 테스트가 대조). |
 | `docs/CursorDash/` | `GAME_SPEC.md`(게임 규칙), 이 문서. |
 | `AGENTS.md`, `README.md` | 작업 규칙, 두 PC 인계 방법. |
 
@@ -28,7 +28,7 @@
 | 플레이어 | `PlayerCharacterController`, `PlayerCharacterAfterImage`(꼬리), `VirtualJoyStick` |
 | 연출 | `CursorDashCircuits`, `CircuitPathGraph`, `LocalImpactDistortion`, `CursorForeground`, `NexusEnergy` 등 |
 | 조정값 | `CursorDashTuning`(허용 목록 파라미터), `Resources/CursorDash/VisualPrototype.asset`, `MultiplierDifficulty.asset` |
-| UI | `CursorDashSettingsUI`·`CursorDashSettingsView*`(하단 랭킹·설정·Pause), `CursorDashMenuEconomy*`(지갑·커서), `CursorDashTypography`(글꼴) |
+| UI | `CursorDashMenuEconomy*`(메인·하단 랭킹/상점/설정 막대(`.Tabs`)·상점·구매 확인·결과 보상 줄·결과→잔액 재화 날림과 잔액 롤(`.Collect`), 코드로 생성), `CursorDashUiKit`(390×693 기준 프레임·공통 색·사각 버튼·선 아이콘), `CursorDashSettingsUI`·`CursorDashSettingsView*`(랭킹·설정 시트·Pause, `.Theme`이 실행 중 메인과 같은 모양으로 바꾸고 랭킹 내 줄(순위 칸)·언어 펼침 목록을 만듦. 프리팹의 2탭 막대는 메인에서 숨기고 그 자리에 메인의 3탭 막대가 놓임), `CursorDashTypography`(글꼴) |
 | 계정·결제 | `Services/CursorDashGuestSession*`(Firebase REST: 게스트·Google·랭킹·진행·지갑), `DummyIAP`, `CursorDashDeviceShop` |
 | 광고 | `Scripts/Ads/CursorDashRoundAds`(asmdef `CursorDash.Ads`), `DummyAds`, `DummyAdView` |
 | 공통 | `Services/GameManager`(GameManager·SoundManager), `Services/System/ExtensionMethods` |

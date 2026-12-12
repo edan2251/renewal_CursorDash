@@ -51,20 +51,23 @@ public sealed class CursorDashSettingsUI : MonoBehaviour
     }
     private void Update()
     {
-        if(stage==null||stage.AdInputBlocked||stage.Space?.ShopOpen==true)return;
+        if(stage==null||stage.AdInputBlocked)return;
+        // The shop sheet replaces an open panel: let the panel slide away underneath, but take no input meanwhile.
+        bool shop=stage.Space?.ShopOpen==true;
+        if(shop&&open){open=false;dragging=false;Save();}
         if(Screen.width!=lastWidth||Screen.height!=lastHeight||Screen.safeArea!=lastSafe)Layout();
         bool external=CursorDashRuntimeUI.Instance!=null&&CursorDashRuntimeUI.Instance.PanelOpen;
         bool menu=stage.Space!=null&&stage.Space.IsMenu&&!external;
         if(!menu){open=false;sheet=0;dragging=false;}
         paused=stage.State==StageManager.RoundState.Paused&&!external;
-        if(Input.GetKeyDown(KeyCode.Escape)&&!external){
+        if(Input.GetKeyDown(KeyCode.Escape)&&!external&&!shop){
             if(menu){if(open||sheet>.001f)SetSheet(false);}
             else if(paused)Resume();else if(!stage.IsDeath&&stage.State!=StageManager.RoundState.Starting)stage.SetPaused(true);
         }
         if(releaseInput&&!PointerHeld()&&!Input.GetKey(KeyCode.Escape)&&!SteeringHeld())releaseInput=false;
         if(!dragging)sheet=Mathf.MoveTowards(sheet,open?1:0,Time.unscaledDeltaTime/Mathf.Max(.01f,view.PanelTravelSeconds));
         pauseAlpha=Mathf.MoveTowards(pauseAlpha,paused?1:0,Time.unscaledDeltaTime/.16f);
-        view.Present(menu,sheet,pauseAlpha,true);
+        view.Present(menu,sheet,pauseAlpha,!shop);
         // Interaction follows the existing state, even while the exit fade remains visible.
         pauseGroup.interactable=paused;pauseGroup.blocksRaycasts=paused;
         shade.raycastTarget=menu&&sheet>.001f||paused;
@@ -86,6 +89,9 @@ public sealed class CursorDashSettingsUI : MonoBehaviour
         if (!value) Save();
     }
     public void OpenPanel(CursorDashSettingsView.MenuPanel panel){if(stage?.Space?.IsMenu!=true)return;SelectPanel(panel);SetSheet(true);}
+    /// <summary>Switching tabs: the open panel steps aside at once and the chosen one rises from the bottom, like every other tab.</summary>
+    public void RisePanel(CursorDashSettingsView.MenuPanel panel){if(stage?.Space?.IsMenu!=true)return;CloseNow();SelectPanel(panel);SetSheet(true);}
+    public void CloseNow(){if(!open&&sheet<=0)return;bool wasOpen=open;open=false;sheet=0;dragging=false;view.Present(stage?.Space?.IsMenu==true,0,pauseAlpha,false);if(wasOpen)Save();}
     private void SelectPanel(CursorDashSettingsView.MenuPanel panel)
     {
         bool switched = view.SelectedPanel != panel;
@@ -147,6 +153,7 @@ public sealed class CursorDashSettingsUI : MonoBehaviour
     public void ResetAudio(){CursorDashTuning.ResetAudio();dirty=true;Save();}
     public void ResetEffects(){CursorDashTuning.ResetVisual();dirty=true;Save();}
     public void CycleMenuLanguage(){CursorDashTuning.CycleMenuLanguage();dirty=true;Save();}
+    public void SetMenuLanguage(string language){if(language==CursorDashTuning.MenuLanguage)return;CursorDashTuning.SetMenuLanguage(language);dirty=true;Save();}
     public void ReplayTutorial(){if(launchTutorial||stage?.Space?.IsMenu!=true)return;launchTutorial=true;SetSheet(false);}
     public void Resume(){if(stage==null)return;Save();releaseInput=true;stage.SetPaused(false);stage.ResetPresentationInput();EventSystem.current?.SetSelectedGameObject(null);}
     public void Retry(){Save();releaseInput=true;stage.Retry();}

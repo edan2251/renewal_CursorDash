@@ -39,7 +39,25 @@ public sealed class CursorDashStartTimeline
     public double Cursor=>Launch((Progress-CursorAt)/Math.Min(.28,1-CursorAt),CursorAcceleration);
     public static double Cubic(double x){x=Clamp(x);return x<.5?4*x*x*x:1-Math.Pow(-2*x+2,3)/2;}
     public double ScoreTravel=>Cubic(Progress); // One fixed duration through gameplay handoff; no early stop/restyle gap.
-    public double ScoreCountProgress=>ScoreTravel;
+    // The count speeds up into zero and lands on the handoff; an ease-out tail made the last digits crawl.
+    public double ScoreCountProgress=>CountIn(Progress);
+    public static double CountIn(double x){x=Clamp(x);return x*(.35+.65*x);}
+    /// <summary>Standard UI glide, cubic-bezier(.4, 0, .2, 1): eases out of rest, then settles softly, no toss.</summary>
+    public static double Glide(double x)
+    {
+        x=Clamp(x);if(x<=0||x>=1)return x;
+        // Solve bezier x(t)=x, then return y(t). Newton from t=x converges in a few steps on this curve; bisection guards it.
+        double lo=0,hi=1,t=x;
+        for(int i=0;i<12;i++){
+            double u=1-t,bx=3*u*u*t*.4+3*u*t*t*.2+t*t*t-x;
+            if(Math.Abs(bx)<1e-6)break;
+            if(bx>0)hi=t;else lo=t;
+            double d=3*u*u*.4+6*u*t*(.2-.4)+3*t*t*(1-.2);
+            t=d>1e-6?t-bx/d:(lo+hi)*.5;
+            if(t<=lo||t>=hi)t=(lo+hi)*.5;
+        }
+        double v=1-t;return 3*v*t*t+t*t*t;
+    }
     public double ScoreTintProgress=>ScoreTravel;
     public double ScoreOpacityProgress=>Smooth(Progress/ScoreOpacityEnd);
 }

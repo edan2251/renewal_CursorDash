@@ -443,6 +443,8 @@ public static class CursorDashTuning
     private static void ResetUserSection(string[] keys){foreach(var key in keys)userValues[key]=Find(key).defaultValue.DeepClone();Changed?.Invoke();}
     // Menu preference uses the existing user JSON; it is not a combat/developer parameter.
     public static string MenuLanguage {get{var token=userValues["menu.language"];string value=token!=null&&token.Type==JTokenType.String?(string)token:null;return value=="en"||value=="ja"||value=="zh-Hans"?value:"ko";}}
+    public static readonly string[] MenuLanguages={"ko","en","ja","zh-Hans"};
+    public static void SetMenuLanguage(string language){if(Array.IndexOf(MenuLanguages,language)<0||language==MenuLanguage)return;userValues["menu.language"]=language;Changed?.Invoke();}
     public static void CycleMenuLanguage(){var languages=new[]{"ko","en","ja","zh-Hans"};userValues["menu.language"]=languages[(Array.IndexOf(languages,MenuLanguage)+1)%languages.Length];Changed?.Invoke();}
     public static double DoubleNumber(string key,double fallback) => (double)Read(key,Fallback(key,fallback));
     public static int Integer(string key,int fallback) => Mathf.RoundToInt(Number(key,fallback));

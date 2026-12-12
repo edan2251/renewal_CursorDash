@@ -48,6 +48,14 @@ internal sealed class CursorDashDeviceShop
         });
     }
 
+    /// <summary>Forget the device test wallet: no coins, no ad removal, only the first cursor, no waiting purchases.</summary>
+    internal static CursorDashDeviceShop Reset()
+    {
+        try { PlayerPrefs.DeleteKey(Key); PlayerPrefs.Save(); }
+        catch (PlayerPrefsException) { /* The next write recreates it. */ }
+        return Open();
+    }
+
     private Save Copy() => new Save { coins = state.coins, noAds = state.noAds, equipped = state.equipped,
         owned = new List<string>(state.owned), waiting = new List<WalletEntry>(state.waiting) };
     private bool Commit(Save next)
@@ -124,6 +132,14 @@ public sealed partial class CursorDashGuestSession
     {
         if (DeviceTesting == enabled) return;
         deviceShop = enabled ? CursorDashDeviceShop.Open() : null;
+        LastWalletEvent = null;
+        NotifyWallet();
+    }
+
+    internal void ResetDeviceTesting()
+    {
+        if (!DeviceTesting) return;
+        deviceShop = CursorDashDeviceShop.Reset();
         LastWalletEvent = null;
         NotifyWallet();
     }

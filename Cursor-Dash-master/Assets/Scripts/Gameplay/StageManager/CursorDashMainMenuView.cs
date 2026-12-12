@@ -40,10 +40,10 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     internal void SizeEconomyActions(float scale)
     {
         economyScale = scale;
-        promptPlacement.sizeDelta = new Vector2(460f,64f) * scale;
-        prompt.color = CursorDashOptionStyle.Ink;
-        prompt.fontSize = prompt.fontSizeMax = 18f * scale;
-        prompt.fontSizeMin = 15f * scale;
+        promptPlacement.sizeDelta = new Vector2(300f,40f) * scale;
+        prompt.color = new Color(CursorDashUiKit.Ink.r, CursorDashUiKit.Ink.g, CursorDashUiKit.Ink.b, .85f);
+        prompt.fontSize = prompt.fontSizeMax = 16f * scale;
+        prompt.fontSizeMin = 12f * scale;
         prompt.enableAutoSizing = true;
         if (rewardLabel == null) return;
         rewardLabel.fontSize = rewardLabel.fontSizeMax = 18f * scale;

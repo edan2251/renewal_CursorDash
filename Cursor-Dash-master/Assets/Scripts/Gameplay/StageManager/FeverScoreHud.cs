@@ -178,9 +178,16 @@ public sealed class FeverBackgroundScore
             }
             float travel=space.ScoreTravel,mainScale=authored==null?Value(v==null?.68f:v.spaceMainScoreScale,.68f,.5f,.95f):authored.MainGlyphScale;
             float from=space.IsReturning?Mathf.Lerp(roundFontSize,mainFontSize,space.ReturnRevealProgress):mainFontSize;
-            desiredFont=Mathf.Lerp(from*mainScale,space.IsReturning?combatFontSize:zeroFontSize,travel);
+            float restFont=from*mainScale;Vector2 restPosition=mainPosition;
+            if(Lobby){
+                // BEST rests above the lobby cursor. A finished round holds the main endpoint, then rises there.
+                float toLobby=space.IsReturning?space.ReturnRevealProgress:1;
+                restPosition=Vector2.Lerp(mainPosition,authored.WorldPoint(board,authored.LobbyViewport),toLobby);
+                restFont=Mathf.Lerp(roundFontSize*mainScale,mainFontSize*authored.LobbyGlyphScale,toLobby);
+            }
+            desiredFont=Mathf.Lerp(restFont,space.IsReturning?combatFontSize:zeroFontSize,travel);
             presentationScale=1;glyphScale=space.FinalScoreScale;text.text=space.DisplayedPoints;
-            root.transform.position=Vector2.Lerp(mainPosition,destination,travel);
+            root.transform.position=Vector2.Lerp(restPosition,destination,travel);
         }else{
             desiredFont=0;text.text=roll.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
             presentationScale=1;glyphScale=(float)pulse.Scale(Value(v==null?.22f:v.backgroundScoreReaction,.22f,0,.4f),Value(v==null?1.22f:v.backgroundScoreScaleCap,1.22f,1,1.4f));root.transform.position=destination;
@@ -196,16 +203,23 @@ public sealed class FeverBackgroundScore
         // D-053 score tint/response: no additional cyan recoloring during an award.
         if(best){
             float mainAlpha=authored!=null?authored.MainTint.a:Value(v==null?.85f:v.spaceMainScoreOpacity,.85f,.4f,1);
-            if (stage.MainMenuView != null)
+            Color restTint=authored==null?Color.white:authored.MainTint;
+            if(Lobby){
+                float toLobby=space.IsReturning?space.ReturnRevealProgress:1;
+                restTint=Color.Lerp(authored.MainTint,authored.LobbyTint,toLobby);mainAlpha=restTint.a;
+            }
+            else if (stage.MainMenuView != null)
                 mainAlpha = space.IsReturning ? Mathf.Lerp(mainAlpha, .30f, space.ReturnRevealProgress) : .30f;
             float alpha=Mathf.Lerp(mainAlpha,color.a,space.ScoreOpacityTravel);
-            color=Color.Lerp(authored==null?Color.white:authored.MainTint,color,space.ScoreTintTravel);color.a=alpha;
+            color=Color.Lerp(restTint,color,space.ScoreTintTravel);color.a=alpha;
         }
         if(tutorial){glyphScale*=Mathf.Lerp(.025f,1,reveal);root.transform.position=Vector2.Lerp(stage.NexusPosition,destination,reveal);color.a*=reveal;}
         text.color=color;
         text.ForceMeshUpdate(); // Fresh base geometry each frame prevents vertex-pulse accumulation.
         if(!best)combatFontSize=text.fontSize;
     }
+    // The lobby (cursor in the middle, BEST above it) exists only with the authored menu and score views.
+    private bool Lobby=>authored!=null&&stage.MainMenuView!=null&&stage.Space!=null&&stage.Space.HasLobby;
     private float MeasureFont(string digits,bool safeFit)
     {
         desiredFont=0;glyphScale=presentationScale=1;text.enableAutoSizing=fontAutoSizing;text.fontSize=fontAutoSizing?fontMaximum:fontBaseSize;text.text=digits;text.ForceMeshUpdate();

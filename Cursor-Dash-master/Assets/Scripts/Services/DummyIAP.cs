@@ -103,9 +103,31 @@ public static class DummyIAP
     public static Action OnChanged;
     internal static Action<DummyProduct, Action<PurchaseResult>> ShowConfirmation;
     public const string PackId = "cursor_1200", NoAdsId = "no_ads";
-    private static readonly DummyProduct pack = new DummyProduct(PackId, "커서 1,200", "1,500원", ProductType.Consumable, 1200);
+    // Cursor bundles: a larger bundle gives more cursors per won. Server rules accept exactly these ids and amounts.
+    private static readonly DummyProduct[] bundles = {
+        new DummyProduct(PackId, "커서 1,200", "1,500원", ProductType.Consumable, 1200),
+        new DummyProduct("cursor_2600", "커서 2,600", "3,000원", ProductType.Consumable, 2600),
+        new DummyProduct("cursor_6800", "커서 6,800", "7,500원", ProductType.Consumable, 6800),
+        new DummyProduct("cursor_14400", "커서 14,400", "15,000원", ProductType.Consumable, 14400)
+    };
     private static readonly DummyProduct noAds = new DummyProduct(NoAdsId, "전면 광고 제거", "2,900원", ProductType.NonConsumable, 0);
-    public static DummyProduct GetProduct(string id) => id == PackId ? pack : id == NoAdsId ? noAds : null;
+    public static System.Collections.Generic.IReadOnlyList<DummyProduct> Bundles => bundles;
+    public static DummyProduct GetProduct(string id) => id == NoAdsId ? noAds : Array.Find(bundles, product => product.id == id);
+    /// <summary>Extra cursors per won over the smallest bundle, in whole percent (2,600 for 3,000원 → 8).</summary>
+    public static int BonusPercent(DummyProduct product)
+    {
+        var first = bundles[0];
+        int won = Won(product), baseWon = Won(first);
+        if (product == null || product == first || product.coins <= 0 || won <= 0 || baseWon <= 0) return 0;
+        return UnityEngine.Mathf.RoundToInt((float)product.coins / won / ((float)first.coins / baseWon) * 100f - 100f);
+    }
+    /// <summary>Whole won in a price label such as "3,000원".</summary>
+    public static int Won(DummyProduct product)
+    {
+        int value = 0;
+        foreach (char c in product?.price ?? "") if (c >= '0' && c <= '9') value = value * 10 + (c - '0');
+        return value;
+    }
     public static long Coins => CursorDashGuestSession.Instance?.ShopCoins ?? 0;
     public static bool IsReady => CursorDashGuestSession.Instance?.ShopReady == true;
     public static bool IsOwned(string id) => id == NoAdsId && CursorDashGuestSession.Instance?.ShopNoAds == true;

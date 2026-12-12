@@ -77,7 +77,7 @@ public sealed partial class CursorDashSettingsView : MonoBehaviour
         }
         GetComponentInChildren<CursorDashSheetHandle>(true).owner = owner;
         replayTutorial.onClick.AddListener(owner.ReplayTutorial); if(resetSettings!=null)resetSettings.onClick.AddListener(owner.ResetSettings);
-        resume.onClick.AddListener(owner.Resume); retry.onClick.AddListener(owner.Retry); home.onClick.AddListener(owner.Home);
+        resume.onClick.AddListener(owner.Resume); retry.onClick.AddListener(owner.Retry); home.onClick.AddListener(HomePressed);
         BindNavigation();
     }
 
@@ -93,7 +93,7 @@ public sealed partial class CursorDashSettingsView : MonoBehaviour
         }
         var grip=GetComponentInChildren<CursorDashSheetHandle>(true);if(grip!=null)grip.owner = null;
         if(replayTutorial!=null)replayTutorial.onClick.RemoveListener(owner.ReplayTutorial);if(resetSettings!=null)resetSettings.onClick.RemoveListener(owner.ResetSettings);
-        if(resume!=null)resume.onClick.RemoveListener(owner.Resume);if(retry!=null)retry.onClick.RemoveListener(owner.Retry);if(home!=null)home.onClick.RemoveListener(owner.Home);
+        if(resume!=null)resume.onClick.RemoveListener(owner.Resume);if(retry!=null)retry.onClick.RemoveListener(owner.Retry);if(home!=null)home.onClick.RemoveListener(HomePressed);
         UnbindNavigation();
         owner = null;
     }
@@ -120,7 +120,8 @@ public sealed partial class CursorDashSettingsView : MonoBehaviour
     {
         float eased = sheet * sheet * (3 - 2 * sheet);
         PresentMenu(menu,sheet,interactive);
-        pauseOpacity.gameObject.SetActive(pauseAlpha > .001f); pauseOpacity.alpha = pauseAlpha;
+        if(languageMenu!=null&&languageMenu.gameObject.activeSelf&&(!menu||sheet<.999f||selectedPanel!=MenuPanel.Settings))ShowLanguageMenu(false);
+        pauseOpacity.gameObject.SetActive(pauseAlpha > .001f); pauseOpacity.alpha = pauseAlpha; ResetQuit(pauseAlpha);
         pauseOpacity.interactable = pauseOpacity.blocksRaycasts = interactive && pauseAlpha > 0;
         pauseAnimation.anchoredPosition = new Vector2(0, Mathf.Lerp(-9, 0, pauseAlpha));
         if (!capturedTint) { shadeTint = shade.color; capturedTint = true; }

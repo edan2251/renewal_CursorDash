@@ -33,6 +33,7 @@ public sealed class CursorDashLoginView : MonoBehaviour
             if (font != null) fonts.Bind(label, font);
             else fonts.Bind(label);
         }
+        ApplyLobbyStyle();
         offlineLabel.text = CursorDashGuestCopy.Text(Line.OfflinePlay);
         if (googleLabel != null) googleLabel.text = CursorDashGuestCopy.Text(GoogleAvailable ? Line.GoogleLogin : Line.GoogleBrowserLabel);
         session.Changed += Refresh;
@@ -73,6 +74,25 @@ public sealed class CursorDashLoginView : MonoBehaviour
         safeLayout.anchoredPosition = Vector2.zero;
         safeLayout.sizeDelta = usable / scale;
         safeLayout.localScale = Vector3.one * scale;
+    }
+
+    // Same buttons as the lobby: white fill for the main action, a white line for Google, quiet text for offline.
+    private void ApplyLobbyStyle()
+    {
+        // The authored buttons tint their label; the plate is the Image beside it. No option is pre-highlighted.
+        var plate = loginButton.GetComponent<Image>();
+        if (plate != null) plate.color = Color.clear;
+        CursorDashUiKit.Border(loginButton.transform, CursorDashUiKit.Ink, 2f).transform.SetAsFirstSibling();
+        loginLabel.color = CursorDashUiKit.Ink;
+        if (googleButton != null)
+        {
+            var googlePlate = googleButton.GetComponent<Image>();
+            if (googlePlate != null) googlePlate.color = Color.clear;
+            CursorDashUiKit.Border(googleButton.transform, CursorDashUiKit.Ink, 2f).transform.SetAsFirstSibling();
+            if (googleLabel != null) googleLabel.color = CursorDashUiKit.Ink;
+        }
+        offlineLabel.color = CursorDashUiKit.Dim;
+        status.color = CursorDashUiKit.Dim;
     }
 
     private void Login() => session.Login(session.NeedsNewGuest);

@@ -48,6 +48,8 @@ public sealed partial class CursorDashSettingsView
     public CanvasGroup[] MenuOpacityGroups=>new[]{rankingHeaderOpacity,settingsHeaderOpacity,rankingOpacity,navigationDivider};
     public bool HasMenuPanels=>navigationPlacement!=null&&rankingHeaderAnimation!=null&&settingsHeaderAnimation!=null&&rankingOpacity!=null&&resetAudio!=null&&resetEffects!=null&&languageButton!=null&&languageFlag!=null&&rankingBest!=null;
     public void SelectPanel(MenuPanel panel){selectedPanel=panel;}
+    /// <summary>The lobby draws its own three-tab bottom bar over the strip this view keeps free; its two tabs stay hidden.</summary>
+    public bool LobbyOpensPanels {get;set;}
     public void SetRankingBest(string value){if(rankingBest!=null)rankingBest.text=value;}
     public void PresentGuestRecord(CursorDashGuestSession session)
     {
@@ -65,7 +67,14 @@ public sealed partial class CursorDashSettingsView
         if (guestAction != null) guestAction.interactable = session == null || !session.SigningIn;
         cloudPlayer.richText = false;
         cloudPlayer.parseCtrlCharacters = false;
-        cloudPlayer.text = signed ? CursorDashGuestCopy.Text(CursorDashGuestCopy.Line.MyRecord) + " · " + CursorDashGuestCopy.Name(session) : CursorDashGuestCopy.Name(session);
+        // The personal line reads like a ranking row: place, name, best. Unknown places show a dash.
+        cloudPlayer.text = CursorDashGuestCopy.Name(session);
+        if (myPlace != null)
+        {
+            myPlace.gameObject.SetActive(signed);
+            myPlace.text = signed && session.MyRank.HasValue ?
+                session.MyRank.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) + (session.MyRankBeyond ? "+" : "") : "—";
+        }
         cloudScore.text = signed && session.ServerBest.HasValue ? session.ServerBest.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "—";
         var message = CursorDashGuestCopy.Line.Offline;
         if (signed)
@@ -105,9 +114,10 @@ public sealed partial class CursorDashSettingsView
         if(!hasMenuPanels)return;
         rankingOpacity.alpha=settings?0:eased;
         rankingOpacity.interactable=rankingOpacity.blocksRaycasts=menu&&!settings&&interactive&&progress>.98f;
-        navigationPlacement.gameObject.SetActive(menu);
-        rankingHeaderAnimation.gameObject.SetActive(menu);
-        settingsHeaderAnimation.gameObject.SetActive(menu);
+        bool navigation=menu&&!LobbyOpensPanels;
+        navigationPlacement.gameObject.SetActive(navigation);
+        rankingHeaderAnimation.gameObject.SetActive(navigation);
+        settingsHeaderAnimation.gameObject.SetActive(navigation);
         PositionMenuButtonLayer(settings?rankingHeaderAnimation:settingsHeaderAnimation,false);
         PositionMenuButtonLayer(settings?settingsHeaderAnimation:rankingHeaderAnimation,true);
 
@@ -153,14 +163,14 @@ public sealed partial class CursorDashSettingsView
     {
         if(!HasMenuPanels)return;
         foreach(var grip in GetComponentsInChildren<CursorDashSheetHandle>(true))grip.owner=owner;
-        resetAudio.onClick.AddListener(owner.ResetAudio);resetEffects.onClick.AddListener(owner.ResetEffects);languageButton.onClick.AddListener(owner.CycleMenuLanguage);
+        resetAudio.onClick.AddListener(owner.ResetAudio);resetEffects.onClick.AddListener(owner.ResetEffects);languageButton.onClick.AddListener(LanguagePressed);
         if (guestAction != null) guestAction.onClick.AddListener(owner.ReturnToLogin);
         if (googleLink != null) googleLink.onClick.AddListener(owner.LinkGoogle);
     }
     private void UnbindNavigation()
     {
         if(navigationPlacement!=null)foreach(var grip in GetComponentsInChildren<CursorDashSheetHandle>(true))grip.owner=null;
-        if(resetAudio!=null)resetAudio.onClick.RemoveListener(owner.ResetAudio);if(resetEffects!=null)resetEffects.onClick.RemoveListener(owner.ResetEffects);if(languageButton!=null)languageButton.onClick.RemoveListener(owner.CycleMenuLanguage);
+        if(resetAudio!=null)resetAudio.onClick.RemoveListener(owner.ResetAudio);if(resetEffects!=null)resetEffects.onClick.RemoveListener(owner.ResetEffects);if(languageButton!=null)languageButton.onClick.RemoveListener(LanguagePressed);
         if (guestAction != null) guestAction.onClick.RemoveListener(owner.ReturnToLogin);
         if (googleLink != null) googleLink.onClick.RemoveListener(owner.LinkGoogle);
     }

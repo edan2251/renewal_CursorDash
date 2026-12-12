@@ -413,6 +413,8 @@ public partial class StageManager : MonoBehaviour
         nodeCreator?.ResetRoundTuning();PlayerCharacterController.instance?.ApplyRoundTuning();PlayerCharacterAfterImage.instance?.ApplyTuning();
         GameManager.instance.soundManager.InitialSoundPitch(GameManager.instance.soundManager.BGMSource);
     }
+    /// <summary>Hand a pointer that is already down to the stick as a fresh gesture centred where it is.</summary>
+    public void AdoptHeldPointer() => stick?.AdoptHeldPointer();
     public void BeginSpaceGameplay()
     {
         RecordEligible=!CursorDashSession.IsPractice&&!CursorDashTuning.DevEnabled;

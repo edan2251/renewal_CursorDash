@@ -8,6 +8,12 @@ using UnityEngine.Networking;
 public sealed partial class CursorDashGuestSession
 {
     public const int LeaderboardLimit = 10;
+    /// <summary>Most scores counted above the player's own when placing them outside the top ten.</summary>
+    public const int RankCountLimit = 999;
+    /// <summary>The player's place among all server records (ties share a place), or null when unknown.</summary>
+    public int? MyRank { get; private set; }
+    /// <summary>True when more than <see cref="RankCountLimit"/> records are ahead, so <see cref="MyRank"/> is a floor.</summary>
+    public bool MyRankBeyond { get; private set; }
     public enum LeaderboardState { Offline, Loading, Ready, Retry }
     public LeaderboardState RankingState { get; private set; }
     public IReadOnlyList<RankingEntry> Leaders { get; private set; } = Array.Empty<RankingEntry>();
@@ -50,6 +56,7 @@ public sealed partial class CursorDashGuestSession
         leaderboardRequested = false;
         RankingState = LeaderboardState.Offline;
         Leaders = Array.Empty<RankingEntry>();
+        MyRank = null; MyRankBeyond = false;
     }
 
     private IEnumerator LoadLeaderboard()
@@ -63,8 +70,42 @@ public sealed partial class CursorDashGuestSession
                 Leaders = entries;
                 RankingState = LeaderboardState.Ready;
             }
-            else RankingState = LeaderboardState.Retry;
+            else { RankingState = LeaderboardState.Retry; yield break; }
         }
+        yield return LoadMyRank();
+    }
+
+    /// <summary>In the top ten the place is already known; otherwise count the records strictly above the player's best.</summary>
+    private IEnumerator LoadMyRank()
+    {
+        MyRank = null; MyRankBeyond = false;
+        foreach (var entry in Leaders)
+            if (entry.IsCurrent) { MyRank = entry.Rank; yield break; }
+        if (!ServerBest.HasValue || ServerBest.Value <= 0) yield break;
+        long above = ServerBest.Value + 1;
+        string url = database + "/scores.json?orderBy=%22score%22&startAt=" + above.ToString(Invariant) +
+            "&limitToFirst=" + (RankCountLimit + 1).ToString(Invariant);
+        using (var request = UnityWebRequest.Get(url))
+        {
+            yield return Send(request);
+            if (request.result != UnityWebRequest.Result.Success) yield break;
+            if (TryCountAbove(request.downloadHandler.text, out int count))
+            {
+                MyRankBeyond = count > RankCountLimit;
+                MyRank = Math.Min(count, RankCountLimit) + 1;
+            }
+        }
+    }
+
+    internal static bool TryCountAbove(string json, out int count)
+    {
+        count = 0;
+        if (json?.Trim() == "null") return true;
+        var records = Parse(json);
+        if (records == null) return false;
+        foreach (var item in records.Properties())
+            if (item.Value is JObject record && record["score"]?.Type == JTokenType.Integer) count++;
+        return true;
     }
 
     internal static bool TryReadLeaders(string json, string currentUid, out RankingEntry[] result)
