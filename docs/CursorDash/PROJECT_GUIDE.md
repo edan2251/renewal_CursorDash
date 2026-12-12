@@ -74,4 +74,5 @@
   - 회로(`CursorDashCircuits`, `CircuitStrokeBuffer`): 화면 좌표를 정점마다 네이티브 호출 대신 행렬로 계산, 이웃 조각의 끝점·색 재사용, 피버 진입 때만 밀어내기 계산. 회로 준비 4.3ms → 2.0ms.
   - WebGL: 개발자 모드가 꺼져 있으면 HTML 도구 스냅샷(0.25초마다 전체 파라미터 JSON)을 한 번만 보낸다. `CursorDashRuntimeUI.OnGUI`는 WebGL에서 제외.
 - 남은 런타임 비용: 회로 색 계산(`At`/`Tint`, 프레임당 약 2ms), `LocalImpactDistortion` 후처리 합성(약 0.5ms), OnGUI 2개(피버 진단·가짜 광고, 프레임당 약 0.7KB).
-- 다음: UI 디자인 업데이트.
+- 2026-12-13: 메인 로비·결과 화면 개편(`fa77ca9`). 빌드 `cursordash-20261213-0636-fa77ca9`(Brotli + Fallback, 290초, 오류 0·경고 14 기존과 같음, 출력 16MB)를 GitHub Pages 루트와 `/web/`에 올렸다. Cloudflare 운영 Worker와 Firebase 규칙(새 커서 묶음)은 로그인이 필요해 아직 배포하지 않았다.
+- 다음: Cloudflare 운영 Worker·Firebase 규칙 배포, 실기기 터치(스와이프·누른 손가락 이어받기) 검수.
