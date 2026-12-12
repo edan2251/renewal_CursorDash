@@ -8,11 +8,7 @@ UnityVersion : 6000.3.23f1
 
 ## WebGL
 
-The WebGL build is generated in `Builds/Web` using the enabled scenes in
-`ProjectSettings/EditorBuildSettings.asset`. Run the editor methods
-`MigrationValidation.Validate` and `MigrationValidation.BuildWeb` in batch mode
-to check asset references and create the build. Serve the generated directory
-over HTTP with gzip encoding for the compressed `.gz` files.
+빌드 씬은 `Login`, `Cyberpunk` 두 개다. Unity `File → Build Profiles`에서 WebGL로 빌드한다. 구조와 배포 위치는 저장소의 `docs/CursorDash/PROJECT_GUIDE.md`를 참고한다.
 
 ### 2020 CursorDash Developer
 In Game and System Develop : 전세훈([@Komorio](https://github.com/Komorio)) <br>
