@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Flame
   m_EditorClassIdentifier: 
   mapName: Flame
-  mapSprite: {fileID: 21300000, guid: 80740b5f75d4544f7809adf3a150ee70, type: 3}
-  mapBackground: {fileID: 21300000, guid: 80740b5f75d4544f7809adf3a150ee70, type: 3}
+  mapSprite: {fileID: 0}
+  mapBackground: {fileID: 0}
   mapBackgroundAfterImage: {fileID: 0}
   mainPatternFile: {fileID: 4900000, guid: 7bd216b17ec5f47f9842ed083718177c, type: 3}
   subPatternFile: {fileID: 4900000, guid: f6bd6c2fea0d4455fa32a1ea66c4b7a2, type: 3}
   index: 1
   highScore: 0
   isUnlock: 1
-  audioClip: {fileID: 8300000, guid: 25ad78bfde8d8e14aa5d9eab965d06ec, type: 3}
+  audioClip: {fileID: 0}

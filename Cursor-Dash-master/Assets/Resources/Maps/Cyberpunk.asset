@@ -22,4 +22,4 @@ MonoBehaviour:
   index: 0
   highScore: 0
   isUnlock: 1
-  audioClip: {fileID: 8300000, guid: 0d0f1fd88bd824524af01f98290aece6, type: 3}
+  audioClip: {fileID: 0}
