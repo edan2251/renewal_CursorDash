@@ -1,0 +1,77 @@
+# CursorDash 프로젝트 안내
+
+## 1. 저장소 구성
+
+| 경로 | 내용 |
+|---|---|
+| `Cursor-Dash-master/` | Unity 프로젝트(6000.3.23f1, WebGL). Unity Hub에는 이 폴더를 등록한다. |
+| `firebase/` | Realtime Database 규칙(`database.rules.json`)과 `firebase.json`. 로그인·랭킹·지갑·결제가 이 규칙에 의존한다. |
+| `docs/CursorDash/` | `GAME_SPEC.md`(게임 규칙), 이 문서. |
+| `AGENTS.md`, `README.md` | 작업 규칙, 두 PC 인계 방법. |
+
+`Library/`, `Temp/`, `Logs/`, `UserSettings/`, `Builds/`는 Git에 넣지 않는다.
+
+## 2. 실행 흐름
+
+1. `Assets/Scenes/Login.unity` — 게스트 / Google / 오프라인 선택(`CursorDashLoginView`).
+2. `Assets/Scenes/Cyberpunk.unity` — 메인·시작·플레이·결과·불꽃 모드가 모두 이 씬에서 동작한다.
+
+빌드 씬은 위 두 개뿐이다.
+
+## 3. 코드 구조 (`Assets/Scripts`)
+
+| 영역 | 주요 파일 |
+|---|---|
+| 라운드 진행 | `StageManager`(+`.Ads`), `CursorDashSpaceFlow`, `CursorDashStartTimeline`, `PatternReader`, `NodeCreator` |
+| 피버·배율·불꽃 | `CursorDashFever`, `FeverState`, `FeverBonusField`, `FeverWorldTransition`, `CursorDashOverdrive`, `CursorDashFlameCombat` |
+| 노드 | `Gameplay/Object/Node/` — `NormalNode`(원형), `ArrowNode`(육각), `FeverBonusNode`, `DefenceNode`, `LaserNode` |
+| 플레이어 | `PlayerCharacterController`, `PlayerCharacterAfterImage`(꼬리), `VirtualJoyStick` |
+| 연출 | `CursorDashCircuits`, `CircuitPathGraph`, `LocalImpactDistortion`, `CursorForeground`, `NexusEnergy` 등 |
+| 조정값 | `CursorDashTuning`(허용 목록 파라미터), `Resources/CursorDash/VisualPrototype.asset`, `MultiplierDifficulty.asset` |
+| UI | `CursorDashSettingsUI`·`CursorDashSettingsView*`(하단 랭킹·설정·Pause), `CursorDashMenuEconomy*`(지갑·커서), `CursorDashTypography`(글꼴) |
+| 계정·결제 | `Services/CursorDashGuestSession*`(Firebase REST: 게스트·Google·랭킹·진행·지갑), `DummyIAP`, `CursorDashDeviceShop` |
+| 광고 | `Scripts/Ads/CursorDashRoundAds`(asmdef `CursorDash.Ads`), `DummyAds`, `DummyAdView` |
+| 공통 | `Services/GameManager`(GameManager·SoundManager), `Services/System/ExtensionMethods` |
+
+## 4. 웹 연동 파일 (삭제 금지)
+
+- `Assets/Plugins/WebGL/CursorDashGoogle.jslib` — Google 로그인 팝업.
+- `Assets/Plugins/WebGL/CursorDashBridge.jslib` — HTML 개발자 패널 연결.
+- `Assets/WebGLTemplates/CursorDash/` — 빌드 템플릿(`PROJECT:CursorDash`).
+- `Assets/StreamingAssets/cursordash-firebase.json`, `cursordash-google.html` — Firebase 설정과 Google 로그인 페이지.
+- `Assets/Resources/` 전체 — 코드가 이름으로 불러오는 셰이더·폰트·커서 스프라이트·프로필.
+
+## 5. 개발 도구 (`Assets/Editor/CursorDashTools`, 메뉴 `Tools → CursorDash`)
+
+| 메뉴 | 하는 일 |
+|---|---|
+| WebGL 빌드 | buildId(`cursordash-날짜-시각-커밋`)를 `Resources/CursorDash/BuildIdentity.txt`에 기록하고 빌드 씬으로 WebGL을 빌드한다. 출력은 `<저장소>/Builds/WebGL/<buildId>/`(Git 제외)이고 `build-summary.md`, `size-report.md`가 함께 생긴다. 압축(Brotli/Gzip/끄기)과 Decompression Fallback은 이번 빌드에만 적용하고 원래 설정으로 되돌린다. 빌드가 실패하면 buildId도 되돌린다. |
+| 용량 리포트 → 최근 빌드 기준 | 마지막 빌드에 실제로 들어간 에셋을 크기순으로 보여 준다. `Builds/Reports/size-latest-build.md` |
+| 용량 리포트 → 빌드 없이 예상 | 빌드 씬·Resources 의존성의 원본 크기(텍스처는 가져온 뒤 크기)를 보여 준다. `Builds/Reports/size-estimate.md` |
+| 미사용 에셋 검사 | 빌드 씬·Resources·기본 셰이더·아이콘에서 닿지 않는 에셋과, 아무도 이름을 부르지 않는 스크립트를 찾는다. 선택한 파일을 휴지통으로 옮길 수 있다. 문자열 경로로만 쓰는 파일은 찾지 못한다. |
+
+회귀 테스트는 `Assets/Editor/Tests/CursorDashRuleTests.cs`다(Window → General → Test Runner → EditMode). 피버 게이지·배율·불꽃 진입, 전면/보상형 광고 간격, 커서 표·재화 정산·기기 상점을 Play 없이 검사한다. 지갑·상점 내부 규칙은 `Scripts/Shared/CursorDashAssemblyInfo.cs`의 `InternalsVisibleTo`로 테스트에서 접근한다.
+
+## 6. 빌드와 배포
+
+- 빌드: 위 `WebGL 빌드` 메뉴를 쓴다.
+- WebGL 플레이어 설정: 압축 Brotli + Decompression Fallback(GitHub Pages·Cloudflare 공용), IL2CPP 코드 생성 OptimizeSize, 관리 코드 스트리핑 Low.
+- 배경음악은 없다. `SoundManager.PlayBGM`은 정지만 하고 맵 정보·BGM AudioSource에 곡을 연결하지 않는다. 설정의 배경음 음량 항목은 남아 있다.
+- 공개 위치:
+  - GitHub Pages(`gh-pages` 브랜치): 루트, `/web/`, `/wasm-size/`, `/flame/`.
+  - Cloudflare Workers 운영판: https://cursordash.edan2251.workers.dev/ (`gh-pages`의 `wrangler.jsonc`가 `./web` 제공)
+  - 13강 결제판: https://lecture13-iap-cursordash.edan2251.workers.dev/
+
+## 7. 현재 상태와 다음 작업
+
+- 2026-12-12: 실제 게임에 쓰이지 않는 씬·스크립트·에셋, 이전 Editor 도구·테스트 전체, 작업 기록 폴더, 이력 문서를 삭제했다. 위 개발 도구 4종을 새로 만들었다(회귀 테스트 22/22 PASS, 미사용 검사 0건).
+- 기준 빌드 `cursordash-20261212-2134-1c99be2-dirty`(압축 Disabled, 879초, 오류 0·경고 14): `.wasm` 42.3MB, `.data` 36.4MB, 전체 83.2MB. 빌드에 들어간 에셋(묶기 전 크기) 70.1MB 중 Paperlogy SDF 2개 33.6MB, BGM 3개 13.7MB(BGM은 `SoundManager.PlayBGM`이 재생하지 않음), 같은 Flash 배경 PNG 2장 4MB. 경고는 `ArrowNode` 미사용 필드 6개와 셰이더 경고 8개다.
+- 용량 1차: Paperlogy SDF 2개(옛 HUD 텍스트 14개는 실행 중 이사만루로 바뀌므로 저장 폰트를 이사만루 View SDF로 교체), 재생되지 않는 BGM 3곡, 불꽃 맵의 쓰이지 않는 배경 PNG를 삭제했다. 메뉴 아이콘 최대 크기 128, IL2CPP OptimizeSize, 압축 Brotli + Fallback을 적용했다. 빌드 없이 예상한 에셋 합계 121.3MB → 약 29MB.
+- 검증 빌드 `cursordash-20261212-2313-1c99be2-dirty`(Brotli, 361초, 오류 0·경고 8 셰이더): 출력 전체 83.2MB → 15.9MB(`.wasm` 6.9MB, `.data` 4.7MB, 압축 후). 압축 헤더 없는 로컬 서버에서 로그인 화면까지 로드 확인.
+- 남은 큰 항목: 텍스처 약 15MB(로고·노드 효과 시트 일부 무압축), 이사만루 TTF 2개 4MB(런타임 동적 아틀라스 원본), Sarasa 일·중 SDF 4.2MB, TMP 기본 LiberationSans SDF 2.2MB.
+- 런타임 1차(에디터 Play 측정, 메뉴/라운드): 프레임 6.66/6.96ms → 3.96/4.02ms, 프레임당 GC 27.8/48.7KB → 1.9/2.3KB.
+  - `CursorDashTuning` 읽기: 키 사전 조회, 값이 바뀔 때만 복사, 대체값 토큰 재사용(읽기당 400~1100B 할당 제거).
+  - 회로(`CursorDashCircuits`, `CircuitStrokeBuffer`): 화면 좌표를 정점마다 네이티브 호출 대신 행렬로 계산, 이웃 조각의 끝점·색 재사용, 피버 진입 때만 밀어내기 계산. 회로 준비 4.3ms → 2.0ms.
+  - WebGL: 개발자 모드가 꺼져 있으면 HTML 도구 스냅샷(0.25초마다 전체 파라미터 JSON)을 한 번만 보낸다. `CursorDashRuntimeUI.OnGUI`는 WebGL에서 제외.
+- 남은 런타임 비용: 회로 색 계산(`At`/`Tint`, 프레임당 약 2ms), `LocalImpactDistortion` 후처리 합성(약 0.5ms), OnGUI 2개(피버 진단·가짜 광고, 프레임당 약 0.7KB).
+- 다음: UI 디자인 업데이트.
