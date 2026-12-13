@@ -9,6 +9,8 @@ public sealed class CursorDashGuideView
     private readonly bool bound;
     private readonly CursorDashGuidanceView authored;
     public bool Bound=>bound&&root!=null;
+    /// <summary>The guidance layer under the HUD (below Pause), for code-built tutorial overlays.</summary>
+    public RectTransform Root=>root==null?null:(RectTransform)root.transform;
     public CursorDashGuideView(Transform parent,CursorDashGuidanceView saved=null)
     {
         if(saved!=null&&saved.IsConfigured){

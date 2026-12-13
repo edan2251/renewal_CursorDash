@@ -53,7 +53,7 @@ internal sealed class DummyAdView : IDisposable
             var finish = Rect.MinMaxRect(clock.xMin - labelWidth, clock.yMin, clock.xMax, clock.yMax);
             float headerEnd = (ready ? finish.xMin : clock.xMin) - inset;
             GUI.Label(new Rect(safe.xMin + inset, clock.y, Mathf.Max(0, headerEnd - safe.xMin - inset), hit),
-                "테스트 광고 · " + network, caption);
+                "테스트 광고 / " + network, caption);
             var creative = new Rect(safe.x + safe.width * .14f, safe.y + safe.height * .32f, safe.width * .72f, safe.height * .36f);
             if (artwork != null) GUI.DrawTexture(creative, artwork, ScaleMode.ScaleToFit);
             else GUI.Label(creative, rewarded ? "보상형 광고" : "전면 광고", dial);

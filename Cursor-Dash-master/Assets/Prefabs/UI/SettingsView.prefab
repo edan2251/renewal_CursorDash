@@ -3207,7 +3207,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC65C\uACE1\xB7\uC0C9\uC218\uCC28"
+  m_text: "\uC65C\uACE1 / \uC0C9\uC218\uCC28"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9316dad2bd544b141b38b90e9e38f955, type: 2}
   m_sharedMaterial: {fileID: -6433686978657707538, guid: 9316dad2bd544b141b38b90e9e38f955,

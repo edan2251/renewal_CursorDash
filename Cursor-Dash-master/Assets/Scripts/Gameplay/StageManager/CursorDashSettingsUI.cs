@@ -136,18 +136,18 @@ public sealed class CursorDashSettingsUI : MonoBehaviour
     }
     public void LinkGoogle()
     {
-        if (stage?.Space?.IsMenu == true && open && !loginRequested)
+        if (stage?.Space?.IsMenu == true && open)
             CursorDashGuestSession.Instance?.BeginGoogle();
     }
     public void ReturnToLogin()
     {
-        if (stage?.Space?.IsMenu != true || !open || loginRequested) return;
-        loginRequested = true;
+        if (stage?.Space?.IsMenu != true || !open) return;
         Save();
         CursorDashGuestSession.Instance?.SignOut();
-        UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Login");
+        // Login is a state of the lobby: the sheet closes and the wordmark glitches in over the same board.
+        CloseNow();
+        stage.Space.OpenLogin();
     }
-    private bool loginRequested;
     public void Save(){if(!dirty)return;if(CursorDashTuning.SaveUser(out string error)){dirty=false;SaveError="";}else {SaveError=error;Debug.LogWarning("CursorDash settings: "+error);}}
     public void ResetSettings(){CursorDashTuning.ResetAudioVisual();dirty=true;Save();}
     public void ResetAudio(){CursorDashTuning.ResetAudio();dirty=true;Save();}

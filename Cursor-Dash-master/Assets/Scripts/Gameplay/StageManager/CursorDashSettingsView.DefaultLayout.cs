@@ -63,7 +63,7 @@ public sealed partial class CursorDashSettingsView
         Label("Audio heading",content,"사운드",15,new Vector2(460,32),new Vector2(0,-85),Muted);
         Row(content,"user.master","전체 음량",-144);Row(content,"user.bgm","배경음",-223);Row(content,"user.sfx","효과음",-302);
         Label("Effects heading",content,"화면 효과",15,new Vector2(460,32),new Vector2(0,-374),Muted);
-        Row(content,"user.vfxReduction","전체 VFX 완화",-433);Row(content,"user.shake","화면 흔들림",-512);Row(content,"user.flash","플래시",-591);Row(content,"user.distortion","왜곡·색수차",-670);
+        Row(content,"user.vfxReduction","전체 VFX 완화",-433);Row(content,"user.shake","화면 흔들림",-512);Row(content,"user.flash","플래시",-591);Row(content,"user.distortion","왜곡 / 색수차",-670);
         replayTutorial=Button("Replay tutorial",content,"튜토리얼부터 시작",new Vector2(310,54),new Vector2(-50,-751));
         resetSettings=Button("Reset audio and VFX",content,"초기화",new Vector2(110,54),new Vector2(180,-751),17);
         pauseRoot=Rect("Pause overlay",safe,Vector2.one*.5f,Vector2.zero,Vector2.zero).gameObject;

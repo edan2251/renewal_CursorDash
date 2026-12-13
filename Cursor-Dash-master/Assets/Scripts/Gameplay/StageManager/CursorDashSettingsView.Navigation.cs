@@ -89,9 +89,13 @@ public sealed partial class CursorDashSettingsView
             }
         }
         if (signed && session.GuideSyncFailed) message = CursorDashGuestCopy.Line.Retry;
-        cloudStatus.text = !string.IsNullOrEmpty(session?.LoginError) ? session.LoginError :
-            CursorDashGuestCopy.Text(signed && session.SigningIn ? CursorDashGuestCopy.Line.Connecting : message);
+        // Signed out, the name line already reads "Offline": no second line repeating it.
+        // A saved record needs no line of its own; only problems and progress are spelled out.
+        bool quiet = !signed || message == CursorDashGuestCopy.Line.Saved && !session.SigningIn;
+        cloudStatus.text = !string.IsNullOrEmpty(session?.LoginError) ? session.LoginError : quiet ? "" :
+            CursorDashGuestCopy.Text(session.SigningIn ? CursorDashGuestCopy.Line.Connecting : message);
         guestActionLabel.text = CursorDashGuestCopy.Text(signed ? CursorDashGuestCopy.Line.Logout : CursorDashGuestCopy.Line.Login);
+        PresentAccountButtons(signed);
         PresentLeaderboard(session);
     }
     public bool ContainsNavigationPoint(Vector2 point)

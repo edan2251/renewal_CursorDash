@@ -120,7 +120,8 @@ public sealed partial class CursorDashSettingsView : MonoBehaviour
     {
         float eased = sheet * sheet * (3 - 2 * sheet);
         PresentMenu(menu,sheet,interactive);
-        if(languageMenu!=null&&languageMenu.gameObject.activeSelf&&(!menu||sheet<.999f||selectedPanel!=MenuPanel.Settings))ShowLanguageMenu(false);
+        if(languageMenu!=null&&languageMenu.IsOpen&&(!menu||sheet<.999f||selectedPanel!=MenuPanel.Settings))ShowLanguageMenu(false);
+        PresentLanguageChevron();
         pauseOpacity.gameObject.SetActive(pauseAlpha > .001f); pauseOpacity.alpha = pauseAlpha; ResetQuit(pauseAlpha);
         pauseOpacity.interactable = pauseOpacity.blocksRaycasts = interactive && pauseAlpha > 0;
         pauseAnimation.anchoredPosition = new Vector2(0, Mathf.Lerp(-9, 0, pauseAlpha));

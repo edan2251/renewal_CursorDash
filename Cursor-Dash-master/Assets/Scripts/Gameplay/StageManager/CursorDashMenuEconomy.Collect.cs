@@ -19,7 +19,8 @@ public sealed partial class CursorDashMenuEconomy
         public bool landed;
     }
 
-    private const int MaxCoins = 14;
+    // From 3 marks (10 or less) to 10 (about 30,000): two more for every tenfold, so a big bundle reads bigger without a swarm.
+    private const int MinCoins = 3, MaxCoins = 10;
     private const float BurstSeconds = .2f, FlightSeconds = .5f, CoinStagger = .045f, CoinSize = 22f;
     private RectTransform coinLayer;
     private readonly Coin[] coins = new Coin[MaxCoins];
@@ -28,6 +29,7 @@ public sealed partial class CursorDashMenuEconomy
     private float collectAge = -1f, walletPulse = 1f;
     private long balanceShown = -1, balanceText = -2;
     private readonly System.Random scatter = new System.Random(7);
+    private Image flightTarget;
 
     private bool Collecting => collectAge >= 0f;
     /// <summary>The part of the award still in flight: the wallet shows the balance without it until it lands.</summary>
@@ -51,12 +53,26 @@ public sealed partial class CursorDashMenuEconomy
     public void CollectAward()
     {
         if (result == null || !result.gameObject.activeSelf || previousResultAmount <= 0 || !Ready) return;
-        collectAmount = previousResultAmount;
-        coinCount = Mathf.Clamp(6 + Mathf.RoundToInt(Mathf.Log10(collectAmount + 1f) * 3f), 6, MaxCoins);
-        coinsLanded = 0; collectAge = 0f;
         // Keep the wallet at the old total while the marks are in the air (the award may already be credited).
-        if (balanceShown >= 0) balanceShown = Math.Min(balanceShown, Math.Max(0, DummyIAP.Coins - collectAmount));
-        Vector2 origin = (Vector2)coinLayer.InverseTransformPoint(awardIcon.rectTransform.position);
+        if (balanceShown >= 0) balanceShown = Math.Min(balanceShown, Math.Max(0, DummyIAP.Coins - previousResultAmount));
+        Fly(awardIcon.rectTransform, walletIcon, previousResultAmount);
+    }
+
+    /// <summary>A bought bundle pours into the shop's balance the same way the round award pours into the wallet.</summary>
+    private void CollectPurchase(string productId)
+    {
+        foreach (var row in bundleRows)
+            if (row.product.id == productId && row.icon != null) { Fly(row.icon.rectTransform, sheetIcon, row.product.coins); return; }
+    }
+
+    private void Fly(RectTransform from, Image to, long amount)
+    {
+        if (amount <= 0) return;
+        if (Collecting) FinishCollect();
+        collectAmount = amount; flightTarget = to;
+        coinCount = Mathf.Clamp(Mathf.RoundToInt(MinCoins + 2f * Mathf.Log10(Mathf.Max(1f, collectAmount) / 10f)), MinCoins, MaxCoins);
+        coinsLanded = 0; collectAge = 0f;
+        Vector2 origin = (Vector2)coinLayer.InverseTransformPoint(from.position);
         for (int i = 0; i < coinCount; i++)
         {
             var coin = coins[i];
@@ -77,12 +93,14 @@ public sealed partial class CursorDashMenuEconomy
     private void PresentCollect(float dt)
     {
         walletPulse = Mathf.Min(1f, walletPulse + dt / .18f);
-        walletIcon.rectTransform.localScale = Vector3.one * (1f + .2f * Mathf.Sin(walletPulse * Mathf.PI));
+        float pulse = 1f + .2f * Mathf.Sin(walletPulse * Mathf.PI);
+        walletIcon.rectTransform.localScale = Vector3.one * (flightTarget == walletIcon || flightTarget == null ? pulse : 1f);
+        if (sheetIcon != null) sheetIcon.rectTransform.localScale = Vector3.one * (flightTarget == sheetIcon ? pulse : 1f);
         if (!Collecting) return;
         // A new round or a sheet cuts the flight short: everything lands at once.
         if (!flow.IsMenu && !flow.IsReturning) { FinishCollect(); return; }
         collectAge += dt;
-        Vector2 target = (Vector2)coinLayer.InverseTransformPoint(walletIcon.rectTransform.position);
+        Vector2 target = (Vector2)coinLayer.InverseTransformPoint((flightTarget != null ? flightTarget : walletIcon).rectTransform.position);
         for (int i = 0; i < coinCount; i++)
         {
             var coin = coins[i];

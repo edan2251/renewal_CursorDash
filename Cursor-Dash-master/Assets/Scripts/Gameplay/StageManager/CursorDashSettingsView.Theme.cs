@@ -15,8 +15,8 @@ public sealed partial class CursorDashSettingsView
 {
     private bool themed, confirmQuit;
     private TMP_Text myPlace;
-    private RectTransform languageMenu, languageCatcher;
-    private readonly List<KeyValuePair<string, TMP_Text>> languageRows = new List<KeyValuePair<string, TMP_Text>>();
+    private CursorDashLanguageList languageMenu;
+    private CursorDashLineIcon languageChevron, accountIcon;
     private RectTransform quitLayer;
     private GameObject pauseContent;
 
@@ -51,10 +51,69 @@ public sealed partial class CursorDashSettingsView
         }
         rankingTextColor = Kit.Ink; rankingNumberColor = Kit.Dim; myRankColor = Kit.Gold;
         ThemePersonalRow();
+        ThemeAccountButtons();
         BuildLanguageMenu();
         foreach (var row in rows)
             if (row.slider != null && row.slider.handleRect != null) row.slider.handleRect.sizeDelta = new Vector2(14, 14);
         ThemePause();
+    }
+
+    // ---- Account buttons (ranking panel) ----
+
+    private const float AccountY = -666f, AccountWidth = 214f, AccountHeight = 52f, AccountGap = 14f;
+
+    /// <summary>Log out / Google link in the lobby's square line style: white line, icon, name; Google keeps its own colour G.</summary>
+    private void ThemeAccountButtons()
+    {
+        if (guestAction != null) accountIcon = ThemeAccountButton(guestAction, guestActionLabel, Glyph.LogOut);
+        if (googleLink != null) ThemeAccountButton(googleLink, googleLinkLabel, Glyph.Google);
+        LayoutAccountButtons();
+    }
+
+    private CursorDashLineIcon ThemeAccountButton(Button button, TMP_Text label, Glyph glyph)
+    {
+        var plate = button.GetComponent<Image>();
+        if (plate != null) plate.color = Color.clear;
+        button.transition = Selectable.Transition.None;
+        if (button.GetComponent<CanvasGroup>() == null) button.gameObject.AddComponent<CanvasGroup>();
+        if (button.GetComponent<CursorDashPressFeedback>() == null) button.gameObject.AddComponent<CursorDashPressFeedback>();
+        Kit.Border(button.transform, Kit.Ink, 2f).transform.SetAsFirstSibling();
+        CursorDashLineIcon icon;
+        // Google's G is the same plate-less, full-colour mark as on the login tiles (2 smaller than the line icons,
+        // since a filled logo reads larger than strokes).
+        if (glyph == Glyph.Google) icon = Kit.Icon("Google", button.transform, new Vector2(0, .5f), new Vector2(30, 0), 20, glyph, Color.white);
+        else icon = Kit.Icon(glyph.ToString(), button.transform, new Vector2(0, .5f), new Vector2(30, 0), 22, glyph, Kit.Ink);
+        if (label != null)
+        {
+            var r = label.rectTransform;
+            r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.pivot = new Vector2(.5f, .5f);
+            r.offsetMin = new Vector2(50, 2); r.offsetMax = new Vector2(-12, -2);
+            label.alignment = TextAlignmentOptions.Center; label.color = Kit.Ink;
+            label.enableAutoSizing = true; label.fontSizeMin = 12; label.fontSizeMax = 17;
+        }
+        return icon;
+    }
+
+    // Side by side when both show (a guest can link Google), the account button alone otherwise.
+    private void LayoutAccountButtons()
+    {
+        bool both = googleLink != null && googleLink.gameObject.activeSelf;
+        if (guestAction != null)
+        {
+            var r = (RectTransform)guestAction.transform; r.sizeDelta = new Vector2(AccountWidth, AccountHeight);
+            r.anchoredPosition = new Vector2(both ? -(AccountWidth + AccountGap) * .5f : 0, AccountY);
+        }
+        if (googleLink != null)
+        {
+            var r = (RectTransform)googleLink.transform; r.sizeDelta = new Vector2(AccountWidth, AccountHeight);
+            r.anchoredPosition = new Vector2((AccountWidth + AccountGap) * .5f, AccountY);
+        }
+    }
+
+    private void PresentAccountButtons(bool signed)
+    {
+        if (accountIcon != null) accountIcon.Kind = signed ? Glyph.LogOut : Glyph.User;
+        LayoutAccountButtons();
     }
 
     /// <summary>The personal line takes the table's columns: place (in the highlight colour), name, best.</summary>
@@ -69,75 +128,44 @@ public sealed partial class CursorDashSettingsView
         myPlace.rectTransform.anchoredPosition = new Vector2(-204, y);
         myPlace.rectTransform.sizeDelta = new Vector2(52, name.sizeDelta.y);
         myPlace.alignment = TextAlignmentOptions.MidlineLeft;
-        myPlace.color = Kit.Gold;
+        // The whole personal line (place, name, best) is in the highlight colour.
+        myPlace.color = Kit.Gold; cloudPlayer.color = Kit.Gold;
+        if (cloudScore != null) cloudScore.color = Kit.Gold;
         myPlace.text = "—";
         fonts?.Bind(myPlace, cloudPlayer.font);
     }
 
-    /// <summary>The language button opens a short list above itself; the current language is lit.</summary>
+    /// <summary>The language button unrolls the shared language list above itself; the current language is lit with a check.</summary>
     private void BuildLanguageMenu()
     {
         if (languageButton == null) return;
         var button = (RectTransform)languageButton.transform;
         var parent = (RectTransform)button.parent;
         var sample = languageLabel != null ? languageLabel : cloudPlayer;
-        Kit.Icon("Open", button, new Vector2(.5f, .5f), new Vector2(58, 0), 16, Glyph.Down, Kit.Dim);
-
-        // A tap anywhere else closes the list.
-        languageCatcher = Kit.Stretch("Language list catcher", parent);
-        languageCatcher.offsetMin = new Vector2(-3000, -3000); languageCatcher.offsetMax = new Vector2(3000, 3000);
-        var catchImage = languageCatcher.gameObject.AddComponent<Image>(); catchImage.color = Color.clear;
-        var catchTap = languageCatcher.gameObject.AddComponent<Button>(); catchTap.targetGraphic = catchImage;
-        catchTap.transition = Selectable.Transition.None; catchTap.onClick.AddListener(() => ShowLanguageMenu(false));
-
-        const float row = 56f;
-        float width = button.sizeDelta.x, height = row * CursorDashTuning.MenuLanguages.Length;
+        languageChevron = Kit.Icon("Open", button, new Vector2(.5f, .5f), new Vector2(58, 0), 16, Glyph.Down, Kit.Dim);
+        languageChevron.rectTransform.localEulerAngles = new Vector3(0, 0, 180);
         float top = button.anchoredPosition.y + button.sizeDelta.y * .5f + 6f;
-        languageMenu = Kit.Rect("Language list", parent, button.anchorMin, new Vector2(button.anchoredPosition.x, top + height * .5f), new Vector2(width, height));
-        var surface = Kit.Fill(languageMenu, new Color32(0x1E, 0x17, 0x33, 0xFF), "Surface"); surface.raycastTarget = true;
-        var edge = Kit.Fill(languageMenu, Kit.Ink, "Top line");
-        edge.rectTransform.anchorMin = new Vector2(0, 1); edge.rectTransform.anchorMax = Vector2.one;
-        edge.rectTransform.offsetMin = new Vector2(0, -2); edge.rectTransform.offsetMax = Vector2.zero;
-        // The same codes as the button: the bundled Japanese/Chinese menu fonts hold only menu glyphs, not native language names.
-        string[] names = { "KO", "EN", "JP", "CN" };
-        CursorDashMenuIcon.Symbol[] flags = { CursorDashMenuIcon.Symbol.Korea, CursorDashMenuIcon.Symbol.English, CursorDashMenuIcon.Symbol.Japan, CursorDashMenuIcon.Symbol.China };
-        for (int i = 0; i < names.Length; i++)
-        {
-            string code = CursorDashTuning.MenuLanguages[i];
-            var hit = Kit.Hit(code, languageMenu, new Vector2(.5f, 1), new Vector2(0, -row * (i + .5f)), new Vector2(width, row), () => ChooseLanguage(code));
-            var flag = Kit.Rect("Flag", hit.transform, new Vector2(0, .5f), new Vector2(34, 0), new Vector2(24, 18)).gameObject.AddComponent<CursorDashMenuIcon>();
-            flag.Kind = flags[i]; flag.color = Color.white; flag.raycastTarget = false;
-            var font = sample.font;
-            var label = Kit.Label("Name", hit.transform, new Vector2(0, .5f), new Vector2(60 + (width - 76) * .5f, 0), new Vector2(width - 76, 30),
-                18, TextAlignmentOptions.MidlineLeft, Kit.Dim, fonts, font);
-            label.text = names[i];
-            languageRows.Add(new KeyValuePair<string, TMP_Text>(code, label));
-        }
-        ShowLanguageMenu(false);
+        languageMenu = CursorDashLanguageList.Create(parent, button.anchorMin, new Vector2(button.anchoredPosition.x, top),
+            Mathf.Max(150f, button.sizeDelta.x), 48f, 18f, false, fonts, sample.font, ChooseLanguage);
     }
 
     private void LanguagePressed()
     {
         if (owner == null) return;
         if (languageMenu == null) { owner.CycleMenuLanguage(); return; }
-        ShowLanguageMenu(!languageMenu.gameObject.activeSelf);
+        languageMenu.Toggle();
     }
 
-    private void ShowLanguageMenu(bool show)
+    private void ShowLanguageMenu(bool show) { if (languageMenu != null) languageMenu.Show(show); }
+
+    // The chevron points up (where the list opens) and turns over while the list is out.
+    private void PresentLanguageChevron()
     {
-        if (languageMenu == null) return;
-        languageMenu.gameObject.SetActive(show); languageCatcher.gameObject.SetActive(show);
-        if (!show) return;
-        languageCatcher.SetAsLastSibling(); languageMenu.SetAsLastSibling();
-        string current = CursorDashTuning.MenuLanguage;
-        foreach (var entry in languageRows) entry.Value.color = entry.Key == current ? Kit.Ink : Kit.Dim;
+        if (languageChevron != null && languageMenu != null)
+            languageChevron.rectTransform.localEulerAngles = new Vector3(0, 0, 180f - 180f * Kit.EaseOut(languageMenu.Openness));
     }
 
-    private void ChooseLanguage(string code)
-    {
-        ShowLanguageMenu(false);
-        owner?.SetMenuLanguage(code);
-    }
+    private void ChooseLanguage(string code) => owner?.SetMenuLanguage(code);
 
     private void ThemePause()
     {

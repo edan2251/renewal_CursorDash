@@ -14,6 +14,12 @@ public sealed class CursorDashGhostDemonstration
     private readonly float[] routeLengths=new float[33];private float routeLength,routeTravel;
     private bool crossing,stopped,outro;private float clock,nextSpawn,chooseAfter,steerDelta;private int nextKind;
     public bool Outro=>outro;
+    /// <summary>What the ghost is doing now, for the caption beside it.</summary>
+    public enum Action { Idle, Approach, Wait, Strike, Defend, Cross, Blocked, Kill }
+    public Action Current=>clock-killedAt<.9f?Action.Kill:clock-reflectedAt<.9f?Action.Blocked:action;
+    /// <summary>The only node kind demonstrated, or -1 to alternate.</summary>
+    public int Kind {get;private set;}=-1;
+    private Action action=Action.Idle;private float killedAt=-9,reflectedAt=-9,speed,turnVelocity;
     public float Opacity {get;set;}=1;
     public float LastCircleContactCharge {get;private set;}
     public float LastDefenseDistance {get;private set;}
@@ -49,16 +55,17 @@ public sealed class CursorDashGhostDemonstration
         if(!Running||delta<=0)return;clock+=delta;steerDelta=delta;expired.Clear();
         foreach(var pair in owned)if(pair.Key==null||!pair.Key.gameObject.activeSelf||pair.Key.Demonstration!=this||pair.Key.ExecutionId!=pair.Value)expired.Add(pair.Key);
         foreach(var node in expired)owned.Remove(node);
-        var visual=stage.Fever.Visuals;int cap=visual==null?2:visual.tutorialGhostLimit;
+        var visual=stage.Fever.Visuals;int cap=visual==null?2:visual.tutorialGhostLimit;if(Kind>=0)cap=1;
         if(CursorDashGuideRules.SupplyDue(clock,nextSpawn,owned.Count,cap)){
             nextSpawn=clock+(visual==null?3.1f:Mathf.Max(.4f,visual.tutorialGhostSupplySeconds));
+            if(Kind>=0)nextKind=Kind;
             if(practice.TryPosition(nextKind,this,out var position)){
                 var node=stage.NodeCreator.SpawnDemonstrationAt(nextKind,position,this);
                 if(node!=null){owned[node]=node.ExecutionId;var style=node.GetComponent<CursorDashGuideStyle>();if(style==null)style=node.gameObject.AddComponent<CursorDashGuideStyle>();style.Bind(this);nextKind=1-nextKind;}
             }
         }
         if(target==null||!target.gameObject.activeSelf||target.Demonstration!=this||target.Phase==Node.NodePhase.Inactive||target.Phase==Node.NodePhase.Resolving&&!((target as ArrowNode)?.ReflectedReturnPending??false))target=null;
-        if(clock<chooseAfter){actor.MoveVector=Vector2.zero;return;}
+        if(clock<chooseAfter){action=Action.Idle;Steer(steering,0);return;}
         ArrowNode urgent=null;float soon=float.PositiveInfinity;NormalNode nearest=null;float distance=float.PositiveInfinity;
         foreach(var pair in owned){var node=pair.Key;
             if(node is ArrowNode arrow&&(arrow.Phase==Node.NodePhase.Preparing||arrow.Phase==Node.NodePhase.Warning)){
@@ -72,7 +79,7 @@ public sealed class CursorDashGhostDemonstration
         if(target is ArrowNode hex){
             // A real return is already autonomous. Release this target once, then keep the cruise
             // route instead of re-planning an expired approach every frame while the return flies.
-            if(hex.Phase==Node.NodePhase.Resolving){target=plannedTarget=null;routeSeconds=0;Cruise();return;}
+            if(hex.Phase==Node.NodePhase.Resolving){target=plannedTarget=null;routeSeconds=0;action=Action.Idle;Cruise();return;}
             if(hex!=plannedTarget||hex.ExecutionId!=plannedExecution){
                 plannedTarget=hex;plannedExecution=hex.ExecutionId;crossing=false;PlanCrossing(hex);
                 PlanRoute(approach,Mathf.Max(.1f,UntilFire(hex)-DefenseLead),(cross-approach).normalized);
@@ -81,7 +88,8 @@ public sealed class CursorDashGhostDemonstration
                 crossing=true;Vector2 tangent=(cross-approach).normalized;
                 PlanRoute(cross+tangent*.45f,0,tangent);
             }
-            if(!crossing&&RouteFinished)Steer((approach-cross).normalized+(approach-stage.NexusPosition).normalized*.12f);else FollowRoute();
+            action=crossing?Action.Cross:Action.Defend;
+            if(!crossing&&RouteFinished)Steer((approach-cross).normalized+(approach-stage.NexusPosition).normalized*.12f,.7f);else FollowRoute(crossing?1.15f:1);
         }else if(target is NormalNode circle){
             if(circle!=plannedTarget||circle.ExecutionId!=plannedExecution){
                 plannedTarget=circle;plannedExecution=circle.ExecutionId;crossing=false;
@@ -97,12 +105,13 @@ public sealed class CursorDashGhostDemonstration
             }
             // If a bounded curve finishes a little early, keep coasting past its side. Never
             // stop, crawl at an anchor or switch to a higher-speed contact/defense dash.
+            action=crossing?Action.Strike:RouteFinished||Vector2.Distance(Head,approach)<.6f?Action.Wait:Action.Approach;
             if(!crossing&&RouteFinished){
                 Vector2 away=(approach-(Vector2)circle.transform.position).normalized;
                 Vector2 tangent=new Vector2(-away.y,away.x);if(Vector2.Dot(tangent,steering)<0)tangent=-tangent;
-                Steer(tangent+away*.12f);
-            }else FollowRoute();
-        }else {if(plannedTarget!=null){plannedTarget=null;routeSeconds=0;}Cruise();}
+                Steer(tangent+away*.12f,.75f);
+            }else FollowRoute(crossing?1.15f:1);
+        }else {action=Action.Idle;if(plannedTarget!=null){plannedTarget=null;routeSeconds=0;}Cruise();}
     }
     private float InputLimit=>Mathf.Clamp(stage.Fever.Visuals==null?.375f:stage.Fever.Visuals.tutorialGhostInput,.15f,.85f);
     private float MotionSpeed=>Mathf.Max(.1f,actor.MoveSpeed*InputLimit);
@@ -153,7 +162,7 @@ public sealed class CursorDashGhostDemonstration
         routeLength=routeLengths[routeLengths.Length-1];routeSeconds=routeLength/MotionSpeed;
     }
     private Vector2 Route(float t){t=Mathf.Clamp01(t);float q=1-t;return q*q*q*routeStart+3*q*q*t*routeC1+3*q*t*t*routeC2+t*t*t*routeEnd;}
-    private void FollowRoute()
+    private void FollowRoute(float pace=1)
     {
         float closest=float.PositiveInfinity,along=routeTravel;
         for(int i=1;i<routeLengths.Length;i++){
@@ -163,20 +172,33 @@ public sealed class CursorDashGhostDemonstration
             float distance=(Vector2.Lerp(a,b,t)-Head).sqrMagnitude;
             if(arc>=routeTravel&&distance<closest){closest=distance;along=arc;}
         }
-        routeTravel=Mathf.Max(routeTravel,along);float look=Mathf.Min(routeLength,routeTravel+.18f+MotionSpeed*.075f);Vector2 ahead=routeEnd;
+        routeTravel=Mathf.Max(routeTravel,along);float look=Mathf.Min(routeLength,routeTravel+.3f+MotionSpeed*.12f);Vector2 ahead=routeEnd;
         for(int i=1;i<routeLengths.Length;i++)if(routeLengths[i]>=look){
             float t=(i-1+Mathf.InverseLerp(routeLengths[i-1],routeLengths[i],look))/(routeLengths.Length-1);ahead=Route(t);break;
         }
-        Steer(ahead-Head);
+        Steer(ahead-Head,pace);
     }
-    private void Steer(Vector2 input)
+    // Heading eases in and out of turns (damped, no snap), and speed eases between waiting, travel and the strike
+    // instead of one constant pace: closer to a person steering with a thumb.
+    private const float MaxTurn=280f,MaxTurnStrike=420f; // Degrees per second: wide, readable arcs instead of snapping loops.
+    private void Steer(Vector2 input,float pace=1)
     {
         var v=stage.Fever.Visuals;float rate=v==null?7:v.tutorialGhostSteering;
         if(input.sqrMagnitude<.00001f)input=steering.sqrMagnitude>.001f?steering:Vector2.up;
         float current=steering.sqrMagnitude>.001f?Mathf.Atan2(steering.y,steering.x)*Mathf.Rad2Deg:Mathf.Atan2(input.y,input.x)*Mathf.Rad2Deg;
-        float angle=Mathf.LerpAngle(current,Mathf.Atan2(input.y,input.x)*Mathf.Rad2Deg,1-Mathf.Exp(-Mathf.Max(3,rate)*steerDelta))*Mathf.Deg2Rad;
-        steering=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*InputLimit;
-        actor.MoveVector=steering;
+        float wanted=Mathf.Atan2(input.y,input.x)*Mathf.Rad2Deg,dt=Mathf.Max(.0001f,steerDelta);
+        float angle=Mathf.SmoothDampAngle(current,wanted,ref turnVelocity,Mathf.Clamp(1.1f/Mathf.Max(3,rate),.08f,.3f),pace>1?MaxTurnStrike:MaxTurn,dt)*Mathf.Deg2Rad;
+        speed=Mathf.Lerp(speed,InputLimit*pace,1-Mathf.Exp(-4f*dt));
+        var heading=new Vector2(Mathf.Cos(angle),Mathf.Sin(angle));
+        steering=heading*InputLimit; // Heading memory for route planning; the actual pace is `speed`.
+        actor.MoveVector=heading*speed;
+    }
+    /// <summary>Demonstrate only one kind from now on; the current demonstration nodes are put away.</summary>
+    public void Demonstrate(int kind)
+    {
+        if(Kind==kind)return;Kind=kind;nextKind=kind;
+        foreach(var pair in owned)if(pair.Key!=null&&pair.Key.gameObject.activeSelf&&pair.Key.Demonstration==this)pair.Key.ResetObject();
+        owned.Clear();target=plannedTarget=null;crossing=false;routeSeconds=0;action=Action.Idle;nextSpawn=clock+.6f;
     }
     private void Cruise()
     {
@@ -190,13 +212,13 @@ public sealed class CursorDashGhostDemonstration
     }
     public void Reflected(ArrowNode node,Vector2 point)
     {
-        if(!Owns(node))return;Reflections++;LastDefenseDistance=Vector2.Distance(point,stage.NexusPosition);practice.TraceBeam(node,"ghost reflected",point);
+        if(!Owns(node))return;Reflections++;reflectedAt=clock;LastDefenseDistance=Vector2.Distance(point,stage.NexusPosition);practice.TraceBeam(node,"ghost reflected",point);
     }
     private bool Owns(Node node)=>!stopped&&node!=null&&node.Demonstration==this&&owned.TryGetValue(node,out var execution)&&execution==node.ExecutionId;
     public void Killed(Node node,int kind,Vector2 point,Vector2 incoming,Vector3[] silhouette)
     {
         if(!Owns(node)||collected.TryGetValue(node.GetInstanceID(),out var old)&&old>=node.ExecutionId)return;
-        collected[node.GetInstanceID()]=node.ExecutionId;if(kind==0){CircleKills++;LastCircleContactCharge=((NormalNode)node).LastRemovalCharge;}else HexKills++;
+        collected[node.GetInstanceID()]=node.ExecutionId;killedAt=clock;if(kind==0){CircleKills++;LastCircleContactCharge=((NormalNode)node).LastRemovalCharge;}else HexKills++;
         practice.TraceBeam(node,kind==0?"ghost contact kill":"ghost returned kill",point);target=null;chooseAfter=clock;
         if(!CursorDashTuning.Toggle("fx.particles",true))return;
         if(kind==0){

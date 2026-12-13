@@ -20,9 +20,10 @@ public sealed partial class CursorDashMenuEconomy
         public Button button;
         public CursorDashLineIcon icon, chevron;
         public TMP_Text label;
+        public float open, width;
     }
 
-    private const float DefaultBarHeight = 56f, TabIcon = 24f, TabGap = 8f, ChevronGap = 6f, ChevronSize = 16f, TabFont = 16f;
+    private const float DefaultBarHeight = 56f, TabIcon = 24f, TabGap = 8f, ChevronGap = 6f, ChevronSize = 16f, TabFont = 16f, TabSlideSeconds = .2f;
     private RectTransform tabLayer, tabBar;
     private CanvasGroup tabsFade;
     private readonly TabCell[] tabs = new TabCell[3];
@@ -115,23 +116,30 @@ public sealed partial class CursorDashMenuEconomy
         bool leaving = flow.IsStarting && !flow.QuickStart;
         float dt = Time.unscaledDeltaTime;
         float alpha = menuShown ? Mathf.MoveTowards(tabsFade.alpha, 1f, dt / (flow.IsMenu ? .2f : .45f)) : leaving ? Mathf.MoveTowards(tabsFade.alpha, 0f, dt / .22f) : 0f;
+        // Login keeps the bar away; it returns with the rest of the lobby chrome.
+        alpha = Mathf.Min(alpha, ChromeAlpha);
         tabsFade.alpha = alpha;
-        tabsFade.interactable = tabsFade.blocksRaycasts = flow.IsMenu;
+        tabsFade.interactable = tabsFade.blocksRaycasts = flow.IsMenu && ChromeAlpha >= 1f;
         if (tabLayer.gameObject.activeSelf != alpha > 0f) tabLayer.gameObject.SetActive(alpha > 0f);
         if (alpha <= 0f) return;
 
         Tab open = OpenTab;
-        if (open == litTab) return;
-        litTab = open;
-        Color quiet = new Color(Kit.Ink.r, Kit.Ink.g, Kit.Ink.b, .5f);
+        if (open != litTab)
+        {
+            litTab = open;
+            Color quiet = new Color(Kit.Ink.r, Kit.Ink.g, Kit.Ink.b, .5f);
+            for (int k = 0; k < tabs.Length; k++)
+                tabs[k].icon.color = tabs[k].label.color = open == Tab.None || (Tab)k == open ? Kit.Ink : quiet;
+        }
+        // The ⌄ grows in beside the open tab while its icon and label glide aside to make room (and back).
         for (int k = 0; k < tabs.Length; k++)
         {
-            bool on = (Tab)k == open;
-            Color tint = open == Tab.None || on ? Kit.Ink : quiet;
-            tabs[k].icon.color = tabs[k].label.color = tabs[k].chevron.color = tint;
-            tabs[k].chevron.enabled = on;
+            var cell = tabs[k];
+            float target = (Tab)k == open ? 1f : 0f;
+            if (Mathf.Approximately(cell.open, target)) continue;
+            cell.open = Mathf.MoveTowards(cell.open, target, dt / TabSlideSeconds);
+            PlaceTab(cell);
         }
-        LayoutTabs();
     }
 
     private void SetTabText()
@@ -148,7 +156,7 @@ public sealed partial class CursorDashMenuEconomy
         foreach (var cell in tabs)
         {
             // Long labels (English "Settings" with its chevron) shrink to stay inside their third of the bar.
-            float extras = TabIcon + TabGap + (cell.chevron.enabled ? ChevronGap + ChevronSize : 0f);
+            float extras = TabIcon + TabGap + ChevronGap + ChevronSize;
             float room = ((RectTransform)cell.button.transform).rect.width - 10f;
             cell.label.fontSize = cell.label.fontSizeMax = TabFont;
             float width = Mathf.Ceil(cell.label.GetPreferredValues(cell.label.text).x) + 2f;
@@ -157,13 +165,23 @@ public sealed partial class CursorDashMenuEconomy
                 cell.label.fontSize = cell.label.fontSizeMax = Mathf.Max(11f, TabFont * (room - extras) / width);
                 width = Mathf.Ceil(cell.label.GetPreferredValues(cell.label.text).x) + 2f;
             }
-            float group = extras + width;
-            float left = -group * .5f;
-            cell.icon.rectTransform.anchoredPosition = new Vector2(left + TabIcon * .5f, 0);
+            cell.width = width;
             cell.label.rectTransform.sizeDelta = new Vector2(width, 30);
-            cell.label.rectTransform.anchoredPosition = new Vector2(left + TabIcon + TabGap + width * .5f, 0);
-            cell.chevron.rectTransform.anchoredPosition = new Vector2(left + TabIcon + TabGap + width + ChevronGap + ChevronSize * .5f, 0);
+            PlaceTab(cell);
         }
+    }
+
+    private void PlaceTab(TabCell cell)
+    {
+        float e = Kit.Smooth(cell.open);
+        float group = TabIcon + TabGap + cell.width + e * (ChevronGap + ChevronSize);
+        float left = -group * .5f;
+        cell.icon.rectTransform.anchoredPosition = new Vector2(left + TabIcon * .5f, 0);
+        cell.label.rectTransform.anchoredPosition = new Vector2(left + TabIcon + TabGap + cell.width * .5f, 0);
+        cell.chevron.rectTransform.anchoredPosition = new Vector2(left + TabIcon + TabGap + cell.width + ChevronGap + ChevronSize * .5f, 0);
+        cell.chevron.enabled = e > .001f;
+        var tint = cell.label.color; tint.a *= e; cell.chevron.color = tint;
+        cell.chevron.rectTransform.localScale = Vector3.one * Mathf.Lerp(.5f, 1f, e);
     }
 
     /// <summary>The bar fills exactly the strip the authored ranking and settings panels leave at the bottom.</summary>

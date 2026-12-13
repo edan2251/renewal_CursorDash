@@ -117,7 +117,7 @@ public sealed class DummyAds : CursorDashAdProvider
         float total = 0;
         for (int i = 0; i < 100; i++)
             if (!noFill && Bid(out float price) != null) { filled++; total += price; }
-        Debug.Log($"비딩 100회 · 채움 {filled}% · 평균 eCPM ${(filled > 0 ? total / filled : 0):F2} · 예상 수익 ${total / 1000:F3} · 대기 {askSeconds:F2}초");
+        Debug.Log($"비딩 100회 / 채움 {filled}% / 평균 eCPM ${(filled > 0 ? total / filled : 0):F2} / 예상 수익 ${total / 1000:F3} / 대기 {askSeconds:F2}초");
     }
 
     private void OnGUI()

@@ -17,6 +17,25 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     public bool ShopOpen => economy != null && economy.ShopOpen;
     /// <summary>The lobby keeps the cursor at the Nexus point and BEST above it.</summary>
     public bool HasLobby => economy != null;
+    /// <summary>Signing out from settings: login returns over the lobby (no scene change).</summary>
+    public void OpenLogin() => economy?.OpenLogin();
+    /// <summary>World height where BEST's lower edge rests in the lobby.</summary>
+    public bool LobbyBestBottomWorld(out float y)
+    {
+        y=0;var board=Camera.main;
+        if(economy==null||board==null||!economy.LobbyBestBottomScreen(out Vector2 screen))return false;
+        y=board.ScreenToWorldPoint(new Vector3(screen.x,screen.y,-board.transform.position.z)).y;return true;
+    }
+    /// <summary>Screen point at the middle of the BEST number (also where login's wordmark sits).</summary>
+    public Vector2 BestScreenCenter
+    {
+        get
+        {
+            var board = Camera.main;
+            if (board == null) return new Vector2(Screen.width * .5f, Screen.height * .7f);
+            return BestScoreRenderer != null ? (Vector2)board.WorldToScreenPoint(BestScoreRenderer.bounds.center) : (Vector2)board.ViewportToScreenPoint(new Vector3(.5f, .7f, 0));
+        }
+    }
     public bool QuickStart => quick;
     private float launchScale = 1;
     private Vector2 launchOrigin;
@@ -143,15 +162,65 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         var camera=Camera.main;float margin=CursorDashTuning.Number("player.margin",.08f);
         Vector2 lo=camera.ViewportToWorldPoint(new Vector3(margin,margin,0)),hi=camera.ViewportToWorldPoint(new Vector3(1-margin,1-margin,0));
         endpoint=PlayerCharacterController.ClampPosition(stage.NexusPosition+direction*distance,lo,hi);
+        if(lobbyLaunch){
+            // The lobby cursor shoots off along its heading and glides to a stop, turning steadily toward its side.
+            PlanLobbyArc(lo,hi);
+            endpoint=arcPoints[ArcSamples];
+        }
         SetMenuVisible(!fast);SetHud(false);SetNexus(0,0);
         // The playable cursor takes over the lobby cursor in place, at the same size and heading.
         if(lobbyLaunch)SetCursor(true,launchOrigin,launchScale);else SetCursor(false,stage.NexusPosition);
         GameManager.instance.CurrentSceneType=GameManager.SceneType.NotInGame;return true;
     }
-    private const float LobbyPace=.66f,LobbyLaunchFrom=.04f,LobbyRevealPace=1.65f;
+    private const float LobbyPace=.74f,LobbyLaunchFrom=.04f,LobbyRevealPace=1.65f;
+    // Lobby launch: one continuous sweep up to the moment of control. The cursor keeps a steady pace (it only eases off
+    // to about a third in the last part) and turns from its very first step, the turn easing out as it arrives.
+    private const float ArcLength=2.0f,ArcTurn=95f,ArcEndSpeed=.35f;
+    private const int ArcSamples=64;
+    private readonly Vector2[] arcPoints=new Vector2[ArcSamples+1];
+    private readonly float[] arcHeadings=new float[ArcSamples+1],arcCovered=new float[ArcSamples+1];
+    private void PlanLobbyArc(Vector2 lo,Vector2 hi)
+    {
+        float start=Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg,turn=direction.x<0?ArcTurn:-ArcTurn;
+        // Integrate at a fine step, keep 65 samples (position, heading, share of the path covered).
+        const int steps=ArcSamples*8;float total=0;
+        for(int i=0;i<steps;i++)total+=ArcSpeed((i+.5f)/steps);
+        Vector2 at=launchOrigin;float covered=0;arcPoints[0]=at;arcHeadings[0]=start;arcCovered[0]=0;
+        for(int i=0;i<steps;i++)
+        {
+            float t=(i+.5f)/steps,speed=ArcSpeed(t)/total;
+            float heading=(start+turn*ArcTurned(t))*Mathf.Deg2Rad;
+            at+=new Vector2(Mathf.Cos(heading),Mathf.Sin(heading))*speed*ArcLength;covered+=speed;
+            if((i+1)%8==0){int k=(i+1)/8;float end=(float)(i+1)/steps;arcPoints[k]=at;arcHeadings[k]=start+turn*ArcTurned(end);arcCovered[k]=covered;}
+        }
+        // A narrow screen shrinks the glide around its start instead of clipping it at the edge.
+        float fit=1;
+        for(int k=1;k<=ArcSamples;k++)
+        {
+            Vector2 d=arcPoints[k]-launchOrigin;
+            if(d.x>0)fit=Mathf.Min(fit,(hi.x-launchOrigin.x)/d.x);else if(d.x<0)fit=Mathf.Min(fit,(lo.x-launchOrigin.x)/d.x);
+            if(d.y>0)fit=Mathf.Min(fit,(hi.y-launchOrigin.y)/d.y);else if(d.y<0)fit=Mathf.Min(fit,(lo.y-launchOrigin.y)/d.y);
+        }
+        fit=Mathf.Clamp01(fit);
+        for(int k=1;k<=ArcSamples;k++)arcPoints[k]=launchOrigin+(arcPoints[k]-launchOrigin)*fit;
+    }
+    // A brief pick-up (no instant jump to full speed), steady travel, and a gentle ease-off over the last 40%.
+    private static float ArcSpeed(float t)=>Mathf.SmoothStep(0,1,t/.06f)*(1-(1-ArcEndSpeed)*Mathf.SmoothStep(0,1,(t-.6f)/.4f));
+    // Share of the turn done at time t: turning fastest as it leaves, finishing softly.
+    private static float ArcTurned(float t)=>1-Mathf.Pow(1-Mathf.Clamp01(t),1.7f);
+    private void SampleLobbyArc(float t,out Vector2 point,out float heading,out float covered)
+    {
+        float f=Mathf.Clamp01(t)*ArcSamples;int k=Mathf.Min(ArcSamples-1,(int)f);float w=f-k;
+        point=Vector2.LerpUnclamped(arcPoints[k],arcPoints[k+1],w);heading=Mathf.Lerp(arcHeadings[k],arcHeadings[k+1],w);covered=Mathf.Lerp(arcCovered[k],arcCovered[k+1],w);
+    }
     private Vector2 LobbyHeading
     {
         get{float tilt=(economy==null?-25f:economy.ShowcaseTiltDegrees)*Mathf.Deg2Rad;return new Vector2(-Mathf.Sin(tilt),Mathf.Cos(tilt));}
+    }
+    /// <summary>The lobby's lift above the Nexus point in world units (BEST rises with the cursor).</summary>
+    public float LobbyLiftWorld
+    {
+        get{var board=Camera.main;return board==null||!board.orthographic||economy==null||Screen.height<=0?0:economy.LobbyLiftPixels*(2*board.orthographicSize/Screen.height);}
     }
     private Vector2 LobbyCursorDrift()
     {
@@ -227,15 +296,24 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         float ring=quick?Mathf.SmoothStep(0,1,progress/.20f):(float)timeline.Ring;
         float nexus=quick?(float)CursorDashStartTimeline.Body((progress-.12f)/.58f,.045):(float)timeline.Nexus;
         bool lobbyLaunch=HasLobby&&!quick;
-        float cursor=quick?(float)CursorDashStartTimeline.Launch((progress-.24f)/.76f):lobbyLaunch?(float)CursorDashStartTimeline.Launch((progress-LobbyLaunchFrom)/(1-LobbyLaunchFrom),timeline.CursorAcceleration):(float)timeline.Cursor;
+        // From the lobby the glide itself carries the easing (fast start, soft stop), so time runs straight through it.
+        float cursor=quick?(float)CursorDashStartTimeline.Launch((progress-.24f)/.76f):lobbyLaunch?Mathf.Clamp01((progress-LobbyLaunchFrom)/(1-LobbyLaunchFrom)):(float)timeline.Cursor;
+        Vector2 glidePoint=Vector2.zero;float glideHeading=0,glideCovered=0;
+        if(lobbyLaunch&&cursor>0)SampleLobbyArc(cursor,out glidePoint,out glideHeading,out glideCovered);
         SetNexus(nexus,ring);
         if(ring>0&&!ringStarted){ringStarted=true;stage.Fever.StartRingPulse(profile==null?780:profile.spaceRingBoost,profile==null?.30f:profile.spaceRingDecay);}
         // Lobby launch: the large cursor shoots forward and shrinks to its playable size on the way.
-        float size=lobbyLaunch?Mathf.Lerp(launchScale,1,(float)CursorDashStartTimeline.Smooth(cursor*1.15)):1;
+        float size=lobbyLaunch?Mathf.Lerp(launchScale,1,(float)CursorDashStartTimeline.Smooth((cursor>0?glideCovered:0)*1.15)):1;
         if(cursor>0){
             Vector2 origin=lobbyLaunch?launchOrigin:stage.NexusPosition;
             if(!cursorStarted){cursorStarted=true;SetCursor(true,origin,size);PlayerCharacterAfterImage.instance?.DrawEntryPoint();}
-            SetCursor(true,Vector2.LerpUnclamped(origin,endpoint,cursor),size);PlayerCharacterAfterImage.instance?.DrawEntryPoint();
+            if(lobbyLaunch){
+                // The head follows the glide's own heading, which keeps turning smoothly until the cursor rests.
+                float radians=glideHeading*Mathf.Deg2Rad;direction=new Vector2(Mathf.Cos(radians),Mathf.Sin(radians));
+                SetCursor(true,glidePoint,size);
+            }
+            else SetCursor(true,Vector2.LerpUnclamped(origin,endpoint,cursor),size);
+            PlayerCharacterAfterImage.instance?.DrawEntryPoint();
         }
         else if(lobbyLaunch)SetCursor(true,launchOrigin,launchScale);
         if(!quick){
@@ -298,7 +376,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         if(logoView==null&&logo==null)return;
         if(IsMenu){
             float pulse=.48f+.42f*(.5f+.5f*Mathf.Sin(Time.unscaledTime*2.7f));
-            SetLogoPose(0,1);SetPromptAlpha(economy==null?pulse:!economy.ShowsStartPrompt?0:!economy.AllowsStart?.8f:pulse);
+            SetLogoPose(0,1);SetPromptAlpha(economy==null?pulse:(!economy.ShowsStartPrompt?0:!economy.AllowsStart?.8f:pulse)*economy.ChromeAlpha);
         }
         if(IsMenu||IsReturning||IsStarting&&!quick){
             var canvas=canvasRoot.GetComponent<RectTransform>();
@@ -330,10 +408,11 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
                 else if (IsReturning) alpha = Mathf.Lerp(.75f, .36f, ReturnRevealProgress);
                 else alpha *= .36f / .75f;
             }
+            alpha*=CursorDashGlitch.BestShown;
             if(menuView!=null)menuView.PresentCaption(local,ShowingFinal,stage.RecordEligible,newRecord,recordPulse,alpha);
             else{
                 bestCaption.rectTransform.anchoredPosition=local;
-                bestCaption.text=ShowingFinal?(stage.RecordEligible?"이번 점수":"이번 점수 · 기록 제외"):newRecord?"NEW BEST":"BEST";
+                bestCaption.text=ShowingFinal?(stage.RecordEligible?"이번 점수":"이번 점수 / 기록 제외"):newRecord?"NEW BEST":"BEST";
                 bestCaption.rectTransform.localScale=Vector3.one*(1+.10f*recordPulse);
                 bestCaption.color=new Color(1,1,1,alpha);
             }

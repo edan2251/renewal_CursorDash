@@ -202,18 +202,41 @@ public sealed class CursorDashBox : MaskableGraphic
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class CursorDashLineIcon : MaskableGraphic
 {
-    public enum Glyph { Settings, Ranking, Shop, Close, Replay, Home, Lock, Volume, VolumeOff, Effects, Reset, Person, Globe, Plus, Ad, Play, Block, Down }
+    public enum Glyph { Settings, Ranking, Shop, Close, Replay, Home, Lock, Volume, VolumeOff, Effects, Reset, Person, Globe, Plus, Ad, Play, Block, Down, Hand, Offline, Google, Check, Ring, User, LockOpen, LogOut }
 
     [SerializeField] private Glyph kind;
     [SerializeField] private float stroke = 2.4f;
-    public Glyph Kind { get => kind; set { if (kind == value) return; kind = value; SetVerticesDirty(); } }
+    public Glyph Kind { get => kind; set { if (kind == value) return; kind = value; SetVerticesDirty(); SetMaterialDirty(); } }
 
     private VertexHelper mesh;
     private Rect box;
+    // Each glyph prefers its Lucide artwork (Resources/CursorDash/Icons/<Glyph>.png); the line drawing is the fallback.
+    private Texture2D art;
+    private int artKind = -1;
+    private Texture2D Art
+    {
+        get
+        {
+            if (artKind != (int)kind) { artKind = (int)kind; art = Resources.Load<Texture2D>("CursorDash/Icons/" + kind); }
+            return art;
+        }
+    }
+    public override Texture mainTexture => Art != null ? Art : s_WhiteTexture;
 
     protected override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear(); mesh = vh; box = GetPixelAdjustedRect();
+        if (Art != null)
+        {
+            float side = Mathf.Min(box.width, box.height);
+            var r = new Rect(box.center - Vector2.one * side * .5f, Vector2.one * side);
+            vh.AddVert(new Vector2(r.xMin, r.yMin), color, new Vector2(0, 0));
+            vh.AddVert(new Vector2(r.xMin, r.yMax), color, new Vector2(0, 1));
+            vh.AddVert(new Vector2(r.xMax, r.yMax), color, new Vector2(1, 1));
+            vh.AddVert(new Vector2(r.xMax, r.yMin), color, new Vector2(1, 0));
+            vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
+            mesh = null; return;
+        }
         switch (kind)
         {
             case Glyph.Settings:
@@ -254,6 +277,19 @@ public sealed class CursorDashLineIcon : MaskableGraphic
                 Arc(12, 12, 9, 0, 360, 28); Line(6, 6, 18, 18); break;
             case Glyph.Down:
                 Poly(false, 6, 9, 12, 15, 18, 9); break;
+            case Glyph.Hand:
+                // Pointing hand: index finger up, three folded fingers, palm and thumb.
+                Poly(true, 9, 3, 12, 3, 12, 10, 21, 10, 21, 16, 18, 21, 11, 21, 5, 15, 7, 13, 9, 15); Line(15, 10, 15, 13); Line(18, 10, 18, 13); break;
+            case Glyph.Offline:
+                Arc(12, 21, 15, 52, 128, 10); Arc(12, 21, 10, 50, 130, 8); Arc(12, 21, 5, 45, 135, 6); Rect(11.5f, 20.5f, 12.5f, 21.5f); Line(4, 4, 20, 20); break;
+            case Glyph.Google:
+                Arc(12, 12, 8, 45, 360, 26); Line(20, 12, 13, 12); break;
+            case Glyph.Check:
+                Poly(false, 4, 12, 10, 18, 20, 6); break;
+            case Glyph.Ring:
+                Arc(12, 12, 10, 0, 360, 36); break;
+            case Glyph.User:
+                Arc(12, 8, 4, 0, 360, 20); Arc(12, 22, 8, 0, 180, 18); break;
         }
         mesh = null;
     }

@@ -28,7 +28,7 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     [SerializeField] private string bestLabel = "BEST";
     [SerializeField] private string newBestLabel = "NEW BEST";
     [SerializeField] private string finalLabel = "이번 점수";
-    [SerializeField] private string excludedFinalLabel = "이번 점수 · 기록 제외";
+    [SerializeField] private string excludedFinalLabel = "이번 점수 / 기록 제외";
     [SerializeField] private float captionScoreGap = 22;
     private CursorDashViewFonts fonts;
 
@@ -85,8 +85,8 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
         if (ready && rewardLabel != null && (multiplier != presentedMultiplier || rewardLanguage != CursorDashTuning.MenuLanguage))
         {
             rewardLanguage = CursorDashTuning.MenuLanguage;
-            string label = rewardLanguage == "en" ? "Watch ad · cursors" : rewardLanguage == "ja" ? "広告でカーソル" :
-                rewardLanguage == "zh-Hans" ? "看广告 · 光标" : "광고 보고 커서";
+            string label = rewardLanguage == "en" ? "Watch ad / cursors" : rewardLanguage == "ja" ? "広告でカーソル" :
+                rewardLanguage == "zh-Hans" ? "看广告 / 光标" : "광고 보고 커서";
             rewardLabel.color = CursorDashOptionStyle.Accent;
             rewardLabel.text = $"{label} ×{multiplier}";
             rewardLineWidth = rewardLabel.preferredWidth + 24f * economyScale;

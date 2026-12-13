@@ -114,6 +114,13 @@ public sealed class FeverBackgroundScore
     private readonly CursorDashProjectedScoreView authored;private readonly float fontMaximum=3.5f,fontBaseSize=3.5f;private readonly bool fontAutoSizing=true;
     private string preparedBest;private int preparedWidth,preparedHeight;private float combatFontSize=3.5f,roundFontSize=3.5f,zeroFontSize=3.5f,desiredFont;
     public MeshRenderer View {get;}
+    // Arrival from login: BEST glitches in once (bands come in, the jumps settle) instead of simply being there.
+    private const float RevealSeconds=.5f;
+    private CursorDashGlitchMesh glitch;private float revealAt=-1;private bool revealPending;
+    // How far BEST's digits reach below their anchor, per unit of font size (digits share one height, so this holds for
+    // any score and any size). It is measured from every BEST mesh, so a glide toward the lobby knows the final spot
+    // even when the lobby's font size changes (a new record with more digits).
+    private float bestBelowPerFont;
     public bool Visible {get=>visibleOverride??(fever.Visuals==null||fever.Visuals.backgroundScoreEnabled);set{visibleOverride=value;if(!value)Clear();}}
     public string Text=>text==null?"":text.text;
     public double Pulse=>pulse.Value;
@@ -182,7 +189,10 @@ public sealed class FeverBackgroundScore
             if(Lobby){
                 // BEST rests above the lobby cursor. A finished round holds the main endpoint, then rises there.
                 float toLobby=space.IsReturning?space.ReturnRevealProgress:1;
-                restPosition=Vector2.Lerp(mainPosition,authored.WorldPoint(board,authored.LobbyViewport),toLobby);
+                Vector2 lobbyPoint=authored.WorldPoint(board,authored.LobbyViewport)+new Vector2(0,space.LobbyLiftWorld);
+                // BEST's lower edge sits as far above the cursor as the stats sit below it.
+                if(space.LobbyBestBottomWorld(out float bottom)&&bestBelowPerFont>0)lobbyPoint.y=bottom+bestBelowPerFont*mainFontSize*authored.LobbyGlyphScale;
+                restPosition=Vector2.Lerp(mainPosition,lobbyPoint,toLobby);
                 restFont=Mathf.Lerp(roundFontSize*mainScale,mainFontSize*authored.LobbyGlyphScale,toLobby);
             }
             desiredFont=Mathf.Lerp(restFont,space.IsReturning?combatFontSize:zeroFontSize,travel);
@@ -216,7 +226,9 @@ public sealed class FeverBackgroundScore
         if(tutorial){glyphScale*=Mathf.Lerp(.025f,1,reveal);root.transform.position=Vector2.Lerp(stage.NexusPosition,destination,reveal);color.a*=reveal;}
         text.color=color;
         text.ForceMeshUpdate(); // Fresh base geometry each frame prevents vertex-pulse accumulation.
+        if(best&&Lobby&&desiredFont>0&&View!=null&&text.textInfo.characterCount>0)bestBelowPerFont=(root.transform.position.y-View.bounds.min.y)/(desiredFont*glyphScale);
         if(!best)combatFontSize=text.fontSize;
+        PresentReveal(best&&Lobby&&!space.IsReturning);
     }
     // The lobby (cursor in the middle, BEST above it) exists only with the authored menu and score views.
     private bool Lobby=>authored!=null&&stage.MainMenuView!=null&&stage.Space!=null&&stage.Space.HasLobby;
@@ -235,8 +247,25 @@ public sealed class FeverBackgroundScore
         else
             CursorDashScoreGeometry.Center(info, text.rectTransform.rect, scale * glyphScale);
     }
+    private void PresentReveal(bool lobby)
+    {
+        if(lobby&&CursorDashGlitch.BestHeld)
+        {
+            // Login covers the lobby: BEST waits, hidden, until the wordmark has gone.
+            revealPending=true;revealAt=-1;CursorDashGlitch.bestShown=0;
+            if(glitch==null)glitch=new CursorDashGlitchMesh(text,View);
+            glitch.Present(1,0,0);return;
+        }
+        if(revealPending){revealPending=false;if(lobby)revealAt=Time.unscaledTime;}
+        if(revealAt<0)return;
+        float p=(Time.unscaledTime-revealAt)/RevealSeconds;
+        if(!lobby||p>=1){revealAt=-1;glitch?.Stop();CursorDashGlitch.bestShown=1;return;}
+        if(glitch==null)glitch=new CursorDashGlitchMesh(text,View);
+        float shown=Mathf.Clamp01(p);CursorDashGlitch.bestShown=shown;
+        glitch.Present(1-shown*shown,shown<=0?0:1-(1-shown)*(1-shown),CursorDashGlitch.Step(Time.unscaledTime));
+    }
     public void Clear(){pulse.Clear();glyphScale=1;if(View!=null)View.enabled=false;}
     public void SnapScore(){roll.Snap(fever.Model.Points);pulse.Clear();}
     public void ResetRound(){visibleOverride=null;preparedBest=null;presentationScale=1;roll.Snap(fever.Model.Points);Clear();}
-    public void Dispose(){fever.Model.PointsAwarded-=OnAward;if(text!=null)text.OnPreRenderText-=PulseGlyphs;Clear();if(root!=null&&authored==null)Object.Destroy(root);if(material!=null)Object.Destroy(material);}
+    public void Dispose(){glitch?.Dispose();glitch=null;fever.Model.PointsAwarded-=OnAward;if(text!=null)text.OnPreRenderText-=PulseGlyphs;Clear();if(root!=null&&authored==null)Object.Destroy(root);if(material!=null)Object.Destroy(material);}
 }

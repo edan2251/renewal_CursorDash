@@ -30,7 +30,7 @@ public sealed class CursorDashRuntimeUI : MonoBehaviour
     private ArrowNode reflectionTrial;
     private ArrowNode[] hexPool=Array.Empty<ArrowNode>();
     private float nextHexRead;
-    private string tuningPersistence="현재 세션 임시 · 재실행 후 자동 적용하지 않음";
+    private string tuningPersistence="현재 세션 임시 / 재실행 후 자동 적용하지 않음";
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")]private static extern int CDPanelAttach(string objectName);
     [DllImport("__Internal")]private static extern void CDPanelReceive(string json);
@@ -105,11 +105,11 @@ public sealed class CursorDashRuntimeUI : MonoBehaviour
             case "resetGroup":RequireDev();CursorDashTuning.Reset(null,(string)q["group"]);DirtyTuning();break;
             case "resetAll":RequireDev();CursorDashTuning.Reset();DirtyTuning();break;
             case "resetHexTimeline":RequireDev();CursorDashTuning.ResetHexTimeline();DirtyTuning();break;
-            case "visualPreset":RequireDev();ok=CursorDashTuning.ApplyVisualPreset((string)q["name"],out error);if(ok){PresetName=(string)q["name"]=="strong"?"강렬한 노드 시안":"CP14 타격감 비교 기준";tuningPersistence="내장 시안은 현재 세션 임시 · 저장 전 재실행하면 유지되지 않음";}break;
+            case "visualPreset":RequireDev();ok=CursorDashTuning.ApplyVisualPreset((string)q["name"],out error);if(ok){PresetName=(string)q["name"]=="strong"?"강렬한 노드 시안":"CP14 타격감 비교 기준";tuningPersistence="내장 시안은 현재 세션 임시 / 저장 전 재실행하면 유지되지 않음";}break;
             case "resetUser":CursorDashTuning.ResetUser();break;
             case "userSave":ok=CursorDashTuning.SaveUser(out error);break;
-            case "savePreset":RequireDev();ok=CursorDashTuning.SavePreset((string)q["name"],out error);if(ok){PresetName=(string)q["name"];tuningPersistence="로컬 프리셋에 저장됨 · 재실행 후 목록/이름으로 불러오기 필요 (자동 적용 아님)";}break;
-            case "loadPreset":RequireDev();ok=CursorDashTuning.LoadPreset((string)q["name"],out error);if(ok){PresetName=(string)q["name"];tuningPersistence="저장 프리셋 불러옴 · 다음 육각 생성부터 적용 · 자동 적용 아님";}break;
+            case "savePreset":RequireDev();ok=CursorDashTuning.SavePreset((string)q["name"],out error);if(ok){PresetName=(string)q["name"];tuningPersistence="로컬 프리셋에 저장됨 / 재실행 후 목록/이름으로 불러오기 필요 (자동 적용 아님)";}break;
+            case "loadPreset":RequireDev();ok=CursorDashTuning.LoadPreset((string)q["name"],out error);if(ok){PresetName=(string)q["name"];tuningPersistence="저장 프리셋 불러옴 / 다음 육각 생성부터 적용 / 자동 적용 아님";}break;
             case "duplicatePreset":RequireDev();ok=CursorDashTuning.DuplicatePreset((string)q["name"],(string)q["target"],out error);break;
             case "deletePreset":RequireDev();ok=CursorDashTuning.DeletePreset((string)q["name"],out error);break;
             case "export":Transfer=CursorDashTuning.Export(PresetName);break;case "exportChanges":Transfer=CursorDashTuning.Export(PresetName,true);break;
@@ -120,29 +120,29 @@ public sealed class CursorDashRuntimeUI : MonoBehaviour
         }catch(Exception e){Message="요청 거부: "+e.Message;nextSnapshot=0;}
     }
     private static void RequireDev(){if(!CursorDashTuning.DevEnabled)throw new Exception("Dev 활성화 필요");}
-    private void DirtyTuning(){PresetName="미저장 변경";tuningPersistence="현재 세션 임시 · 저장 전 재실행하면 유지되지 않음";}
+    private void DirtyTuning(){PresetName="미저장 변경";tuningPersistence="현재 세션 임시 / 저장 전 재실행하면 유지되지 않음";}
     private double HexPeriod(out string basis)
     {
         var node=hexPool.FirstOrDefault(n=>n!=null);var ring=node?.ConfiguredReference;
         double speed=(double)CursorDashTuning.Requested("hex.spin"),move=ring==null?.4:ring.ConfiguredTurnSeconds,pause=ring==null?.4:ring.ConfiguredPauseSeconds;
         double angle=ring==null?-60:ring.StepDegrees;
-        if(speed<=0||move<=0||Math.Abs(angle)<.0001){double cycle=(double)CursorDashTuning.Requested("hex.prepare")/3;basis="회전 없음 · hex.prepare/3 대체박자, 실제 테두리와의 동기화는 없음";return cycle;}
+        if(speed<=0||move<=0||Math.Abs(angle)<.0001){double cycle=(double)CursorDashTuning.Requested("hex.prepare")/3;basis="회전 없음 / hex.prepare/3 대체박자, 실제 테두리와의 동기화는 없음";return cycle;}
         move/=speed;pause/=speed;double period=move+pause;
-        basis=(ring==null?"저장 기본 기준 (현재 노드 미확인)":"현재 풀 "+ring.name)+" · "+Math.Abs(angle).ToString("0.###")+"° "+(angle<0?"시계방향":"반시계방향")+" · 이동 "+move.ToString("0.###")+"초 + 정지 "+pause.ToString("0.###")+"초 = 1박 "+period.ToString("0.###")+"초\n생성/첫 회전 시작=0박; 회전 1 끝="+(move/period).ToString("0.###")+"박, 2 끝="+(1+move/period).ToString("0.###")+"박, 3 끝="+(2+move/period).ToString("0.###")+"박, 4 시작=3박. 두 링 합산/360° 아님.";
+        basis=(ring==null?"저장 기본 기준 (현재 노드 미확인)":"현재 풀 "+ring.name)+" / "+Math.Abs(angle).ToString("0.###")+"° "+(angle<0?"시계방향":"반시계방향")+" / 이동 "+move.ToString("0.###")+"초 + 정지 "+pause.ToString("0.###")+"초 = 1박 "+period.ToString("0.###")+"초\n생성/첫 회전 시작=0박; 회전 1 끝="+(move/period).ToString("0.###")+"박, 2 끝="+(1+move/period).ToString("0.###")+"박, 3 끝="+(2+move/period).ToString("0.###")+"박, 4 시작=3박. 두 링 합산/360° 아님.";
         return period;
     }
     private JObject HexTimelineData()
     {
         double period=HexPeriod(out string basis);var t=CursorDashTuning.HexTimeline();
         var live=new JArray();foreach(var n in hexPool.Where(n=>n!=null&&n.gameObject.activeSelf&&n.Timeline!=null).OrderByDescending(n=>n.SpawnedAt).Take(4)){
-            string phase=n.Phase.ToString(),label=phase=="Preparing"?"충전·유지 "+n.ChargeStepsCompleted+"/3단계":phase=="Warning"?(n.IsPreFiring?"변형 완료·발사 대기":"삼각 변형"):phase=="Fired"?"레이저 진행":"반사·정리";
+            string phase=n.Phase.ToString(),label=phase=="Preparing"?"충전 / 유지 "+n.ChargeStepsCompleted+"/3단계":phase=="Warning"?(n.IsPreFiring?"변형 완료 / 발사 대기":"삼각 변형"):phase=="Fired"?"레이저 진행":"반사 / 정리";
             live.Add(new JObject{["id"]=n.GetInstanceID(),["reference"]=n.TimelineReference,["degrees"]=n.TimelineStepDegrees,["beat"]=n.TimelineBeat,["beatSeconds"]=n.BeatSeconds,["charge"]=n.DisplayedCharge,["stage"]=label,["next"]=n.Timeline.NextEvent(n.TimelineBeat),["remainingBeats"]=Math.Max(0,n.Timeline.NextBeat(n.TimelineBeat)-n.TimelineBeat),["fireAt"]=n.Timeline.FireAt,["flightSeconds"]=n.FlightSeconds,["events"]=n.TimelineEventsHandled});
         }
         double flight=(double)CursorDashTuning.Requested("hex.attack");
         return new JObject{["basis"]=basis,["period"]=period,["warning"]=t.Warning,["persistence"]=tuningPersistence,["debug"]=CursorDashTuning.DevEnabled&&CursorDashTuning.Toggle("hex.timelineDebug",false),["live"]=live,
-            ["summary"]="다음 생성 설정: 충전1 "+t.FirstAt.ToString("0.###")+"박/"+(t.FirstAt*period).ToString("0.###")+"초 → 충전2 "+t.SecondAt.ToString("0.###")+"박/"+(t.SecondAt*period).ToString("0.###")+"초\n변형 "+(t.MorphAt*period).ToString("0.###")+"~"+((t.MorphAt+t.MorphLength)*period).ToString("0.###")+"초 → 발사 "+t.FireAt.ToString("0.###")+"박/"+(t.FireAt*period).ToString("0.###")+"초 → 외곽도달 "+(t.FireAt*period+flight).ToString("0.###")+"초 (발사→도달 "+flight.ToString("0.###")+"초 · "+(1/flight).ToString("0.###")+"경로/초). 명목 환산이며 프레임/잔상 위치에 따라 실제 방어시점은 다릅니다."};
+            ["summary"]="다음 생성 설정: 충전1 "+t.FirstAt.ToString("0.###")+"박/"+(t.FirstAt*period).ToString("0.###")+"초 → 충전2 "+t.SecondAt.ToString("0.###")+"박/"+(t.SecondAt*period).ToString("0.###")+"초\n변형 "+(t.MorphAt*period).ToString("0.###")+"~"+((t.MorphAt+t.MorphLength)*period).ToString("0.###")+"초 → 발사 "+t.FireAt.ToString("0.###")+"박/"+(t.FireAt*period).ToString("0.###")+"초 → 외곽도달 "+(t.FireAt*period+flight).ToString("0.###")+"초 (발사→도달 "+flight.ToString("0.###")+"초 / "+(1/flight).ToString("0.###")+"경로/초). 명목 환산이며 프레임/잔상 위치에 따라 실제 방어시점은 다릅니다."};
     }
-    private string HexLiveText(JObject data)=>string.Join("\n",((JArray)data["live"]).Select(n=>"육각 "+n["id"]+" · "+((double)n["beat"]).ToString("0.00")+"박 · 충전 "+((double)n["charge"]*100).ToString("0.0")+"% · "+n["stage"]+" · 다음 "+n["next"]+"까지 "+((double)n["remainingBeats"]).ToString("0.00")+"박 (현재 노드 1박="+((double)n["beatSeconds"]).ToString("0.###")+"초)"));
+    private string HexLiveText(JObject data)=>string.Join("\n",((JArray)data["live"]).Select(n=>"육각 "+n["id"]+" / "+((double)n["beat"]).ToString("0.00")+"박 / 충전 "+((double)n["charge"]*100).ToString("0.0")+"% / "+n["stage"]+" / 다음 "+n["next"]+"까지 "+((double)n["remainingBeats"]).ToString("0.00")+"박 (현재 노드 1박="+((double)n["beatSeconds"]).ToString("0.###")+"초)"));
     public JObject Snapshot(){
         var s=StageManager.instance;var p=s?.GetComponent<CursorDashPractice>();var trail=PlayerCharacterAfterImage.instance;
         var data=new JObject{["buildId"]=CursorDashTuning.BuildId,["defaultsVersion"]=CursorDashTuning.DefaultsVersion,["scene"]=SceneManager.GetActiveScene().name,["mode"]=CursorDashSession.CurrentMode.ToString(),["panel"]=PanelOpen?(DeveloperPanel?"dev":"user"):"closed",["dev"]=CursorDashTuning.DevEnabled,["preset"]=PresetName,["eligible"]=s!=null&&s.RecordEligible,["message"]=Message,["transfer"]=Transfer,["presets"]=new JArray(CursorDashTuning.PresetNames()),["step"]=p==null?-1:p.Step,["instruction"]=p?.Instruction??"",["tutorialStatus"]=CursorDashSession.TutorialStatus,["saveError"]=CursorDashSession.LastSaveError,
@@ -170,7 +170,7 @@ public sealed class CursorDashRuntimeUI : MonoBehaviour
     private void DrawGUI(){
         if(htmlReady||!CursorDashTuning.DevEnabled&&!PanelOpen)return;
         float scale=Mathf.Max(1,Screen.width/900f);GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));float w=Screen.width/scale,h=Screen.height/scale;
-        GUI.Box(new Rect(0,0,w,50),CursorDashTuning.DevEnabled?"DEV · 기록 제외 · "+PresetName:CursorDashSession.IsPractice?"훈련 · 기록 제외":"CursorDash");
+        GUI.Box(new Rect(0,0,w,50),CursorDashTuning.DevEnabled?"DEV / 기록 제외 / "+PresetName:CursorDashSession.IsPractice?"훈련 / 기록 제외":"CursorDash");
         if(GUI.Button(new Rect(8,8,85,34),"개발자"))Open(true);if(GUI.Button(new Rect(98,8,85,34),"훈련"))Command("training");if(GUI.Button(new Rect(188,8,85,34),"가이드"))Command("tutorial");
         var practice=StageManager.instance?.GetComponent<CursorDashPractice>();
         if(!PanelOpen){if(CursorDashTuning.DevEnabled&&(bool)CursorDashTuning.Requested("hex.timelineDebug")){var data=HexTimelineData();GUI.Box(new Rect(12,174,w-24,140),"육각 회전 타임라인 (검수용)");GUI.Label(new Rect(22,199,w-44,110),HexLiveText(data));}return;}
@@ -181,11 +181,11 @@ public sealed class CursorDashRuntimeUI : MonoBehaviour
         var rows=CursorDashTuning.Parameters.Where(v=>(DeveloperPanel||v.scope=="사용자")&&(v.key.IndexOf(search,StringComparison.OrdinalIgnoreCase)>=0||v.label.Contains(search)||v.group.Contains(search))).OrderBy(v=>v.section=="hexTimeline"?0:1).ToArray();
         float head=DeveloperPanel?310:0;double period=HexPeriod(out _);
         scroll=GUI.BeginScrollView(new Rect(20,156,w-40,Mathf.Max(100,h-350)),scroll,new Rect(0,0,w-70,head+rows.Length*92));
-        if(DeveloperPanel){var data=HexTimelineData();GUI.Box(new Rect(0,0,w-80,300),"육각 노드 → 회전·공격 타이밍");GUI.Label(new Rect(10,26,w-100,180),(string)data["basis"]+"\n"+(string)data["summary"]+"\n"+tuningPersistence+"\n"+((string)data["warning"]==""?"다음 생성부터 적용 · 진행 중 노드 유지":"경고: "+data["warning"]+" 새 육각 생성 보류"));
+        if(DeveloperPanel){var data=HexTimelineData();GUI.Box(new Rect(0,0,w-80,300),"육각 노드 → 회전 / 공격 타이밍");GUI.Label(new Rect(10,26,w-100,180),(string)data["basis"]+"\n"+(string)data["summary"]+"\n"+tuningPersistence+"\n"+((string)data["warning"]==""?"다음 생성부터 적용 / 진행 중 노드 유지":"경고: "+data["warning"]+" 새 육각 생성 보류"));
             if(GUI.Button(new Rect(10,208,180,28),"타임라인 기본값 복원"))Command("resetHexTimeline");if(GUI.Button(new Rect(198,208,180,28),"이름으로 프리셋 불러오기"))BrowserCommand(new JObject{["cmd"]="loadPreset",["name"]=nameInput}.ToString());GUI.Label(new Rect(10,240,w-100,55),HexLiveText(data));}
         for(int i=0;i<rows.Length;i++){var v=rows[i];float y=head+i*92;double requested=v.type=="number"||v.type=="integer"||v.type=="curve"?CursorDashTuning.DisplayValue(v,(double)CursorDashTuning.Requested(v.key)):0;
-            GUI.Label(new Rect(0,y,260,25),v.label+" ["+v.key+"]");string unit=v.reciprocal?"경로/초 · 도달 "+CursorDashTuning.Requested(v.key)+"초":v.unit=="박"?"박 ≈ "+(requested*period).ToString("0.###")+"초":v.unit;
-            GUI.Label(new Rect(0,y+26,265,55),(v.reciprocal?requested.ToString("0.###"):CursorDashTuning.Requested(v.key).ToString())+" "+unit+" / "+v.apply+(v.section=="hexTimeline"?" · 회전 기준":""));
+            GUI.Label(new Rect(0,y,260,25),v.label+" ["+v.key+"]");string unit=v.reciprocal?"경로/초 / 도달 "+CursorDashTuning.Requested(v.key)+"초":v.unit=="박"?"박 ≈ "+(requested*period).ToString("0.###")+"초":v.unit;
+            GUI.Label(new Rect(0,y+26,265,55),(v.reciprocal?requested.ToString("0.###"):CursorDashTuning.Requested(v.key).ToString())+" "+unit+" / "+v.apply+(v.section=="hexTimeline"?" / 회전 기준":""));
             if(GUI.Button(new Rect(270,y,65,30),"편집")){selected=v.key;edit=v.reciprocal?requested.ToString(CultureInfo.InvariantCulture):CursorDashTuning.Requested(v.key).ToString();}
             if(v.type=="toggle"){if(GUI.Button(new Rect(340,y,90,30),"전환"))Set(v.key,new JValue(!(bool)CursorDashTuning.Requested(v.key)));}
             else if(v.type!="color"){float n=(float)requested;float min=(float)(v.reciprocal?1/v.max:v.min),max=(float)(v.reciprocal?1/v.min:v.max);float value=GUI.HorizontalSlider(new Rect(340,y+13,Mathf.Max(80,w-440),24),n,min,max);if(Mathf.Abs(n-value)>.00001f)SetDisplayed(v,v.type=="integer"||v.type=="curve"?Mathf.Round(value):value);}

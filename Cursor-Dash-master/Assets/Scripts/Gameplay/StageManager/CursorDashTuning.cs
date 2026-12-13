@@ -56,7 +56,7 @@ public static class CursorDashTuning
     private static void DefineParameters()
     {
         Add("circle.prepare","원형 충전","원형",2.5,0.05,20,0.05,"초");
-        Add("circle.morph","원형 흡수·변형","원형",0.15,0.01,3,0.01,"초");
+        Add("circle.morph","원형 흡수 / 변형","원형",0.15,0.01,3,0.01,"초");
         Add("circle.recoil","원형 반동 시간","원형",0.05,0,1,0.005,"초");
         Add("circle.recoilRatio","반동/최종 월드 길이","원형",0.08,0,0.5,0.01,"비율");
         Add("circle.recoilCurve","반동 곡선","원형",1,0,2,1,"0선형/1부드럽게/2빠르게","다음 생성","개발자","curve");
@@ -83,14 +83,14 @@ public static class CursorDashTuning
     private static void DefineExtendedParameters()
     {
         Add("circle.spin","원형 테두리 회전 배율","원형",1,0,4,0.1,"배","다음 생성");
-        Add("hex.prepare","육각 회전 꺼짐·누락 시 발사까지","육각",3.5,0.05,20,0.05,"초","다음 생성","개발자","number","생성 1/3, 회전 1·2 끝에 2/3·완충, 회전 3 끝에 변형 완료, 회전 4 시작에 발사합니다. 이 시간은 회전이 없을 때 발사까지의 안전 대체값입니다.");
+        Add("hex.prepare","육각 회전 꺼짐 / 누락 시 발사까지","육각",3.5,0.05,20,0.05,"초","다음 생성","개발자","number","생성 1/3, 회전 1 / 2 끝에 2/3 / 완충, 회전 3 끝에 변형 완료, 회전 4 시작에 발사합니다. 이 시간은 회전이 없을 때 발사까지의 안전 대체값입니다.");
         Add("hex.morph","삼각형 변형 소요 길이","육각",HexRotationTimeline.DefaultMorphLength,0.01,4,0.01,"박","다음 육각 생성","개발자","number","이동+정지 한 묶음이 1박입니다. 이 길이는 테두리 속도에 맞춰 초로 환산됩니다.");
         Add("hex.attack","레이저 외곽 도달","육각",HexRotationTimeline.DefaultFlightSeconds,0.01,5,0.01,"초");
         Add("hex.return","반사 반환","육각",0.06,0.005,2,0.005,"초");
         Add("hex.destroy","삼각 파괴 후 풀 복귀","육각",1.333,0.05,5,0.05,"초");
         Add("hex.radius","정삼각형 외접 반경","육각",0.8,0.1,3,0.05,"로컬");
         Add("hex.rotation","삼각형 방향 보정","육각",0,-180,180,1,"도");
-        Add("hex.spin","육각 회전·차징 속도","육각",1,0,4,0.1,"배","다음 생성","개발자","number","회전 동작 속도와 충전·변형 시점을 함께 조절합니다. 회전 사이 휴지 간격은 유지하며 0은 기존 준비 시간으로 대체합니다.");
+        Add("hex.spin","육각 회전 / 차징 속도","육각",1,0,4,0.1,"배","다음 생성","개발자","number","회전 동작 속도와 충전 / 변형 시점을 함께 조절합니다. 회전 사이 휴지 간격은 유지하며 0은 기존 준비 시간으로 대체합니다.");
         Add("hex.visualWidth","빔 표시 폭","육각",0.0657304765,0.005,0.5,0.005,"월드");
         Add("hex.hitWidth","빔 방어 판정 폭","육각",0.10112381,0.005,0.5,0.005,"월드");
         Add("hex.damage","육각 피해","육각",1,0,10,1,"HP","다음 생성","개발자","integer");
@@ -101,7 +101,7 @@ public static class CursorDashTuning
         Add("nexus.waveSpeed","에너지 물결 속도","넥서스",3,0,15,0.1,"위상/초","즉시");
         Add("nexus.spin","넥서스 장식 회전 배율","넥서스",1,0,4,0.1,"배","다음 라운드");
         Add("fx.enabled","추가 타격 효과 전체","효과 품질",1,0,1,1,"","다음 타격","개발자","toggle");
-        Add("fx.particles","추가 파편·스파크","효과 품질",1,0,1,1,"","다음 타격","사용자","toggle");
+        Add("fx.particles","추가 파편 / 스파크","효과 품질",1,0,1,1,"","다음 타격","사용자","toggle");
         Add("fx.distortionSlots","국소 왜곡 동시 상한","효과 품질",4,1,8,1,"개","다음 타격","개발자","integer");
         Add("fx.distortionCap","왜곡 이동량 상한","효과 품질",0.025,0,0.05,0.001,"화면 UV","즉시");
         Add("fx.renderScale","왜곡 패스 해상도","효과 품질",1,0.5,1,0.05,"배","즉시","사용자");
@@ -139,7 +139,7 @@ public static class CursorDashTuning
         Add("spawn.limit","최대 활성 노드 (기존 풀 한도 내)","생성",128,1,256,1,"개","다음 라운드","개발자","integer");
         Add("spawn.pattern","기존 패턴 선택","생성",0,0,2,1,"0양쪽/1메인/2서브","다음 라운드","개발자","curve");
         Add("spawn.repeat","패턴 반복","생성",1,0,1,1,"","다음 라운드","개발자","toggle");
-        Add("spawn.seedEnabled","생성·패턴 고정 seed","생성",0,0,1,1,"","다음 라운드","개발자","toggle");
+        Add("spawn.seedEnabled","생성 / 패턴 고정 seed","생성",0,0,1,1,"","다음 라운드","개발자","toggle");
         Add("spawn.seed","생성 seed (효과 난수 제외)","생성",1234,0,1000000,1,"정수","다음 라운드","개발자","integer");
         Add("debug.timeScale","개발자 시간배율","시험",1,0.1,2,0.05,"배","즉시");
         Add("fx.circleRemove.stop","히트스톱","원형 제거 타격",0.04,0,0.2,0.005,"초","다음 타격","개발자","number");
@@ -150,13 +150,13 @@ public static class CursorDashTuning
         Add("fx.circleRemove.radius","국소 왜곡 반경","원형 제거 타격",0.14,0.02,0.5,0.01,"짧은 변 비율","다음 타격","개발자","number");
         Add("fx.circleRemove.duration","국소 왜곡 지속","원형 제거 타격",0.18,0.02,0.8,0.01,"초","다음 타격","개발자","number");
         Add("fx.circleRemove.flash","전체 섬광 (기본 꺼짐)","원형 제거 타격",0,0,0.12,0.01,"알파","다음 타격","개발자","number");
-        Add("fx.circleRemove.count","파편·스파크 수","원형 제거 타격",6,1,24,1,"개","다음 타격","개발자","integer");
+        Add("fx.circleRemove.count","파편 / 스파크 수","원형 제거 타격",6,1,24,1,"개","다음 타격","개발자","integer");
         Add("fx.circleRemove.size","파편 크기","원형 제거 타격",0.05,0.01,2,0.01,"월드","다음 타격","개발자","number");
         Add("fx.circleRemove.speed","파편 이동속도","원형 제거 타격",1.5,0,5,0.1,"월드/초","다음 타격","개발자","number");
         Add("fx.circleRemove.life","파편 수명","원형 제거 타격",0.3,0.05,2,0.01,"초","다음 타격","개발자","number");
         Add("fx.circleRemove.volume","사건 음량","원형 제거 타격",0.8,0,1,0.05,"배","다음 타격","개발자","number");
         Add("fx.circleRemove.pitch","사건 음높이","원형 제거 타격",1,0.25,3,0.05,"배","다음 타격","개발자","number");
-        ColorParam("fx.circleRemove.color","파편·스파크 색","원형 제거 타격","#BF4DFF","다음 타격");
+        ColorParam("fx.circleRemove.color","파편 / 스파크 색","원형 제거 타격","#BF4DFF","다음 타격");
         Add("fx.hexBlock.stop","히트스톱","육각 방어 타격",0,0,0.2,0.005,"초","다음 타격","개발자","number");
         Add("fx.hexBlock.shake","셰이크 강도","육각 방어 타격",0.018,0,0.3,0.005,"월드","다음 타격","개발자","number");
         Add("fx.hexBlock.shakeDuration","셰이크 지속","육각 방어 타격",0.14,0.02,0.5,0.01,"초","다음 타격","개발자","number");
@@ -165,13 +165,13 @@ public static class CursorDashTuning
         Add("fx.hexBlock.radius","국소 왜곡 반경","육각 방어 타격",0.14,0.02,0.5,0.01,"짧은 변 비율","다음 타격","개발자","number");
         Add("fx.hexBlock.duration","국소 왜곡 지속","육각 방어 타격",0.18,0.02,0.8,0.01,"초","다음 타격","개발자","number");
         Add("fx.hexBlock.flash","전체 섬광 (기본 꺼짐)","육각 방어 타격",0,0,0.12,0.01,"알파","다음 타격","개발자","number");
-        Add("fx.hexBlock.count","파편·스파크 수","육각 방어 타격",4,1,24,1,"개","다음 타격","개발자","integer");
+        Add("fx.hexBlock.count","파편 / 스파크 수","육각 방어 타격",4,1,24,1,"개","다음 타격","개발자","integer");
         Add("fx.hexBlock.size","파편 크기","육각 방어 타격",0.05,0.01,2,0.01,"월드","다음 타격","개발자","number");
         Add("fx.hexBlock.speed","파편 이동속도","육각 방어 타격",1.5,0,5,0.1,"월드/초","다음 타격","개발자","number");
         Add("fx.hexBlock.life","파편 수명","육각 방어 타격",0.3,0.05,2,0.01,"초","다음 타격","개발자","number");
         Add("fx.hexBlock.volume","사건 음량","육각 방어 타격",0.8,0,1,0.05,"배","다음 타격","개발자","number");
         Add("fx.hexBlock.pitch","사건 음높이","육각 방어 타격",1,0.25,3,0.05,"배","다음 타격","개발자","number");
-        ColorParam("fx.hexBlock.color","파편·스파크 색","육각 방어 타격","#FFD933","다음 타격");
+        ColorParam("fx.hexBlock.color","파편 / 스파크 색","육각 방어 타격","#FFD933","다음 타격");
         Add("fx.triangleBreak.stop","히트스톱","삼각 파괴 타격",0.05,0,0.2,0.005,"초","다음 타격","개발자","number");
         Add("fx.triangleBreak.shake","셰이크 강도","삼각 파괴 타격",0.065,0,0.3,0.005,"월드","다음 타격","개발자","number");
         Add("fx.triangleBreak.shakeDuration","셰이크 지속","삼각 파괴 타격",0.14,0.02,0.5,0.01,"초","다음 타격","개발자","number");
@@ -180,13 +180,13 @@ public static class CursorDashTuning
         Add("fx.triangleBreak.radius","국소 왜곡 반경","삼각 파괴 타격",0.14,0.02,0.5,0.01,"짧은 변 비율","다음 타격","개발자","number");
         Add("fx.triangleBreak.duration","국소 왜곡 지속","삼각 파괴 타격",0.18,0.02,0.8,0.01,"초","다음 타격","개발자","number");
         Add("fx.triangleBreak.flash","전체 섬광 (기본 꺼짐)","삼각 파괴 타격",0,0,0.12,0.01,"알파","다음 타격","개발자","number");
-        Add("fx.triangleBreak.count","파편·스파크 수","삼각 파괴 타격",6,1,24,1,"개","다음 타격","개발자","integer");
+        Add("fx.triangleBreak.count","파편 / 스파크 수","삼각 파괴 타격",6,1,24,1,"개","다음 타격","개발자","integer");
         Add("fx.triangleBreak.size","파편 크기","삼각 파괴 타격",1,0.01,2,0.01,"실루엣 배율","다음 타격","개발자","number");
         Add("fx.triangleBreak.speed","파편 이동속도","삼각 파괴 타격",1.5,0,5,0.1,"월드/초","다음 타격","개발자","number");
         Add("fx.triangleBreak.life","파편 수명","삼각 파괴 타격",0.3,0.05,2,0.01,"초","다음 타격","개발자","number");
         Add("fx.triangleBreak.volume","사건 음량","삼각 파괴 타격",0.8,0,1,0.05,"배","다음 타격","개발자","number");
         Add("fx.triangleBreak.pitch","사건 음높이","삼각 파괴 타격",1,0.25,3,0.05,"배","다음 타격","개발자","number");
-        ColorParam("fx.triangleBreak.color","파편·스파크 색","삼각 파괴 타격","#FFD466","다음 타격");
+        ColorParam("fx.triangleBreak.color","파편 / 스파크 색","삼각 파괴 타격","#FFD466","다음 타격");
         Add("fx.nexusDamage.stop","히트스톱","넥서스 피격 타격",0.08,0,0.2,0.005,"초","다음 타격","개발자","number");
         Add("fx.nexusDamage.shake","셰이크 강도","넥서스 피격 타격",0.1,0,0.3,0.005,"월드","다음 타격","개발자","number");
         Add("fx.nexusDamage.shakeDuration","셰이크 지속","넥서스 피격 타격",0.14,0.02,0.5,0.01,"초","다음 타격","개발자","number");
@@ -195,13 +195,13 @@ public static class CursorDashTuning
         Add("fx.nexusDamage.radius","국소 왜곡 반경","넥서스 피격 타격",0.14,0.02,0.5,0.01,"짧은 변 비율","다음 타격","개발자","number");
         Add("fx.nexusDamage.duration","국소 왜곡 지속","넥서스 피격 타격",0.18,0.02,0.8,0.01,"초","다음 타격","개발자","number");
         Add("fx.nexusDamage.flash","전체 섬광 (기본 꺼짐)","넥서스 피격 타격",0,0,0.12,0.01,"알파","다음 타격","개발자","number");
-        Add("fx.nexusDamage.count","파편·스파크 수","넥서스 피격 타격",6,1,24,1,"개","다음 타격","개발자","integer");
+        Add("fx.nexusDamage.count","파편 / 스파크 수","넥서스 피격 타격",6,1,24,1,"개","다음 타격","개발자","integer");
         Add("fx.nexusDamage.size","파편 크기","넥서스 피격 타격",0.05,0.01,2,0.01,"월드","다음 타격","개발자","number");
         Add("fx.nexusDamage.speed","파편 이동속도","넥서스 피격 타격",1.5,0,5,0.1,"월드/초","다음 타격","개발자","number");
         Add("fx.nexusDamage.life","파편 수명","넥서스 피격 타격",0.3,0.05,2,0.01,"초","다음 타격","개발자","number");
         Add("fx.nexusDamage.volume","사건 음량","넥서스 피격 타격",0.8,0,1,0.05,"배","다음 타격","개발자","number");
         Add("fx.nexusDamage.pitch","사건 음높이","넥서스 피격 타격",1,0.25,3,0.05,"배","다음 타격","개발자","number");
-        ColorParam("fx.nexusDamage.color","파편·스파크 색","넥서스 피격 타격","#1ACCFF","다음 타격");
+        ColorParam("fx.nexusDamage.color","파편 / 스파크 색","넥서스 피격 타격","#1ACCFF","다음 타격");
         ColorParam("hex.color","정삼각형 색","육각","#FFD466","다음 생성");
         ColorParam("hex.beamColor","발사 빔 색","육각","#FF66D9","다음 생성");
         ColorParam("hex.returnColor","반환 빔 색","육각","#FFF299","다음 생성");
@@ -213,7 +213,7 @@ public static class CursorDashTuning
     {
         legacyKeys=new HashSet<string>(Parameters.Select(p=>p.key));
         Find("hex.radius").label="변형 육각 외접 반경";Find("hex.color").label="변형 육각 색";
-        Find("hex.morph").label="육각 흡수·육각 변형";Find("hex.destroy").label="육각 파괴 후 풀 복귀";Find("hex.rotation").label="육각 발사구 방향 보정";
+        Find("hex.morph").label="육각 흡수 / 육각 변형";Find("hex.destroy").label="육각 파괴 후 풀 복귀";Find("hex.rotation").label="육각 발사구 방향 보정";
         foreach(var p in Parameters)if(p.group=="삼각 파괴 타격")p.group="육각 반환 파괴";
         foreach(string kind in new[]{"circleRemove","triangleBreak"}){
             Find("fx."+kind+".distortion").max=.08;Find("fx."+kind+".radius").max=1.5;
@@ -243,11 +243,11 @@ public static class CursorDashTuning
             Find(k+"shake").defaultValue=new JValue(circle?.15:.18);
             Find(k+"shakeDuration").defaultValue=new JValue(circle?.22:.25);
             Find(k+"distortion").defaultValue=new JValue(circle?.045:.05);
-            Find(k+"distortion").label="렌즈·파동 왜곡 강도";
+            Find(k+"distortion").label="렌즈 / 파동 왜곡 강도";
             Find(k+"radius").defaultValue=new JValue(2.2);Find(k+"radius").max=3;
             Find(k+"radius").label="렌즈 왜곡 반경";
             Find(k+"duration").defaultValue=new JValue(.5);
-            Find(k+"duration").label="출렁임·복귀 지속";
+            Find(k+"duration").label="출렁임 / 복귀 지속";
             Find(k+"count").defaultValue=new JValue(circle?8:10);
             Find(k+"size").defaultValue=new JValue(circle?.05:.85);
             Find(k+"speed").defaultValue=new JValue(circle?2.4:2.8);
@@ -259,8 +259,8 @@ public static class CursorDashTuning
         Find("fx.circleRemove.size").description=".05 기준 원형 전용 불규칙 조각 크기 배율. 본체 반경의 .25~.52배 길이를 기준으로 하며 옛 size=1 값도 1.25배로 제한합니다. 승인 육각 파편에는 적용하지 않습니다.";
         Add("visual.rippleStrength","전체 화면 전파 파동","노드 그래픽",.8,0,1.5,.05,"왜곡 배율","다음 타격");
         Add("visual.rippleSpeed","파동 전파 속도","노드 그래픽",6,1,12,.25,"화면 짧은 변/초","다음 타격");
-        Add("visual.rippleWidth","파동 폭·파장","노드 그래픽",.35,.10,1,.01,"화면 짧은 변 비율","다음 타격");
-        Add("visual.impactExposure","배경·월드 밝기 응답","노드 그래픽",.65,0,1,.05,"강도 (사용자 섬광 배율 적용)","다음 타격");
+        Add("visual.rippleWidth","파동 폭 / 파장","노드 그래픽",.35,.10,1,.01,"화면 짧은 변 비율","다음 타격");
+        Add("visual.impactExposure","배경 / 월드 밝기 응답","노드 그래픽",.65,0,1,.05,"강도 (사용자 섬광 배율 적용)","다음 타격");
         // D-021: circle-only reference comparison. Attack clocks and hex defaults remain unchanged.
         Find("fx.circleRemove.stop").defaultValue=new JValue(.05);
         Find("fx.circleRemove.shake").defaultValue=new JValue(.20);
@@ -274,7 +274,7 @@ public static class CursorDashTuning
         // Only circle values change. Explicit stored user presets remain explicit overrides.
         foreach(string field in new[]{"stop","shake","shakeDuration","shakeDecay","frequency","rebound","distortion","radius","duration","recovery","flash"})
             Find("fx.circleRemove."+field).defaultValue=Find("fx.triangleBreak."+field).defaultValue.DeepClone();
-        Find("fx.circleRemove.duration").label="원형 게임판 빛·파동 복귀";
+        Find("fx.circleRemove.duration").label="원형 게임판 빛 / 파동 복귀";
         // D-027 circle shards only. Approved hex particles and all screen feedback remain untouched.
         Find("fx.circleRemove.count").defaultValue=new JValue(12);
         Find("fx.circleRemove.life").defaultValue=new JValue(.34);
@@ -288,7 +288,7 @@ public static class CursorDashTuning
         // D-025: keep the legacy export schema and values. C/D now have separate contact profiles.
         foreach(string field in new[]{"count","size","speed","life","color"}){
             var p=Find("fx.nexusDamage."+field);p.label+=" (수동 진단용)";
-            p.description="기존 DamageNexus 수동 진단 파편에만 적용합니다. 실제 C 원형/D 레이저 접촉은 NexusImpactVfx의 사건별 프로필을 사용합니다. 공통 히트스톱·화면 반응 설정은 C/D에 계속 적용됩니다.";
+            p.description="기존 DamageNexus 수동 진단 파편에만 적용합니다. 실제 C 원형/D 레이저 접촉은 NexusImpactVfx의 사건별 프로필을 사용합니다. 공통 히트스톱 / 화면 반응 설정은 C/D에 계속 적용됩니다.";
         }
     }
     private static void DefineHexTimeline()
@@ -303,13 +303,13 @@ public static class CursorDashTuning
         Add("hex.charge2.length","충전 2 차오르는 길이",g,HexRotationTimeline.DefaultChargeLength,.01,4,.01,"박",apply);
         Add("hex.morphAt","삼각형 변형 시작 시점",g,HexRotationTimeline.DefaultMorphAt,0,32,.05,"박",apply);
         Add("hex.fireAt","발사 시작 시점",g,HexRotationTimeline.DefaultFireAt,.01,40,.05,"박",apply);
-        Add("hex.timelineDebug","회전 타임라인 검수 표시",g,0,0,1,1,"","즉시 · Dev 검수용","개발자","toggle");
+        Add("hex.timelineDebug","회전 타임라인 검수 표시",g,0,0,1,1,"","즉시 / Dev 검수용","개발자","toggle");
         foreach(var p in Parameters.Where(p=>p.key=="hex.spin"||p.key=="hex.morph"||p.key=="hex.attack"||!previousTimelineKeys.Contains(p.key)))p.section="hexTimeline";
         var spin=Find("hex.spin");spin.label="기준 테두리 회전속도";spin.apply=apply;
         spin.description="Outside 1의 60도 시계방향 이동. 이동과 정지를 함께 배율로 나눠 전체 박자 속도를 바꿉니다. 기본 (.4초 이동 + .4초 정지)/배율 = 1박. 두 링 합산 아님. 0은 회전 없는 대체 시간.";
         var laser=Find("hex.attack");laser.label="레이저 이동속도";laser.reciprocal=true;laser.apply=apply;
         laser.description="화면은 경로/초(값이 클수록 빠름), 저장 key hex.attack은 기존 도달시간(초)입니다. 속도 = 1/도달시간. 테두리 속도와 독립이며 월드/초는 실제 경로 길이에 따라 달라집니다.";
-        Find("hex.prepare").label="회전 없음 · 3박 환산 기준시간";
+        Find("hex.prepare").label="회전 없음 / 3박 환산 기준시간";
         Find("hex.prepare").description="기준 링이 둘 다 없거나 정지했을 때만 사용합니다. 1박=이 시간/3입니다. 발사 시점을 바꾸면 실제 발사까지의 초도 그만큼 달라집니다.";
     }
     public static float HexFlightSeconds=>(float)DoubleNumber("hex.attack",HexRotationTimeline.DefaultFlightSeconds);
@@ -352,7 +352,7 @@ public static class CursorDashTuning
         if(user) userValues[key]=value.DeepClone();
         else {requested[key]=value.DeepClone();RuleSessionChanged?.Invoke();}
         LastMessage="적용 요청: "+p.label+" ("+p.apply+")";
-        if(p.section=="hexTimeline"&&TimelineWarning!="")LastMessage+=" · 경고: "+TimelineWarning+" 새 육각 생성 보류";
+        if(p.section=="hexTimeline"&&TimelineWarning!="")LastMessage+=" / 경고: "+TimelineWarning+" 새 육각 생성 보류";
         Changed?.Invoke(); return true;
     }
     private static JToken Canonical(Parameter p,JToken value) {
@@ -397,7 +397,7 @@ public static class CursorDashTuning
         try {
             JToken value=p.type=="color"?new JValue(text):JToken.Parse(text);
             bool ok=TrySet(key,value,out error,user);if(ok)error="";return ok;
-        } catch {error="숫자·토글·색 입력 형식을 확인하세요.";return false;}
+        } catch {error="숫자 / 토글 / 색 입력 형식을 확인하세요.";return false;}
     }
     private static JToken Read(string key,JToken fallback,bool affectsRecord=true)
     {
@@ -515,7 +515,7 @@ public static class CursorDashTuning
             if(next.TryGetValue("hex.morph",out var converted)&&!Validate(Find("hex.morph"),converted,out _))throw new Exception("환산한 변형 길이가 허용 범위를 벗어났습니다.");
             // Commit only after every field passes. No data loss on a rejected import.
             requested.Clear();foreach(var pair in next)requested.Add(pair.Key,pair.Value);
-            RuleSessionChanged?.Invoke();Changed?.Invoke();LastMessage="가져오기 완료 ("+next.Count+"항목). 다음 생성부터 적용."+(previous?" 이전 변형 초 단위를 박자로 환산했습니다. 새 hex.spin은 이동·정지를 함께 조절합니다.":"");return true;
+            RuleSessionChanged?.Invoke();Changed?.Invoke();LastMessage="가져오기 완료 ("+next.Count+"항목). 다음 생성부터 적용."+(previous?" 이전 변형 초 단위를 박자로 환산했습니다. 새 hex.spin은 이동 / 정지를 함께 조절합니다.":"");return true;
         } catch(Exception e){error="가져오기 거부: "+e.Message;LastMessage=error;return false;}
     }
     public static string ChangedReport() {

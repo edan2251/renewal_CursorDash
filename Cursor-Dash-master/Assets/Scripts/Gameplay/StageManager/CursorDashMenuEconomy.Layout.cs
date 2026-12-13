@@ -33,27 +33,29 @@ internal static class CursorDashOptionStyle
 public sealed partial class CursorDashMenuEconomy
 {
     private const float FloatHeight = 5f, FloatLean = 1.5f, FloatSeconds = 2.6f;
-    private const float BrowseSeconds = .34f, BrowseSlide = 90f, SwipeTop = 110f, SwipeBottom = -165f, SwipeDistance = 48f, SwipeSpeed = 700f;
-    private Vector2 showcaseCenter, showcaseDrift, showcaseOffset;
+    private const float BrowseSeconds = .34f, BrowseSlide = 90f, SwipeDistance = 48f, SwipeSpeed = 700f;
+    private Vector2 showcaseCenter, showcaseDrift, showcaseOffset, nexusLocal;
+    private float lobbyLift = -1f;
     private Image showcaseOut;
     private float browseAge = 1f, outFrom, dragX, swipeStart, swipeVelocity;
     private int browseDir = 1;
     private bool swiping;
     private float tailTarget, turnTarget, shownTail, shownTurn;
-    private const float ShowcaseSize = 96f, ShowcaseTilt = -25f, StatY = -133.5f, ActionY = -233.5f, SheetHeight = 493f;
+    private const float ShowcaseSize = 96f, ShowcaseTilt = -25f, StatY = -124f, StatHalf = 12f, StartGap = 8f, SheetHeight = 493f;
     private static readonly Vector2 Mid = new Vector2(.5f, .5f);
     private readonly List<KeyValuePair<TMP_Text, bool>> labels = new List<KeyValuePair<TMP_Text, bool>>();
 
     private RectTransform sheetSafe, sheetFrame, confirmLayer, shopList, walletGroup, awardGroup, rewardRect, priceGroup;
     private Image showcase, priceIcon, confirmCurrency;
-    private CursorDashLineIcon walletPlus, confirmBlock;
+    private CursorDashLineIcon walletPlus;
+    private RectTransform confirmBlock;
     private CursorDashBox[] tailSegments, turnSegments;
     private Button priceButton, rewardButton;
     private CursorDashBox priceFill;
     private CursorDashBox priceLine;
     private TMP_Text priceLabel, unlockNote, rewardLabel, confirmAmount, confirmPrice, confirmCancel, shopNotice, adsLabel, adsPriceLabel;
     private CanvasGroup rewardFade, confirmFade;
-    private Image walletIcon, awardIcon;
+    private Image walletIcon, awardIcon, sheetIcon;
     private Button adsButton;
     private CursorDashBox adsButtonLine;
     private readonly List<BundleRow> bundleRows = new List<BundleRow>();
@@ -64,6 +66,7 @@ public sealed partial class CursorDashMenuEconomy
         public Button button;
         public TMP_Text amount, bonus, price;
         public RectTransform amountRect;
+        public Image icon;
         public CursorDashBox fill, line;
     }
 
@@ -125,38 +128,46 @@ public sealed partial class CursorDashMenuEconomy
             if (step < 0) previousArrow = (RectTransform)arrow.transform; else nextArrow = (RectTransform)arrow.transform;
         }
 
-        statRow = Kit.Rect("Cursor stats", selector, Mid, new Vector2(0, StatY), new Vector2(176, 60));
-        tailSegments = StatLine("trail", 18);
-        turnSegments = StatLine("turn", -18);
+        // One row: [trail icon ▮▮▮▮▮▮▯▯]   [turn icon ▮▮▮▮▯▯▯▯].
+        statRow = Kit.Rect("Cursor stats", selector, Mid, new Vector2(0, StatY), new Vector2(StatGroup * 2 + StatSpacing, StatHalf * 2));
+        tailSegments = StatLine("trail", -(StatGroup + StatSpacing) * .5f);
+        turnSegments = StatLine("turn", (StatGroup + StatSpacing) * .5f);
 
         // Locked cursor: one price button where "tap to start" would be.
-        priceButton = Kit.Hit("Unlock cursor", selector, Mid, new Vector2(0, ActionY), new Vector2(200, 48), Unlock);
+        // Just the price (currency + amount), no plate; a generous area around it buys.
+        priceButton = Kit.Hit("Unlock cursor", selector, Mid, Vector2.zero, new Vector2(240, 64), Unlock);
         unlockButton = priceButton;
         priceFill = Kit.Fill(priceButton.transform, Kit.Ink);
         priceLine = Kit.Border(priceButton.transform, Kit.Ink, 2);
         priceGroup = Kit.Rect("Price", priceButton.transform, Mid, Vector2.zero, new Vector2(160, 32));
         priceIcon = Kit.Art("currency", priceGroup, new Vector2(0, .5f), new Vector2(12, 0), 24, Kit.Dark);
         priceLabel = Text("Amount", priceGroup, new Vector2(0, .5f), new Vector2(80, 0), new Vector2(120, 30), 20, TextAlignmentOptions.MidlineLeft, Kit.Dark, true);
-        unlockNote = Text("Unlock status", selector, Mid, new Vector2(0, ActionY - 42), new Vector2(300, 24), 13, TextAlignmentOptions.Center, Kit.Dim, false);
+        unlockNote = Text("Unlock status", selector, Mid, Vector2.zero, new Vector2(300, 24), 13, TextAlignmentOptions.Center, Kit.Dim, false);
 
         BuildAward();
         BuildWallet();
         BuildTabs();
         BuildCollect();
+        BuildUnlock();
+        BuildLogin();
         result.gameObject.SetActive(false);
         selector.gameObject.SetActive(false);
     }
 
     private RectTransform previousArrow, nextArrow;
 
-    private CursorDashBox[] StatLine(string icon, float y)
+    // Icon 24, gap 8, then 8 cells of 9 wide with 3 between: 125 per group, 28 between groups.
+    private const float StatGroup = 125f, StatSpacing = 28f, StatCell = 9f, StatCellGap = 3f;
+
+    private CursorDashBox[] StatLine(string icon, float x)
     {
-        var line = Kit.Rect(icon, statRow, Mid, new Vector2(0, y), new Vector2(176, 24));
-        Kit.Art(icon, line, Mid, new Vector2(-76, 0), 24, Kit.Ink);
+        var line = Kit.Rect(icon, statRow, Mid, new Vector2(x, 0), new Vector2(StatGroup, StatHalf * 2));
+        Kit.Art(icon, line, Mid, new Vector2(-StatGroup * .5f + 12f, 0), 24, Kit.Ink);
         var cells = new CursorDashBox[8];
+        float first = -StatGroup * .5f + 32f + StatCell * .5f;
         for (int k = 0; k < cells.Length; k++)
         {
-            var cell = Kit.Rect("Segment", line, Mid, new Vector2(-45 + 18 * k, 0), new Vector2(14, 6)).gameObject.AddComponent<CursorDashBox>();
+            var cell = Kit.Rect("Segment", line, Mid, new Vector2(first + (StatCell + StatCellGap) * k, 0), new Vector2(StatCell, 6)).gameObject.AddComponent<CursorDashBox>();
             cell.raycastTarget = false; cells[k] = cell;
         }
         return cells;
@@ -207,7 +218,7 @@ public sealed partial class CursorDashMenuEconomy
 
         var top = new Vector2(.5f, 1);
         sheetBalance = Text("Balance", sheet, new Vector2(0, 1), new Vector2(126, -34), new Vector2(140, 32), 20, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
-        Kit.Art("currency", sheet, new Vector2(0, 1), new Vector2(36, -34), 24, Kit.Ink);
+        sheetIcon = Kit.Art("currency", sheet, new Vector2(0, 1), new Vector2(36, -34), 24, Kit.Ink);
 
         shopList = Kit.Rect("Cursor bundles", sheet, top, Vector2.zero, Vector2.zero);
         shopList.anchorMin = new Vector2(0, 1); shopList.anchorMax = Vector2.one; shopList.pivot = new Vector2(.5f, 1);
@@ -217,7 +228,7 @@ public sealed partial class CursorDashMenuEconomy
 
         var ads = Kit.Rect("Remove ads", shopList, top, new Vector2(0, -312), Vector2.zero);
         ads.anchorMin = new Vector2(0, 1); ads.anchorMax = Vector2.one; ads.sizeDelta = new Vector2(0, 64);
-        Kit.Icon("Glyph", ads, new Vector2(0, .5f), new Vector2(12, 0), 24, Glyph.Block, Kit.Ink);
+        BuildNoAds(NoAdsMark("Glyph", ads, new Vector2(0, .5f), new Vector2(12, 0), 24));
         adsLabel = Text("Name", ads, new Vector2(0, .5f), new Vector2(128, 0), new Vector2(184, 30), 16, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
         adsButton = Kit.TextButton("Price", ads, new Vector2(1, .5f), new Vector2(-56, 0), new Vector2(112, 44), Kit.ButtonStyle.Line,
             () => ChooseProduct(DummyIAP.NoAdsId), fonts, BoldFont, null, out var adsPrice);
@@ -246,7 +257,7 @@ public sealed partial class CursorDashMenuEconomy
         var rule = Kit.Fill(line, Kit.Faint, "Rule");
         rule.rectTransform.anchorMin = Vector2.zero; rule.rectTransform.anchorMax = Vector2.right;
         rule.rectTransform.offsetMin = Vector2.zero; rule.rectTransform.offsetMax = new Vector2(0, 1);
-        Kit.Art("currency", line, new Vector2(0, .5f), new Vector2(12, 0), 24, Kit.Ink);
+        row.icon = Kit.Art("currency", line, new Vector2(0, .5f), new Vector2(12, 0), 24, Kit.Ink);
         row.amount = Text("Amount", line, new Vector2(0, .5f), new Vector2(92, 0), new Vector2(120, 34), 24, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
         row.amountRect = row.amount.rectTransform;
         row.bonus = Text("Bonus", line, new Vector2(0, .5f), new Vector2(170, -2), new Vector2(60, 22), 14, TextAlignmentOptions.MidlineLeft, Kit.Dim, false);
@@ -270,7 +281,7 @@ public sealed partial class CursorDashMenuEconomy
         var frame = Kit.Rect("Frame", frameSafe, Mid, Vector2.zero, Vector2.zero);
         confirmFrames = new[] { frameSafe, frame };
         confirmCurrency = Kit.Art("currency", frame, Mid, new Vector2(0, 86.5f), 56, Kit.Ink);
-        confirmBlock = Kit.Icon("Remove ads", frame, Mid, new Vector2(0, 86.5f), 56, Glyph.Block, Kit.Ink);
+        confirmBlock = NoAdsMark("Remove ads", frame, Mid, new Vector2(0, 86.5f), 56);
         confirmAmount = Text("Item", frame, Mid, new Vector2(0, 24), new Vector2(320, 44), 30, TextAlignmentOptions.Center, Kit.Ink, true);
         cancelButton = Kit.TextButton("Cancel", frame, Mid, new Vector2(-84, -49.5f), new Vector2(120, 48), Kit.ButtonStyle.Line,
             () => Confirm(false), fonts, BodyFont, null, out var cancel);
@@ -302,35 +313,70 @@ public sealed partial class CursorDashMenuEconomy
     {
         var screen = Screen.safeArea;
         var canvas = (RectTransform)menu.Canvas.transform;
-        if (previousSafe != screen || previousCanvas != canvas.rect.size)
+        SizeTabBar();
+        // The lobby sits in the middle of what the bottom bar leaves: everything rises by half the bar.
+        float lift = barHeight * .5f;
+        if (previousSafe != screen || previousCanvas != canvas.rect.size || !Mathf.Approximately(lift, lobbyLift))
         {
-            previousSafe = screen; previousCanvas = canvas.rect.size;
+            previousSafe = screen; previousCanvas = canvas.rect.size; lobbyLift = lift;
             if (screen.width <= 0f || screen.height <= 0f) return;
             float scale = Kit.FitSafeArea(canvas, safeArea, design);
             Kit.FitSafeArea(canvas, sheetSafe, sheetFrame);
             Kit.FitSafeArea(canvas, confirmFrames[0], confirmFrames[1]);
             menu.SizeEconomyActions(scale);
-            var prompt = menu.PromptPlacement; var parent = (RectTransform)prompt.parent;
-            Vector2 local = parent.InverseTransformPoint(design.TransformPoint(new Vector3(0, ActionY, 0)));
-            prompt.anchorMin = prompt.anchorMax = Mid;
-            prompt.anchoredPosition = local - parent.rect.center;
+            actionY = float.NaN;
         }
-        SizeTabBar();
         // The cursor, arrows and stats follow the Nexus point on the board.
         var board = Camera.main;
         if (board == null || flow == null) return;
         Vector2 nexus = board.WorldToScreenPoint(StageManager.instance != null ? (Vector3)StageManager.instance.NexusPosition : Vector3.zero);
-        Vector2 center = Kit.Local(design, nexus, menu.Canvas) - design.rect.center;
+        nexusLocal = Kit.Local(design, nexus, menu.Canvas) - design.rect.center;
+        Vector2 center = nexusLocal + new Vector2(0, lobbyLift);
         showcaseCenter = center;
         showcase.rectTransform.anchoredPosition = center + showcaseOffset;
         previousArrow.anchoredPosition = new Vector2(center.x - 157, center.y);
         nextArrow.anchoredPosition = new Vector2(center.x + 157, center.y);
         statRow.anchoredPosition = new Vector2(center.x, center.y + StatY);
+        // Start area: from just under the stats down to the top of the bottom bar. "Tap to start" (or the price) sits in its middle.
+        startTop = center.y + StatY - StatHalf - StartGap;
+        tabBar.GetWorldCorners(corners);
+        float barTop = design.InverseTransformPoint(corners[1]).y - design.rect.center.y;
+        float action = (startTop + barTop) * .5f;
+        if (!Mathf.Approximately(action, actionY))
+        {
+            actionY = action;
+            var prompt = menu.PromptPlacement; var parent = (RectTransform)prompt.parent;
+            Vector2 local = parent.InverseTransformPoint(design.TransformPoint(new Vector3(design.rect.center.x, design.rect.center.y + actionY, 0)));
+            prompt.anchorMin = prompt.anchorMax = Mid;
+            prompt.anchoredPosition = local - parent.rect.center;
+            ((RectTransform)priceButton.transform).anchoredPosition = new Vector2(0, actionY);
+            unlockNote.rectTransform.anchoredPosition = new Vector2(0, actionY - 42);
+        }
     }
+
+    /// <summary>
+    /// Screen point for BEST's lower edge: mirrored from the stats, so BEST-to-cursor equals cursor-to-stats
+    /// (the cursor artwork is centred on its point, so the cursor's own height cancels out).
+    /// </summary>
+    public bool LobbyBestBottomScreen(out Vector2 screen)
+    {
+        screen = Vector2.zero;
+        if (design == null || float.IsNaN(showcaseCenter.y)) return false;
+        // The cursor artwork's visible shape sits CursorArtDrop below its point, so BEST comes down twice that.
+        Vector2 local = showcaseCenter + new Vector2(0, -(StatY + StatHalf) - 2f * CursorArtDrop) + design.rect.center;
+        screen = RectTransformUtility.WorldToScreenPoint(null, design.TransformPoint(local));
+        return true;
+    }
+
+    private const float CursorArtDrop = 6.5f;
+    private readonly Vector3[] corners = new Vector3[4];
+    private float startTop = float.NegativeInfinity, actionY = float.NaN;
 
     /// <summary>Screen height in pixels of the lobby cursor artwork, for the hand-off to the playable cursor.</summary>
     public float ShowcasePixels => showcase == null ? 0 : ShowcaseSize * Mathf.Abs(showcase.rectTransform.lossyScale.y);
     public float ShowcaseTiltDegrees => ShowcaseTilt;
     /// <summary>Current float offset of the lobby cursor in screen pixels, so the launch starts exactly where it is drawn.</summary>
-    public Vector2 ShowcaseDriftPixels => showcase == null ? Vector2.zero : showcaseOffset * Mathf.Abs(design.lossyScale.y);
+    public Vector2 ShowcaseDriftPixels => showcase == null ? Vector2.zero : (showcaseCenter + showcaseOffset - nexusLocal) * Mathf.Abs(design.lossyScale.y);
+    /// <summary>How far the lobby (cursor, BEST, prompt) sits above the Nexus point, in screen pixels.</summary>
+    public float LobbyLiftPixels => design == null ? 0f : lobbyLift * Mathf.Abs(design.lossyScale.y);
 }

@@ -114,7 +114,7 @@ public sealed class CursorDashFever : MonoBehaviour
             // Keep the exact 8-second fever and node lifetime intact during the instruction pre-roll.
             if(preview>0)bonus?.TickPreview(preview);
             GuideView?.ShowNotice((float)notice.Alpha);Model.Paused=Model.PresentationHold=true;
-            if(finished){Model.Paused=stage.IsUserPaused;Model.PresentationHold=false;CursorDashSession.CompleteFeverGuide();bonus?.EndPreview();noticeReveal=0;stage.ResetPresentationInput();NoticeReplayStatus="안내 완료 · 8초 피버 시작";}
+            if(finished){Model.Paused=stage.IsUserPaused;Model.PresentationHold=false;CursorDashSession.CompleteFeverGuide();bonus?.EndPreview();noticeReveal=0;stage.ResetPresentationInput();NoticeReplayStatus="안내 완료 / 8초 피버 시작";}
             DrawNoticePresentation();stage.RefreshPresentationClock();return;
         }
         if(stage.IsPlaying)nexusFeedbackClock+=Mathf.Max(0,Time.unscaledDeltaTime);
@@ -149,7 +149,7 @@ public sealed class CursorDashFever : MonoBehaviour
         if(GuideView?.Bound!=true){Model.PresentationHold=false;Debug.LogWarning("CursorDash: existing HUD for first fever notice is unavailable; completion is not saved.");return;}
         var v=Visuals;
         notice.Begin(0,v == null ? 2 : v.feverNoticeHold,v == null ? 2 : v.feverNoticeFadeOut,0,0);
-        Model.PresentationHold=Model.Paused=true;bonus?.Begin();noticeReveal=0;DrawNoticePresentation();stage.ResetPresentationInput();stage.RefreshPresentationClock();GuideView?.ShowNotice(1);NoticeReplayStatus="공간·회로 완성 → 안내 2초 → 문구 2초 페이드·노드 공급 → 조작 복귀";
+        Model.PresentationHold=Model.Paused=true;bonus?.Begin();noticeReveal=0;DrawNoticePresentation();stage.ResetPresentationInput();stage.RefreshPresentationClock();GuideView?.ShowNotice(1);NoticeReplayStatus="공간 / 회로 완성 → 안내 2초 → 문구 2초 페이드 / 노드 공급 → 조작 복귀";
     }
     private void DrawNoticePresentation()
     {

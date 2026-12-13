@@ -9,10 +9,10 @@ mergeInto(LibraryManager.library, {
     url.searchParams.set("flow", link ? "link" : "login");
     var previous = document.activeElement;
     var dialog = document.createElement("dialog");
-    dialog.setAttribute("aria-label", "CursorDash · Google");
+    dialog.setAttribute("aria-label", "CursorDash / Google");
     dialog.style.cssText = "position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:12px;border:0;background:rgba(5,9,18,.72);z-index:2147483646;align-items:center;justify-content:center;";
     var frame = document.createElement("iframe");
-    frame.title = "CursorDash · Google";
+    frame.title = "CursorDash / Google";
     frame.allow = "identity-credentials-get";
     frame.style.cssText = "width:min(352px,100%);height:min(286px,100%);border:0;border-radius:10px;background:#101b27;";
     frame.src = url.href;

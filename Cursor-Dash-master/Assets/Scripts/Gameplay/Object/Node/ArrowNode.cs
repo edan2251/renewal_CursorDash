@@ -162,7 +162,7 @@ public class ArrowNode : Node
         rotationPause=chargeSource!=null?chargeSource.PauseSeconds:rotationMovement;
         Timeline=CursorDashTuning.HexTimeline(true);
         if(Timeline.Warning!=""){CursorDashTuning.TimelineRejected(Timeline.Warning);ResetObject();return;}
-        SpawnedAt=Time.time;TimelineReference=chargeSource==null?"회전 없음 · hex.prepare/3 대체박자":chargeSource.name;
+        SpawnedAt=Time.time;TimelineReference=chargeSource==null?"회전 없음 / hex.prepare/3 대체박자":chargeSource.name;
         TimelineStepDegrees=chargeSource==null?0:chargeSource.StepDegrees;
         morph=(float)(Timeline.MorphLength*BeatSeconds);
         attack=CursorDashTuning.HexFlightSeconds;

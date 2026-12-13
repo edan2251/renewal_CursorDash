@@ -401,7 +401,7 @@ public partial class StageManager : MonoBehaviour
     public void PrepareSpace()
     {
         finalDamageConfirmed=pendingLethal=false;FlameDying=false;
-        RecordEligible=false;RecordExclusionReason="메인·시작 전환";
+        RecordEligible=false;RecordExclusionReason="메인 / 시작 전환";
         PracticeInvulnerable=true;
         if(resultRoutine!=null)StopCoroutine(resultRoutine);resultRoutine=null;CancelFinale();StopGameplay();
         stopBurstStart=stopCooldownUntil=0;
@@ -419,7 +419,7 @@ public partial class StageManager : MonoBehaviour
     {
         RecordEligible=!CursorDashSession.IsPractice&&!CursorDashTuning.DevEnabled;
         BeginCurrencyRound();
-        RecordExclusionReason=RecordEligible?"":CursorDashSession.IsPractice?"훈련·가이드 모드":"개발자 모드";
+        RecordExclusionReason=RecordEligible?"":CursorDashSession.IsPractice?"훈련 / 가이드 모드":"개발자 모드";
         state=RoundState.Playing;GameManager.instance.CurrentSceneType=GameManager.SceneType.InGame;
         if(CursorDashSession.IsPractice){Practice=gameObject.AddComponent<CursorDashPractice>();Practice.Initialize(this);}else GetComponent<PatternReader>()?.StartRound();
         stick?.ResetInput();PlayerCharacterController.instance?.MoveStop();ApplyTimeScale();

@@ -23,7 +23,7 @@ public static class CursorDashPointsRecord
         try{
             PlayerPrefs.SetString(Key(map),points.ToString(CultureInfo.InvariantCulture));PlayerPrefs.Save();
             if(Read(map)!=points)throw new System.IO.IOException("저장 직후 읽은 최고점이 일치하지 않습니다.");
-            LastSaveStatus="최고점 저장·즉시 읽기 확인: "+points.ToString(CultureInfo.InvariantCulture);
+            LastSaveStatus="최고점 저장 / 즉시 읽기 확인: "+points.ToString(CultureInfo.InvariantCulture);
         }
         catch(System.Exception e){LastError="최고 점수 저장 실패: "+e.Message;LastSaveStatus=LastError;Debug.LogWarning(LastError);}
     }

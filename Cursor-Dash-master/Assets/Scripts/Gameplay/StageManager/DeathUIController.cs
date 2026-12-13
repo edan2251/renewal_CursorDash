@@ -40,13 +40,13 @@ public class DeathUIController : MonoBehaviour
     }
     public void SetSummary(int circles, int beams)
     {
-        if (summaryLabel != null) summaryLabel.text = $"원형 파괴 {circles}  ·  육각 차단 {beams}";
+        if (summaryLabel != null) summaryLabel.text = $"원형 파괴 {circles} / 육각 차단 {beams}";
     }
     public void SetRunSummary(int circles,int hexes,int blocks,float survival)
     {
         if(summaryLabel!=null){
             string map=GameManager.instance.MapInformation.mapName;
-            summaryLabel.text=$"최고 점수 {CursorDashPointsRecord.Read(map)}점\n생존 {survival:F2}초  ·  처치 {circles+hexes}  ·  방어 {blocks}";
+            summaryLabel.text=$"최고 점수 {CursorDashPointsRecord.Read(map)}점\n생존 {survival:F2}초 / 처치 {circles+hexes} / 방어 {blocks}";
             var stage=StageManager.instance;
             if(stage!=null&&!stage.RecordEligible)summaryLabel.text+="\n기록 제외: "+stage.RecordExclusionReason;
             else if(!string.IsNullOrEmpty(CursorDashPointsRecord.LastError))summaryLabel.text+="\n"+CursorDashPointsRecord.LastError;

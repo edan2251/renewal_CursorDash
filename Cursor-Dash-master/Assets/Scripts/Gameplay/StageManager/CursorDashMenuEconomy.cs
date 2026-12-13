@@ -32,6 +32,8 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
     // The award counts up: from zero when the result appears, and from where it is when an ad doubles it.
     private long awardFrom, awardTo, awardValue;
     private float awardRollAge, awardRollSeconds, awardPulse = 1f;
+    private float confirmAge;
+    private const float ConfirmIconY = 86.5f, ConfirmBobHeight = 6f, ConfirmBobLean = 3f, ConfirmBobSeconds = 1.6f;
     private const float AwardDelay = .25f, RewardSlideSeconds = .32f, RewardBlinkAt = .75f;
     private string failedUnlock, viewedAccount;
     private float unlockMessageUntil;
@@ -45,8 +47,8 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
     private Vector2 awardRow;
 
     public bool ShopOpen => dimmer != null && dimmer.gameObject.activeSelf;
-    public bool AllowsStart => !ShopOpen && Time.unscaledTime >= suppressThrough && Owned(Current.Id);
-    public bool ShowsStartPrompt => Owned(Current.Id);
+    public bool AllowsStart => gate == Gate.Closed && !ShopOpen && Time.unscaledTime >= suppressThrough && Owned(Current.Id);
+    public bool ShowsStartPrompt => Owned(Current.Id) && !Breaking;
     private DashCursor Current => DashCursor.All[selected];
     private bool Online => account != null && account.SignedIn;
     private bool Ready => account != null && account.ShopReady;
@@ -67,7 +69,13 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
             }
         Build();
         var settingsView = StageManager.instance != null ? StageManager.instance.SettingsView : null;
-        if (settingsView != null) { settingsView.LobbyOpensPanels = true; settingsView.ApplyLobbyTheme(); }
+        if (settingsView != null)
+        {
+            settingsView.LobbyOpensPanels = true; settingsView.ApplyLobbyTheme();
+            // Ranking and settings rise over the lobby (like the shop sheet), under the bottom bar.
+            var sheetCanvas = settingsView.GetComponentInParent<Canvas>();
+            if (sheetCanvas != null) sheetCanvas.rootCanvas.sortingOrder = menu.Canvas.sortingOrder + 170;
+        }
         DummyIAP.ShowConfirmation = ShowConfirmation;
         if (account != null) account.WalletChanged += OnWalletChange;
         UpdateLayout();
@@ -133,7 +141,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         else if (!userBrowsed && Ready && account.ShopEquipped != Current.Id) SelectInitial();
         if (pendingId != null && account.LastWalletEvent != null)
         {
-            if (account.LastWalletEvent == "ok:" + pendingId) { SetNotice(PurchaseState.Success); pendingId = pendingProduct = null; }
+            if (account.LastWalletEvent == "ok:" + pendingId) { CollectPurchase(pendingProduct); if (pendingProduct == DummyIAP.NoAdsId) PlayNoAds(); SetNotice(PurchaseState.Success); pendingId = pendingProduct = null; }
             else if (account.LastWalletEvent == "failed:" + pendingId) { SetNotice(PurchaseState.Failed); pendingId = pendingProduct = null; }
         }
     }
@@ -146,7 +154,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         showcaseOut.sprite = showcase.sprite; showcaseOut.color = showcase.color;
         outFrom = dragX; dragX = 0f; browseDir = next > selected ? 1 : -1; browseAge = 0f;
         selected = next;
-        userBrowsed = true; failedUnlock = null; SuppressTap();
+        userBrowsed = true; failedUnlock = null; breakAt = -1f; SuppressTap();
         if (Owned(Current.Id) && Ready) account.EquipShopCursor(Current.Id);
         ApplyPreview(); dirty = true;
     }
@@ -158,7 +166,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         var cursor = Current;
         account.UnlockShopCursor(cursor, ok => {
             if (this == null) return;
-            if (ok && Current == cursor) account.EquipShopCursor(cursor.Id);
+            if (ok && Current == cursor) { account.EquipShopCursor(cursor.Id); StartBreak(); }
             if (!ok && Current == cursor) { failedUnlock = cursor.Id; unlockMessageUntil = Time.unscaledTime + 2.5f; }
             SuppressTap(); dirty = true;
         });
@@ -222,9 +230,18 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         // The sheet rests on the bottom bar.
         sheet.anchoredPosition = new Vector2(0, barHeight - (1f - eased) * (SheetHeight + barHeight));
         bool asking = confirming != null;
-        if (confirmLayer.gameObject.activeSelf != asking && asking) { confirmLayer.gameObject.SetActive(true); confirmFade.alpha = 0; }
+        if (confirmLayer.gameObject.activeSelf != asking && asking) { confirmLayer.gameObject.SetActive(true); confirmFade.alpha = 0; confirmAge = 0f; }
         if (confirmLayer.gameObject.activeSelf)
         {
+            // The item bobs gently above its amount, like the lobby cursor: inviting, while the numbers stay still to read.
+            confirmAge += Time.unscaledDeltaTime;
+            float calm = 1f - Mathf.Clamp01(CursorDashTuning.Number("user.vfxReduction", 0));
+            float phase = confirmAge * Mathf.PI * 2f / ConfirmBobSeconds;
+            float rise = (1f - Kit.EaseOut(confirmAge / .3f)) * -14f;
+            var bob = new Vector2(0, ConfirmIconY + rise + ConfirmBobHeight * Mathf.Sin(phase) * calm);
+            float lean = ConfirmBobLean * Mathf.Sin(phase - .9f) * calm;
+            confirmCurrency.rectTransform.anchoredPosition = confirmBlock.anchoredPosition = bob;
+            confirmCurrency.rectTransform.localEulerAngles = confirmBlock.localEulerAngles = new Vector3(0, 0, lean);
             confirmFade.alpha = Mathf.MoveTowards(confirmFade.alpha, asking ? 1f : 0f, Time.unscaledDeltaTime / .14f);
             confirmFade.interactable = confirmFade.blocksRaycasts = asking;
             if (!asking && confirmFade.alpha <= 0f) confirmLayer.gameObject.SetActive(false);
@@ -242,6 +259,8 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
             if (this == null || account.ShopOwner != owner) return;
             checkingOut = false;
             if (outcome.state == PurchaseState.Pending) { pendingId = outcome.transactionId; pendingProduct = id; }
+            if (outcome.state == PurchaseState.Success) { CollectPurchase(id); if (id == DummyIAP.NoAdsId) PlayNoAds(); }
+            else if (id == DummyIAP.NoAdsId) ReleaseNoAds();
             SetNotice(outcome.state);
         });
     }
@@ -259,6 +278,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         message = T("처리 중…", "Processing…", "処理中…", "处理中…");
         var callback = purchaseCallback; purchaseCallback = null;
         checkingOut = accepted && modeAtCheckout == account.ShopOwner;
+        if (checkingOut && id == DummyIAP.NoAdsId) HoldNoAds();
         DummyIAP.CompletePurchase(id, testMode, checkingOut, callback);
         SuppressTap();
     }
@@ -268,7 +288,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         {
             case PurchaseState.Success: message = T("구매 완료", "Purchased", "購入完了", "购买成功"); break;
             case PurchaseState.Cancelled: message = T("결제를 취소했습니다", "Purchase cancelled", "購入をキャンセルしました", "已取消购买"); break;
-            case PurchaseState.Failed: message = T("결제 실패 · 다시 시도", "Payment failed · try again", "決済失敗 · 再試行", "支付失败 · 重试"); break;
+            case PurchaseState.Failed: message = T("결제 실패 / 다시 시도", "Payment failed / try again", "決済失敗 / 再試行", "支付失败 / 重试"); break;
             case PurchaseState.Pending: message = T("승인 대기 중", "Awaiting approval", "承認待ち", "等待批准"); break;
             case PurchaseState.AlreadyOwned: message = T("이미 구매한 상품", "Already purchased", "購入済み", "已购买"); break;
         }
@@ -281,6 +301,8 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         UpdateLayout();
         AnimateSheet();
         PresentLobby(main);
+        PresentLogin();
+        PresentUnlock();
         if (ShopOpen && Input.GetKeyDown(KeyCode.Escape)) { if (confirming != null) Confirm(false); else CloseSheet(); }
         if (knownLanguage != CursorDashTuning.MenuLanguage)
         {
@@ -290,6 +312,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         if (failedUnlock != null && Time.unscaledTime >= unlockMessageUntil) { failedUnlock = null; dirty = true; }
         if (dirty) Refresh();
         PresentCollect(Time.unscaledDeltaTime);
+        PresentNoAds();
         PresentBalance(Time.unscaledDeltaTime);
         PresentTabs();
         PresentAward(final, stage);
@@ -299,7 +322,8 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
     {
         bool blocked = CursorDashSettingsUI.BlocksInput;
         bool leaving = flow.IsStarting && !flow.QuickStart;
-        var next = main && !blocked ? LobbyState.Shown : leaving && lobby != LobbyState.Hidden ? LobbyState.Leaving : LobbyState.Hidden;
+        // Ranking and settings rise over the lobby like the shop does: the lobby stays put underneath, only its taps pause.
+        var next = main ? LobbyState.Shown : leaving && lobby != LobbyState.Hidden ? LobbyState.Leaving : LobbyState.Hidden;
         if (next != lobby)
         {
             if (next == LobbyState.Shown && lobby == LobbyState.Hidden)
@@ -317,7 +341,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         if (lobby == LobbyState.Hidden) return;
         float dt = Time.unscaledDeltaTime;
         // Taps reach the lobby only once it is the menu (during the glide from the result it is still fading in).
-        bool interactive = lobby == LobbyState.Shown && flow.IsMenu;
+        bool interactive = lobby == LobbyState.Shown && flow.IsMenu && !blocked;
         if (selectorFade.interactable != interactive) selectorFade.interactable = selectorFade.blocksRaycasts = interactive;
         if (lobby == LobbyState.Leaving)
         {
@@ -345,11 +369,12 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         float follow = 1f - Mathf.Clamp01(Mathf.Abs(dragX) / 320f);
         showcaseOffset = showcaseDrift + new Vector2(dragX + browseDir * BrowseSlide * (1f - arrive), 0);
         showcase.rectTransform.anchoredPosition = showcaseCenter + showcaseOffset;
-        showcase.rectTransform.localScale = Vector3.one * grow * Mathf.Lerp(.86f, 1f, arrive);
+        showcase.rectTransform.localScale = Vector3.one * grow * Mathf.Lerp(.86f, 1f, arrive) * BreakPop;
         showcase.rectTransform.localEulerAngles = new Vector3(0, 0, lean);
         var tint = PlayerCharacterController.instance != null && PlayerCharacterController.instance.CursorVisual != null ?
             PlayerCharacterController.instance.CursorVisual.color : Color.white;
-        tint.a = (Owned(Current.Id) ? 1f : .3f) * Mathf.Clamp01(showcaseAge * 1.6f) * arrive * follow;
+        showcaseVisibility = Mathf.Clamp01(showcaseAge * 1.6f) * arrive * follow;
+        tint.a = OwnedShade(Owned(Current.Id)) * showcaseVisibility;
         showcase.color = tint;
 
         bool outgoing = leave < 1f;
@@ -364,13 +389,12 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
 
     // ---- Swipe ----
 
-    /// <summary>The band around the cursor and its stats only browses: a press there starts a swipe, never a round.</summary>
+    /// <summary>Everything above the start area (BEST, cursor, stats) only browses: a press there starts a swipe, never a round.</summary>
     public bool ClaimsPress(Vector2 screen)
     {
-        if (lobby != LobbyState.Shown || ShopOpen || CursorDashSettingsUI.BlocksInput) return false;
+        if (lobby != LobbyState.Shown || ShopOpen || CursorDashSettingsUI.BlocksInput || gate != Gate.Closed) return false;
         Vector2 local = Kit.Local(design, screen, menu.Canvas) - design.rect.center;
-        float above = local.y - showcaseCenter.y;
-        if (above > SwipeTop || above < SwipeBottom) return false;
+        if (local.y < startTop) return false;
         swiping = true; swipeStart = local.x; swipeVelocity = 0f;
         return true;
     }
@@ -469,8 +493,8 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         if (displayedCurrency != shown || previousResultState != state)
         {
             displayedCurrency = shown; previousResultState = state;
-            string status = state == 2 ? T(" · 저장 실패", " · save failed", " · 保存失敗", " · 保存失败") :
-                state == 1 ? T(" · 정산 중", " · syncing", " · 同期中", " · 同步中") : "";
+            string status = state == 2 ? T(" / 저장 실패", " / save failed", " / 保存失敗", " / 保存失败") :
+                state == 1 ? T(" / 정산 중", " / syncing", " / 同期中", " / 同步中") : "";
             resultAmount.text = "+" + N(shown) + status;
         }
 
@@ -523,15 +547,15 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         bool affordable = Ready && account.ShopCoins >= Current.Price;
         priceButton.gameObject.SetActive(!owned);
         priceButton.interactable = !unlocking;
-        priceFill.enabled = affordable; priceLine.enabled = !affordable;
-        Color ink = affordable ? Kit.Dark : Kit.Ink;
-        priceLabel.color = ink; priceIcon.color = new Color(ink.r, ink.g, ink.b, affordable ? .88f : 1f);
+        priceFill.enabled = priceLine.enabled = false;
+        Color ink = affordable ? Kit.Ink : Kit.Dim;
+        priceLabel.color = ink; priceIcon.color = ink;
         priceLabel.text = unlocking ? "…" : N(Current.Price);
         float priceWidth = Mathf.Ceil(priceLabel.GetPreferredValues(priceLabel.text).x) + 2f;
         priceLabel.rectTransform.sizeDelta = new Vector2(priceWidth, 30);
         priceLabel.rectTransform.anchoredPosition = new Vector2(32f + priceWidth * .5f, 0);
         priceGroup.sizeDelta = new Vector2(32f + priceWidth, 32);
-        unlockNote.text = failedUnlock == Current.Id ? T("해금 실패 · 다시 시도", "Unlock failed · retry", "解放失敗 · 再試行", "解锁失败 · 重试") : "";
+        unlockNote.text = failedUnlock == Current.Id ? T("해금 실패 / 다시 시도", "Unlock failed / retry", "解放失敗 / 再試行", "解锁失败 / 重试") : "";
         menu.Prompt.text = T("탭하여 시작", "Tap to start", "タップしてスタート", "点击开始");
         SetTabText();
         if (!ShopOpen) return;
@@ -564,11 +588,13 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         {
             var product = DummyIAP.GetProduct(confirming);
             bool bundle = product != null && product.coins > 0;
-            confirmCurrency.enabled = bundle; confirmBlock.enabled = !bundle;
+            confirmCurrency.enabled = bundle; confirmBlock.gameObject.SetActive(!bundle);
             confirmAmount.text = bundle ? "+" + N(product.coins) : T("광고 제거", "Remove ads", "広告を削除", "移除广告");
-            yesText.text = (product?.price ?? "") + T(" 결제", " · Pay", " で購入", " 支付");
+            string price = product?.price ?? "";
+            yesText.text = CursorDashTuning.MenuLanguage == "en" ? "Pay " + price : price + T(" 결제", "", " で購入", " 支付");
             cancelText.text = T("취소", "Cancel", "キャンセル", "取消");
-            confirmNotice.text = T("테스트 결제 · 실제 청구 없음", "Test purchase · no charge", "テスト決済 · 請求なし", "模拟支付 · 不会扣款");
+            // The mock-payment note is for the editor and development builds only.
+            confirmNotice.text = CanTestHere ? T("테스트 결제 / 실제 청구 없음", "Test purchase / no charge", "テスト決済 / 請求なし", "模拟支付 / 不会扣款") : "";
         }
 
         bool showMode = CanTestHere && (!checkingOut || account.WalletRetrying);
@@ -588,7 +614,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         else if (account.WalletRetrying) notice.text = T("지갑 연결 재시도 중…", "Reconnecting to wallet…", "ウォレットに再接続中…", "钱包正在重新连接…");
         else if (!Ready) notice.text = T("잔액을 불러오는 중…", "Loading balance…", "残高を読み込み中…", "正在读取余额…");
         else notice.text = message ?? (pendingProduct != null ? T("승인 대기 중", "Awaiting approval", "承認待ち", "等待批准") :
-            T("테스트 결제 · 실제 청구 없음", "Test purchase · no charge", "テスト決済 · 請求なし", "模拟支付 · 不会扣款"));
+            CanTestHere ? T("테스트 결제 / 실제 청구 없음", "Test purchase / no charge", "テスト決済 / 請求なし", "模拟支付 / 不会扣款") : "");
     }
 
     private void OnDestroy()
@@ -596,6 +622,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         if (DummyIAP.ShowConfirmation == ShowConfirmation) DummyIAP.ShowConfirmation = null;
         if (confirming != null) purchaseCallback?.Invoke(new PurchaseResult { productId = confirming, state = PurchaseState.Cancelled });
         if (account != null) account.WalletChanged -= OnWalletChange;
+        DisposeLogin();
         fonts.Dispose();
     }
 }

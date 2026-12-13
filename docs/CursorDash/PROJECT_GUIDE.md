@@ -13,10 +13,10 @@
 
 ## 2. 실행 흐름
 
-1. `Assets/Scenes/Login.unity` — 게스트 / Google / 오프라인 선택(`CursorDashLoginView`).
-2. `Assets/Scenes/Cyberpunk.unity` — 메인·시작·플레이·결과·불꽃 모드가 모두 이 씬에서 동작한다.
+1. `Assets/Scenes/Cyberpunk.unity` — 빌드 씬은 이것 하나다. 로그인·메인·시작·플레이·결과·불꽃 모드가 모두 이 씬에서 동작한다.
+2. 로그인은 로비의 한 상태다(`CursorDashMenuEconomy.Login.cs`). 앱 실행 후 첫 로비에서 한 번 묻고, 설정의 로그아웃은 씬을 바꾸지 않고 같은 화면을 다시 연다. 로비 장식(지갑·화살표·성능·시작 문구·하단 막대)은 `Lobby chrome` 묶음 하나로 사라지고 나타난다. 글리치는 `CursorDashGlitch`(TMP 글자 메쉬를 가로 띠로 잘라 밀기, UI는 `CursorDashGlitchGraphic`, 월드 BEST는 `CursorDashGlitchMesh`, 로그인 중 BEST는 `BestHeld`로 숨김).
 
-빌드 씬은 위 두 개뿐이다.
+`Login.unity`는 없앴다(로그인이 로비 안으로 들어옴).
 
 ## 3. 코드 구조 (`Assets/Scripts`)
 
@@ -29,6 +29,9 @@
 | 연출 | `CursorDashCircuits`, `CircuitPathGraph`, `LocalImpactDistortion`, `CursorForeground`, `NexusEnergy` 등 |
 | 조정값 | `CursorDashTuning`(허용 목록 파라미터), `Resources/CursorDash/VisualPrototype.asset`, `MultiplierDifficulty.asset` |
 | UI | `CursorDashMenuEconomy*`(메인·하단 랭킹/상점/설정 막대(`.Tabs`)·상점·구매 확인·결과 보상 줄·결과→잔액 재화 날림과 잔액 롤(`.Collect`), 코드로 생성), `CursorDashUiKit`(390×693 기준 프레임·공통 색·사각 버튼·선 아이콘), `CursorDashSettingsUI`·`CursorDashSettingsView*`(랭킹·설정 시트·Pause, `.Theme`이 실행 중 메인과 같은 모양으로 바꾸고 랭킹 내 줄(순위 칸)·언어 펼침 목록을 만듦. 프리팹의 2탭 막대는 메인에서 숨기고 그 자리에 메인의 3탭 막대가 놓임), `CursorDashTypography`(글꼴) |
+| 아이콘 | `CursorDashLineIcon`은 `Resources/CursorDash/Icons/<Glyph>.png`(Lucide 1.91.0 ISC, Google G 공식, 튜토리얼 손은 Phosphor 2.1.1 MIT)가 있으면 그 그림을 그리고 없으면 선으로 그린다. 출처·라이선스는 `Icons/ThirdPartyNotices.txt`. 설정의 `MenuIcons`(트로피·설정·되돌리기·지구본·⌄)도 같은 Lucide 그림. 새 아이콘은 SVG를 256px 흰색 PNG로 렌더해 같은 이름으로 넣는다(스프라이트, 밉맵, 무압축). |
+| 로비 부품 | `CursorDashMenuEconomy`(+`.Layout` `.Tabs` `.Collect` 재화 비행 `.Login` 로그인 상태 `.Unlock` 자물쇠·깨짐 `.NoAds` 광고 제거 보상 화면), `CursorDashLanguageList`(로그인·설정 공용 언어 목록). 설정 시트 캔버스는 실행 중 로비 위(메뉴+170)로 올린다. |
+| 튜토리얼 | `CursorDashPractice`(+`.Guide`: 이동·원형·육각 단계와 판정), `CursorDashGhostDemonstration`(회색 고스트, 현재 행동 `Current`), `CursorDashTutorialOverlay`(왼쪽 위 단계 표시·손 안내·고스트 설명·진행 점, 코드로 생성), `CursorDashGuideFlow`(진행·마무리 시계) |
 | 계정·결제 | `Services/CursorDashGuestSession*`(Firebase REST: 게스트·Google·랭킹·진행·지갑), `DummyIAP`, `CursorDashDeviceShop` |
 | 광고 | `Scripts/Ads/CursorDashRoundAds`(asmdef `CursorDash.Ads`), `DummyAds`, `DummyAdView` |
 | 공통 | `Services/GameManager`(GameManager·SoundManager), `Services/System/ExtensionMethods` |

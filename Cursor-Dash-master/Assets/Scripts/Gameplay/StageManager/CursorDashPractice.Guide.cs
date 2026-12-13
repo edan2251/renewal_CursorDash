@@ -18,6 +18,11 @@ public sealed partial class CursorDashPractice
     private readonly Dictionary<Node,ulong> targets=new Dictionary<Node,ulong>();private readonly List<Node> expired=new List<Node>();
     private readonly float[] footprints=new float[2];private System.Random practiceRandom,demoRandom;
     private CursorDashGhostDemonstration ghost;
+    // Chapters: move (hand loop until the cursor has travelled enough), circles, hexes, then "Ready" into the real round.
+    public CursorDashTutorialOverlay.Chapter Chapter {get;private set;}
+    public float MoveProgress=>Mathf.Clamp01(moved/MoveGoal);
+    private CursorDashTutorialOverlay overlay;private float moved,chapterAge;private Vector2 lastPlayer;
+    private float MoveGoal{get{var camera=Camera.main;return camera!=null&&camera.orthographic?camera.orthographicSize*1.6f:8f;}}
     private float guideClock,nextSpawn;private int nextPracticeKind;private bool guideInitialized,resetStarted,dataReset,restoredRing,guideCancelled;
     private float ResetSeconds=>stage?.Fever?.Visuals==null?2.2f:Mathf.Max(1f,stage.Fever.Visuals.tutorialResetSeconds);
     private float PracticeGap=>stage?.Fever?.Visuals==null?1.2f:Mathf.Max(.3f,stage.Fever.Visuals.tutorialPracticeSupplySeconds);
@@ -34,15 +39,23 @@ public sealed partial class CursorDashPractice
         practiceRandom=new System.Random(unchecked(System.Environment.TickCount^GetInstanceID()));demoRandom=new System.Random(practiceRandom.Next());
         footprints[0]=(stage.NodeCreator.PracticeTemplate(0) as NormalNode)?.TutorialFootprint??.45f;
         footprints[1]=(stage.NodeCreator.PracticeTemplate(1) as ArrowNode)?.TutorialFootprint??.45f;
-        nextSpawn=PracticeGap;nextPracticeKind=Flow.CircleWins>Flow.HexWins?1:0;ghost=new CursorDashGhostDemonstration(stage,this);
-        stage.Fever.GuideView?.ShowHint(GuideInstruction,true);
+        nextSpawn=PracticeGap;nextPracticeKind=Flow.CircleWins>Flow.HexWins?1:0;
+        Chapter=Flow.CircleWins>=2?(Flow.HexWins>=2?CursorDashTutorialOverlay.Chapter.Ready:CursorDashTutorialOverlay.Chapter.Hex):
+            Flow.CircleWins==0&&Flow.HexWins==0?CursorDashTutorialOverlay.Chapter.Move:CursorDashTutorialOverlay.Chapter.Circle;
+        lastPlayer=movementOrigin;
+        if(Chapter==CursorDashTutorialOverlay.Chapter.Circle||Chapter==CursorDashTutorialOverlay.Chapter.Hex)ShowGhost();
+        overlay=new CursorDashTutorialOverlay(stage.Fever.GuideView?.Root);
+        stage.Fever.GuideView?.ShowHint("",false);
     }
     private void UpdateGuide()
     {
         if(!guideInitialized||stage==null||guideCancelled)return;
         if(Completing){AdvanceGuideFinish();return;}
         if(Flow.Current==CursorDashGuideFlow.Phase.Reset||Flow.Current==CursorDashGuideFlow.Phase.Done){AdvanceGuideReset();return;}
-        if(!stage.IsPlaying||Time.deltaTime<=0)return;guideClock+=Time.deltaTime;
+        if(!stage.IsPlaying||Time.deltaTime<=0)return;guideClock+=Time.deltaTime;chapterAge+=Time.deltaTime;
+        if(Chapter==CursorDashTutorialOverlay.Chapter.Move){AdvanceMove();return;}
+        if(Chapter==CursorDashTutorialOverlay.Chapter.Circle&&Flow.CircleWins>=2)Begin(CursorDashTutorialOverlay.Chapter.Hex);
+        if(ghost!=null&&ghost.Opacity<1&&!Completing)ghost.Opacity=Mathf.Clamp01(chapterAge/.6f);
         expired.Clear();
         foreach(var pair in targets){
             var node=pair.Key;var hex=node as ArrowNode;
@@ -55,10 +68,35 @@ public sealed partial class CursorDashPractice
         ghost?.Tick(Time.deltaTime);
         if(CursorDashGuideRules.SupplyDue(guideClock,nextSpawn,targets.Count,1)){
             nextSpawn=guideClock+.3f; // No safe position: wait instead of evicting another target.
-            int kind=CursorDashGuideRules.NextKind(nextPracticeKind,Flow.CircleWins,Flow.HexWins);SpawnGuide(kind);
+            int kind=Chapter==CursorDashTutorialOverlay.Chapter.Circle?0:1;SpawnGuide(kind);
         }
     }
-    private void LateUpdate(){if(Guided&&stage!=null)stage.Fever.GuideView?.ShowHint(GuideInstruction,!guideCancelled&&stage.IsPlaying);}
+    private void LateUpdate()
+    {
+        if(!Guided||stage==null||overlay==null)return;
+        if(Completing&&Chapter!=CursorDashTutorialOverlay.Chapter.Ready)Chapter=CursorDashTutorialOverlay.Chapter.Ready;
+        bool pressed=Input.touchCount>0||Input.GetMouseButton(0);
+        float fade=guideCancelled?0:Resetting?1-(float)CursorDashGuideFlow.Smooth((ResetProgress-.7f)/.3f):1;
+        overlay.Present(Chapter,MoveProgress,Flow.CircleWins,Flow.HexWins,pressed,stage.IsPlaying&&!stage.IsUserPaused,ghost,fade,Time.unscaledDeltaTime);
+    }
+    private void AdvanceMove()
+    {
+        var player=PlayerCharacterController.instance;if(player==null)return;
+        Vector2 now=player.transform.position;moved+=Mathf.Min(Vector2.Distance(now,lastPlayer),.5f);lastPlayer=now;
+        if(moved>=MoveGoal)Begin(CursorDashTutorialOverlay.Chapter.Circle);
+    }
+    private void Begin(CursorDashTutorialOverlay.Chapter chapter)
+    {
+        Chapter=chapter;chapterAge=0;nextSpawn=guideClock+PracticeGap;
+        if(chapter==CursorDashTutorialOverlay.Chapter.Circle||chapter==CursorDashTutorialOverlay.Chapter.Hex)ShowGhost();
+    }
+    // The gray ghost appears with the circle chapter and demonstrates only the current chapter's node.
+    private void ShowGhost()
+    {
+        int kind=Chapter==CursorDashTutorialOverlay.Chapter.Hex?1:0;
+        if(ghost==null){ghost=new CursorDashGhostDemonstration(stage,this);ghost.Opacity=0;}
+        ghost.Demonstrate(kind);
+    }
     public bool CanAccept(Node source,int kind)=>!Guided||!guideCancelled&&Flow.Current==CursorDashGuideFlow.Phase.Practicing&&source!=null&&source.Demonstration==null&&targets.TryGetValue(source,out var execution)&&source.ExecutionId==execution&&kind==(source is ArrowNode?1:0);
     public void Confirm(Node source,int kind)
     {
@@ -124,7 +162,7 @@ public sealed partial class CursorDashPractice
         if(Resetting)AdvanceGuideReset();
     }
     public double CircuitFront(double length)=>length*CursorDashGuideFlow.ResetCircuit(ResetProgress);
-    public void Cancel(){guideCancelled=true;Flow?.Cancel();ghost?.Clear();targets.Clear();LastSpawned=null;WaitingForAction=false;stage?.Fever?.GuideView?.ShowHint("",false);}
+    public void Cancel(){guideCancelled=true;Flow?.Cancel();ghost?.Clear();targets.Clear();LastSpawned=null;WaitingForAction=false;stage?.Fever?.GuideView?.ShowHint("",false);overlay?.Dispose();overlay=null;}
     private void OnDisable(){if(guideInitialized)Cancel();}
-    private void OnDestroy(){ghost?.Dispose();}
+    private void OnDestroy(){ghost?.Dispose();overlay?.Dispose();overlay=null;}
 }
