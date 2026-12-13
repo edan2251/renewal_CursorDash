@@ -66,5 +66,5 @@
   - 13강 결제판: https://lecture13-iap-cursordash.edan2251.workers.dev/
 
 ## 7. 현재 상태와 다음 작업
-- 2026-12-14: 로그인 로비 통합·상점·튜토리얼·연출 정리(`f54f2e0`). 빌드 `cursordash-20261214-0004-f54f2e0`(Brotli + Fallback, 986초, 오류 0·경고 14, 출력 17MB)를 GitHub Pages 루트·`/web/`와 Cloudflare 운영 Worker에 올렸다. 배포에는 `Build`·`TemplateData`·`StreamingAssets`(로그인용 Firebase 웹 설정·Google 창)·`index.html`·`version.json`이 모두 들어가야 한다.
+- 2026-12-14: 로그인 로비 통합·상점·튜토리얼·연출 정리(`f54f2e0`). 빌드 `cursordash-20261214-0004-f54f2e0`(Brotli + Fallback, 986초, 오류 0·경고 14, 출력 17MB)를 GitHub Pages 루트·`/web/`와 Cloudflare 운영 Worker에 올렸고, Firebase 규칙(새 커서 묶음 2,600·6,800·14,400)도 배포했다. 배포에는 `Build`·`TemplateData`·`StreamingAssets`(로그인용 Firebase 웹 설정·Google 창)·`index.html`·`version.json`이 모두 들어가야 한다.
 - 다음: 실기기 터치(스와이프·누른 손가락 이어받기) 검수.
