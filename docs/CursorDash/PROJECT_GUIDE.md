@@ -5,7 +5,8 @@
 | 경로 | 내용 |
 |---|---|
 | `Cursor-Dash-master/` | Unity 프로젝트(6000.3.23f1, WebGL). Unity Hub에는 이 폴더를 등록한다. |
-| `firebase/` | Realtime Database 규칙(`database.rules.json`)과 `firebase.json`. 로그인·랭킹·지갑·결제가 이 규칙에 의존한다. 결제 상품을 바꾸면 규칙도 같이 바꾸고 배포해야 한다(`ServerRulesAcceptEveryBundle` 테스트가 대조). |
+| `firebase/` | Realtime Database 규칙(`database.rules.json`)과 `firebase.json`. 로그인·랭킹·지갑·결제·데이터 추적(`events`, 추가만 가능)이 이 규칙에 의존한다. 결제 상품을 바꾸면 규칙도 같이 바꾸고 배포해야 한다(`ServerRulesAcceptEveryBundle` 테스트가 대조). |
+| `analytics/` | 지표 페이지. `cursordash-metrics.html`(우리 게임 전용: 접속 종료·판 도중 이탈·광고 도중 종료 계산), 수업용 `지표 보기.html`, 예시 `sample_events.json`. 콘솔에서 `events`를 JSON으로 내보내 넣는다. |
 | `docs/CursorDash/` | `GAME_SPEC.md`(게임 규칙), 이 문서. |
 | `AGENTS.md`, `README.md` | 작업 규칙, 두 PC 인계 방법. |
 
@@ -33,13 +34,15 @@
 | 로비 부품 | `CursorDashMenuEconomy`(+`.Layout` `.Tabs` `.Collect` 재화 비행 `.Login` 로그인 상태 `.Unlock` 자물쇠·깨짐 `.NoAds` 광고 제거 보상 화면), `CursorDashLanguageList`(로그인·설정 공용 언어 목록). 설정 시트 캔버스는 실행 중 로비 위(메뉴+170)로 올린다. |
 | 튜토리얼 | `CursorDashPractice`(+`.Guide`: 이동·원형·육각 단계와 판정), `CursorDashGhostDemonstration`(회색 고스트, 현재 행동 `Current`), `CursorDashTutorialOverlay`(왼쪽 위 단계 표시·손 안내·고스트 설명·진행 점, 코드로 생성), `CursorDashGuideFlow`(진행·마무리 시계) |
 | 계정·결제 | `Services/CursorDashGuestSession*`(Firebase REST: 게스트·Google·랭킹·진행·지갑), `DummyIAP`, `CursorDashDeviceShop` |
-| 광고 | `Scripts/Ads/CursorDashRoundAds`(asmdef `CursorDash.Ads`), `DummyAds`, `DummyAdView` |
+| 광고 | `Scripts/Ads/CursorDashRoundAds`(asmdef `CursorDash.Ads`, 광고 표시·닫힘·보상 이벤트를 밖으로 알림), `DummyAds`, `DummyAdView` |
+| 데이터 추적 | `Assets/DummyAnalytics/`(수업 모듈, 고치지 않음), `Services/CursorDashAnalytics`(어디서 무엇을 기록할지, 모듈 오브젝트를 코드로 만듦). 초기화는 `CursorDashGuestSession.SetTokens`(로그인·토큰 갱신마다) |
 | 공통 | `Services/GameManager`(GameManager·SoundManager), `Services/System/ExtensionMethods` |
 
 ## 4. 웹 연동 파일 (삭제 금지)
 
 - `Assets/Plugins/WebGL/CursorDashGoogle.jslib` — Google 로그인 팝업.
 - `Assets/Plugins/WebGL/CursorDashBridge.jslib` — HTML 개발자 패널 연결.
+- `Assets/Plugins/WebGL/CursorDashAnalytics.jslib` — 탭이 가려지거나 닫힐 때 `session_end` 한 건 보내기.
 - `Assets/WebGLTemplates/CursorDash/` — 빌드 템플릿(`PROJECT:CursorDash`).
 - `Assets/StreamingAssets/cursordash-firebase.json`, `cursordash-google.html` — Firebase 설정과 Google 로그인 페이지.
 - `Assets/Resources/` 전체 — 코드가 이름으로 불러오는 셰이더·폰트·커서 스프라이트·프로필.

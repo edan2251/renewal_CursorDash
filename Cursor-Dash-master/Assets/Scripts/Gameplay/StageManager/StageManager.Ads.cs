@@ -50,6 +50,9 @@ public partial class StageManager
             BlockForAd, kind => {
                 if (SameRoundPlayer) CursorDashGuestSession.Instance?.RecordAd(kind);
             });
+        Ads.Shown += CursorDashAnalytics.AdShown;
+        Ads.Closed += CursorDashAnalytics.AdClosed;
+        Ads.Rewarded += CursorDashAnalytics.AdRewarded;
     }
 
     public void StartAfterInterstitial(Action start)

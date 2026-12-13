@@ -141,8 +141,8 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         else if (!userBrowsed && Ready && account.ShopEquipped != Current.Id) SelectInitial();
         if (pendingId != null && account.LastWalletEvent != null)
         {
-            if (account.LastWalletEvent == "ok:" + pendingId) { CollectPurchase(pendingProduct); if (pendingProduct == DummyIAP.NoAdsId) PlayNoAds(); SetNotice(PurchaseState.Success); pendingId = pendingProduct = null; }
-            else if (account.LastWalletEvent == "failed:" + pendingId) { SetNotice(PurchaseState.Failed); pendingId = pendingProduct = null; }
+            if (account.LastWalletEvent == "ok:" + pendingId) { CursorDashAnalytics.Purchase(pendingProduct, PurchaseState.Success); CollectPurchase(pendingProduct); if (pendingProduct == DummyIAP.NoAdsId) PlayNoAds(); SetNotice(PurchaseState.Success); pendingId = pendingProduct = null; }
+            else if (account.LastWalletEvent == "failed:" + pendingId) { CursorDashAnalytics.Purchase(pendingProduct, PurchaseState.Failed); SetNotice(PurchaseState.Failed); pendingId = pendingProduct = null; }
         }
     }
 
@@ -166,6 +166,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         var cursor = Current;
         account.UnlockShopCursor(cursor, ok => {
             if (this == null) return;
+            if (ok) CursorDashAnalytics.Spend(cursor.Price, "cursor_unlock");
             if (ok && Current == cursor) { account.EquipShopCursor(cursor.Id); StartBreak(); }
             if (!ok && Current == cursor) { failedUnlock = cursor.Id; unlockMessageUntil = Time.unscaledTime + 2.5f; }
             SuppressTap(); dirty = true;
@@ -258,6 +259,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         DummyIAP.Buy(id, outcome => {
             if (this == null || account.ShopOwner != owner) return;
             checkingOut = false;
+            CursorDashAnalytics.Purchase(id, outcome.state);
             if (outcome.state == PurchaseState.Pending) { pendingId = outcome.transactionId; pendingProduct = id; }
             if (outcome.state == PurchaseState.Success) { CollectPurchase(id); if (id == DummyIAP.NoAdsId) PlayNoAds(); }
             else if (id == DummyIAP.NoAdsId) ReleaseNoAds();

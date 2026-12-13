@@ -111,6 +111,15 @@
           }
         }
       }
+    },
+    "events": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$event": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()",
+          ".validate": "newData.hasChildren(['name', 'time']) && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('time').val() === now"
+        }
+      }
     }
   }
 }

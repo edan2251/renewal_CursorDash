@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CursorDash 지표</title>
+<style>
+  :root { --bg:#0c0816; --card:#16102a; --line:#2a2244; --ink:#f2f0f8; --dim:#a39cb8; --faint:#5d5675; --gold:#ffd24a; --bar:#8a6cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:30px 0 10px; padding-left:10px; border-left:3px solid var(--bar); }
+  p.note, .note { color:var(--dim); font-size:12.5px; margin:4px 0 0; }
+  .drop { margin-top:16px; border:1px dashed var(--line); border-radius:8px; padding:18px; text-align:center; background:var(--card); }
+  .drop.over { border-color:var(--bar); }
+  .controls { display:flex; flex-wrap:wrap; gap:14px; margin-top:12px; align-items:flex-end; }
+  .controls label { display:flex; flex-direction:column; gap:4px; color:var(--dim); font-size:12px; }
+  input, textarea { background:#0f0b1d; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font:inherit; }
+  textarea { width:340px; height:56px; resize:vertical; }
+  input[type=number] { width:90px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+  .stat .k { color:var(--dim); font-size:12px; }
+  .stat .v { font-size:22px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .stat .s { color:var(--faint); font-size:11.5px; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  th, td { padding:7px 10px; border-bottom:1px solid var(--line); text-align:left; font-variant-numeric:tabular-nums; }
+  th { color:var(--dim); font-weight:600; font-size:12px; background:#120d22; }
+  td.n { text-align:right; }
+  tr:last-child td { border-bottom:0; }
+  .funnel .row { display:grid; grid-template-columns:160px 1fr 150px; gap:10px; align-items:center; margin:6px 0; }
+  .funnel .track { background:#120d22; border-radius:4px; height:22px; overflow:hidden; }
+  .funnel .fill { background:var(--bar); height:100%; }
+  .funnel .fill.worst { background:var(--gold); }
+  .funnel .num { color:var(--dim); font-size:12.5px; font-variant-numeric:tabular-nums; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  @media (max-width:760px) { .two { grid-template-columns:1fr; } .funnel .row { grid-template-columns:110px 1fr 110px; } }
+  .hidden { display:none; }
+  .warn { color:var(--gold); }
+</style>
+</head>
+<body>
+<main>
+  <h1>CursorDash 지표</h1>
+  <p class="note">Firebase 콘솔 Realtime Database 데이터 탭에서 <code>events</code>를 JSON으로 내보낸 파일을 넣습니다. 파일은 어디에도 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
+
+  <div class="drop" id="drop">
+    <input type="file" id="file" accept=".json,application/json">
+    <p class="note">파일을 고르거나 이 칸에 끌어다 놓기</p>
+  </div>
+  <div class="controls">
+    <label>접속이 끝났다고 볼 무활동 시간(분)<input type="number" id="gap" value="30" min="1" max="1440"></label>
+    <label>제외할 uid(테스트 계정, 줄마다 하나)<textarea id="exclude" placeholder="개발 중 테스트한 계정의 uid"></textarea></label>
+  </div>
+  <p class="note" id="status"></p>
+
+  <div id="out" class="hidden">
+    <h2>요약</h2>
+    <div class="grid" id="summary"></div>
+
+    <h2>접속(세션)과 종료</h2>
+    <p class="note">같은 세션 번호라도 무활동 시간이 넘게 비면 거기서 끝난 접속으로 나눕니다. 끝은 페이지를 떠날 때 보낸 <code>session_end</code>가 있으면 그 시각, 없으면 마지막 기록 시각입니다. 마지막 기록 뒤 무활동 시간이 아직 지나지 않은 접속은 "진행 중"입니다.</p>
+    <div class="grid" id="sessions"></div>
+    <div class="two" style="margin-top:12px">
+      <table id="leftDuring"></table>
+      <table id="endKind"></table>
+    </div>
+
+    <h2>퍼널(사용자 수)</h2>
+    <p class="note">앞 단계를 모두 거친 뒤 그 이벤트가 한 번이라도 있는 사용자 수. 노란 막대가 앞 단계에서 가장 많이 줄어든 곳입니다.</p>
+    <div class="funnel" id="funnel"></div>
+
+    <h2>판</h2>
+    <div class="two">
+      <table id="rounds"></table>
+      <table id="modes"></table>
+    </div>
+
+    <h2>광고</h2>
+    <p class="note">광고 도중 종료: <code>ad_show</code> 뒤에 <code>ad_close</code> 없이 그 접속이 끝난 경우. 광고만 중간에 닫음: <code>ad_close</code>의 <code>completed=false</code>(게임은 계속함).</p>
+    <table id="ads"></table>
+
+    <h2>결제와 해금</h2>
+    <div class="two">
+      <table id="purchases"></table>
+      <table id="spend"></table>
+    </div>
+
+    <h2>로그인 방식</h2>
+    <table id="logins"></table>
+
+    <h2>일별</h2>
+    <p class="note">날짜는 이 컴퓨터의 시간대 기준.</p>
+    <table id="daily"></table>
+  </div>
+</main>
+<script>
+"use strict";
+// ---------- reading
+function rowsFrom(data) {
+  // Accepts the `events` export ({uid: {pushId: event}}) or a whole-database export that holds `events`.
+  if (data && typeof data === 'object' && data.events && typeof data.events === 'object') data = data.events;
+  var rows = [];
+  if (!data || typeof data !== 'object') return rows;
+  Object.keys(data).forEach(function (uid) {
+    var list = data[uid];
+    if (!list || typeof list !== 'object') return;
+    Object.keys(list).forEach(function (key) {
+      var e = list[key];
+      if (e && typeof e === 'object' && typeof e.name === 'string' && typeof e.time === 'number') {
+        var r = {}; for (var k in e) r[k] = e[k];
+        r.uid = uid; r.key = key; rows.push(r);
+      }
+    });
+  });
+  rows.sort(function (a, b) { return a.time - b.time || (a.key < b.key ? -1 : 1); });
+  return rows;
+}
+
+// ---------- computing
+function compute(rows, opts) {
+  var gapMs = Math.max(1, opts.gapMinutes || 30) * 60000;
+  var now = opts.now || Date.now();
+  var excluded = opts.exclude || {};
+  rows = rows.filter(function (r) { return !excluded[r.uid]; });
+  var users = uniq(rows.map(function (r) { return r.uid; }));
+  var by = function (name) { return rows.filter(function (r) { return r.name === name; }); };
+
+  // Visits: one session id, cut wherever the player was gone longer than the gap.
+  var bySession = {};
+  rows.forEach(function (r) { var id = r.uid + '|' + (r.session || '?'); (bySession[id] = bySession[id] || []).push(r); });
+  var visits = [];
+  Object.keys(bySession).forEach(function (id) {
+    var list = bySession[id], cur = null;
+    list.forEach(function (r) {
+      if (!cur || r.time - cur.last > gapMs) { cur = { uid: r.uid, rows: [], start: r.time, last: r.time }; visits.push(cur); }
+      cur.rows.push(r); cur.last = r.time;
+    });
+  });
+  visits.forEach(function (v) { describeVisit(v, now, gapMs); });
+  var ended = visits.filter(function (v) { return v.ended; });
+
+  // Rounds: each game_start is closed by the next game_over in the same visit; otherwise it was abandoned.
+  var rounds = { started: 0, death: 0, quit: 0, restart: 0, tutorial_done: 0, other: 0, abandoned: 0, open: 0, scores: [] };
+  visits.forEach(function (v) {
+    var open = false;
+    v.rows.forEach(function (r) {
+      if (r.name === 'game_start') { if (open) rounds.abandoned++; open = true; rounds.started++; }
+      else if (r.name === 'game_over') {
+        open = false;
+        var reason = r.reason || 'death';
+        if (rounds.hasOwnProperty(reason) && reason !== 'started') rounds[reason]++; else rounds.other++;
+        if (reason === 'death' && typeof r.score === 'number') rounds.scores.push(r.score);
+      }
+    });
+    if (open) { if (v.ended) rounds.abandoned++; else rounds.open++; }
+  });
+
+  // Ads by kind.
+  var ads = {};
+  ['interstitial', 'rewarded'].forEach(function (k) { ads[k] = { shown: 0, completed: 0, early: 0, quitDuring: 0, reward: 0 }; });
+  by('ad_show').forEach(function (r) { if (ads[r.kind]) ads[r.kind].shown++; });
+  by('ad_close').forEach(function (r) { if (ads[r.kind]) ads[r.kind][r.completed === false ? 'early' : 'completed']++; });
+  ads.rewarded.reward = by('ad_reward').length;
+  ended.forEach(function (v) { if (v.leftDuring === 'ad' && v.openAd && ads[v.openAd]) ads[v.openAd].quitDuring++; });
+
+  // Purchases and spending.
+  var pay = {};
+  by('purchase').forEach(function (r) {
+    var p = r.product || '(product 없음)', s = r.state || '(state 없음)';
+    pay[p] = pay[p] || {}; pay[p][s] = (pay[p][s] || 0) + 1;
+  });
+  var buyers = uniq(by('purchase').filter(function (r) { return r.state === 'Success'; }).map(function (r) { return r.uid; }));
+  var spend = {};
+  by('coin_spend').forEach(function (r) {
+    var w = r.where || '(where 없음)';
+    spend[w] = spend[w] || { n: 0, sum: 0, users: {} };
+    spend[w].n++; spend[w].sum += Number(r.amount) || 0; spend[w].users[r.uid] = 1;
+  });
+
+  // Logins: the latest method seen per user, and every login event.
+  var loginEvents = {}, loginUsers = {};
+  by('login').forEach(function (r) { var m = r.method || '(없음)'; loginEvents[m] = (loginEvents[m] || 0) + 1; loginUsers[r.uid] = m; });
+  var loginByUser = {}; Object.keys(loginUsers).forEach(function (u) { var m = loginUsers[u]; loginByUser[m] = (loginByUser[m] || 0) + 1; });
+
+  // Days (local time zone).
+  var daily = {}, userDays = {};
+  rows.forEach(function (r) {
+    var d = dayKey(r.time);
+    daily[d] = daily[d] || { users: {}, sessions: 0, starts: 0 };
+    daily[d].users[r.uid] = 1;
+    if (r.name === 'session_start') daily[d].sessions++;
+    if (r.name === 'game_start') daily[d].starts++;
+    (userDays[r.uid] = userDays[r.uid] || {})[d] = 1;
+  });
+  var returning = Object.keys(userDays).filter(function (u) { return Object.keys(userDays[u]).length >= 2; }).length;
+
+  // Funnel: a user counts at a step only after doing every step before it.
+  var steps = [
+    ['접속', function (r) { return r.name === 'session_start'; }],
+    ['게임 시작', function (r) { return r.name === 'game_start'; }],
+    ['게임 오버', function (r) { return r.name === 'game_over'; }],
+    ['광고 시청', function (r) { return r.name === 'ad_show'; }],
+    ['구매 성공', function (r) { return r.name === 'purchase' && r.state === 'Success'; }]
+  ];
+  var passed = null;
+  steps = steps.map(function (s) {
+    var did = {}; rows.filter(s[1]).forEach(function (r) { did[r.uid] = 1; });
+    passed = passed === null ? did : Object.keys(passed).reduce(function (o, u) { if (did[u]) o[u] = 1; return o; }, {});
+    return { label: s[0], users: Object.keys(passed).length };
+  });
+
+  var durations = ended.map(function (v) { return v.end - v.start; }).sort(function (a, b) { return a - b; });
+  var left = { ad: 0, round: 0, menu: 0 }, kinds = { beacon: 0, rule: 0 };
+  ended.forEach(function (v) { left[v.leftDuring] = (left[v.leftDuring] || 0) + 1; kinds[v.endKind]++; });
+
+  return {
+    rows: rows, users: users.length, events: rows.length, sessions: by('session_start').length, visits: visits.length,
+    ended: ended.length, open: visits.length - ended.length, durations: durations, left: left, endKinds: kinds,
+    starts: by('game_start').length, returning: returning, buyers: buyers.length, rounds: rounds, ads: ads,
+    pay: pay, spend: spend, loginEvents: loginEvents, loginByUser: loginByUser, daily: daily, steps: steps,
+    first: rows.length ? rows[0].time : 0, last: rows.length ? rows[rows.length - 1].time : 0
+  };
+}
+
+// Where a visit ended and what the player was doing then.
+function describeVisit(v, now, gapMs) {
+  var real = v.rows.filter(function (r) { return r.name !== 'session_end'; });
+  var tail = v.rows[v.rows.length - 1];
+  v.end = tail.time;
+  // A session_end in the middle of a visit was only a short leave (another tab, an app switch).
+  v.endKind = tail.name === 'session_end' ? 'beacon' : 'rule';
+  v.ended = v.endKind === 'beacon' || now - v.last > gapMs;
+  var round = false, ad = null;
+  real.forEach(function (r) {
+    if (r.name === 'game_start') round = true;
+    else if (r.name === 'game_over') round = false;
+    else if (r.name === 'ad_show') ad = r.kind || 'interstitial';
+    else if (r.name === 'ad_close') ad = null;
+  });
+  v.openAd = ad;
+  var said = tail.name === 'session_end' ? tail.during : null;
+  v.leftDuring = said === 'ad' || said === 'round' || said === 'menu' ? said : ad ? 'ad' : round ? 'round' : 'menu';
+  if (v.leftDuring === 'ad' && !v.openAd) v.openAd = 'rewarded';
+}
+
+function uniq(list) { var seen = {}, out = []; list.forEach(function (x) { if (!seen[x]) { seen[x] = 1; out.push(x); } }); return out; }
+function dayKey(t) { var d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function pct(a, b) { return b ? (100 * a / b).toFixed(1) + '%' : '-'; }
+function minutes(ms) { var s = Math.round(ms / 1000); return s < 60 ? s + '초' : Math.floor(s / 60) + '분 ' + (s % 60) + '초'; }
+function median(sorted) { if (!sorted.length) return 0; var m = sorted.length >> 1; return sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2; }
+
+// ---------- drawing
+function render(m) {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var stat = function (k, v, s) { return '<div class="stat"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div>' + (s ? '<div class="s">' + esc(s) + '</div>' : '') + '</div>'; };
+  var table = function (head, body) {
+    return '<tr>' + head.map(function (h, i) { return '<th' + (i ? ' style="text-align:right"' : '') + '>' + esc(h) + '</th>'; }).join('') + '</tr>' +
+      (body.length ? body : [[ '기록 없음' ].concat(head.slice(1).map(function () { return ''; }))]).map(function (row) {
+        return '<tr>' + row.map(function (c, i) { return '<td' + (i ? ' class="n"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
+      }).join('');
+  };
+
+  $('summary').innerHTML = [
+    stat('사용자', m.users), stat('세션', m.sessions, 'session_start 수'), stat('이벤트', m.events),
+    stat('게임 시작', m.starts), stat('사용자당 플레이', m.users ? (m.starts / m.users).toFixed(1) : '-'),
+    stat('재방문 사용자', m.returning + '명 / ' + pct(m.returning, m.users), '2일 이상 접속'),
+    stat('구매한 사용자', m.buyers + '명 / ' + pct(m.buyers, m.users), '결제 전환율')
+  ].join('');
+
+  $('sessions').innerHTML = [
+    stat('접속(나눈 뒤)', m.visits), stat('끝난 접속', m.ended), stat('진행 중', m.open, '아직 판단 불가'),
+    stat('접속 시간 중앙값', minutes(median(m.durations))),
+    stat('접속 시간 평균', minutes(m.durations.length ? m.durations.reduce(function (a, b) { return a + b; }, 0) / m.durations.length : 0))
+  ].join('');
+  $('leftDuring').innerHTML = table(['끝날 때 하던 것', '접속', '비율'], [
+    ['광고 보는 중', m.left.ad, pct(m.left.ad, m.ended)],
+    ['판 하는 중', m.left.round, pct(m.left.round, m.ended)],
+    ['메뉴 / 결과 화면', m.left.menu, pct(m.left.menu, m.ended)]
+  ]);
+  $('endKind').innerHTML = table(['끝을 안 방법', '접속', '비율'], [
+    ['떠날 때 보낸 session_end', m.endKinds.beacon, pct(m.endKinds.beacon, m.ended)],
+    [document.getElementById('gap').value + '분 무활동 규칙', m.endKinds.rule, pct(m.endKinds.rule, m.ended)]
+  ]);
+
+  var worst = -1, drop = -1;
+  m.steps.forEach(function (s, i) { if (i && m.steps[i - 1].users) { var d = 1 - s.users / m.steps[i - 1].users; if (d > drop) { drop = d; worst = i; } } });
+  var top = m.steps.length ? Math.max(1, m.steps[0].users) : 1;
+  $('funnel').innerHTML = m.steps.map(function (s, i) {
+    var w = Math.min(100, 100 * s.users / top);
+    var note = i ? s.users + '명 (앞 단계의 ' + pct(s.users, m.steps[i - 1].users) + ')' : s.users + '명';
+    return '<div class="row"><div>' + esc(s.label) + '</div><div class="track"><div class="fill' + (i === worst ? ' worst' : '') + '" style="width:' + w + '%"></div></div><div class="num">' + esc(note) + '</div></div>';
+  }).join('');
+
+  var r = m.rounds, scores = r.scores.slice().sort(function (a, b) { return a - b; });
+  $('rounds').innerHTML = table(['판 결과', '횟수', '비율'], [
+    ['시작', r.started, ''],
+    ['죽어서 끝남 (death)', r.death, pct(r.death, r.started)],
+    ['일시정지에서 나감 (quit)', r.quit, pct(r.quit, r.started)],
+    ['다시 시작 (restart)', r.restart, pct(r.restart, r.started)],
+    ['튜토리얼 끝 (tutorial_done)', r.tutorial_done, pct(r.tutorial_done, r.started)],
+    ['판 도중 게임을 끔', r.abandoned, pct(r.abandoned, r.started)],
+    ['진행 중', r.open, ''],
+    ['점수 중앙값 (death)', scores.length ? median(scores) : '-', '']
+  ]);
+  var modes = {}; m.rows.filter(function (x) { return x.name === 'game_start'; }).forEach(function (x) { var k = x.mode || '(없음)'; modes[k] = (modes[k] || 0) + 1; });
+  $('modes').innerHTML = table(['판 종류 (mode)', '시작'], Object.keys(modes).sort().map(function (k) { return [k, modes[k]]; }));
+
+  var a = m.ads;
+  $('ads').innerHTML = table(['광고', '뜸', '끝까지 봄', '중간에 닫음', '광고 도중 종료', '보상 받음', '완료율'], [
+    ['전면 (interstitial)', a.interstitial.shown, a.interstitial.completed, a.interstitial.early, a.interstitial.quitDuring, '-', pct(a.interstitial.completed, a.interstitial.shown)],
+    ['보상형 (rewarded)', a.rewarded.shown, a.rewarded.completed, a.rewarded.early, a.rewarded.quitDuring, a.rewarded.reward, pct(a.rewarded.reward, a.rewarded.shown)]
+  ]);
+
+  var payRows = [];
+  Object.keys(m.pay).sort().forEach(function (p) { Object.keys(m.pay[p]).sort().forEach(function (s) { payRows.push([p, s, m.pay[p][s]]); }); });
+  $('purchases').innerHTML = table(['상품', '결과', '횟수'], payRows);
+  $('spend').innerHTML = table(['재화 사용처', '횟수', '합계', '사용자'], Object.keys(m.spend).sort().map(function (w) {
+    return [w, m.spend[w].n, m.spend[w].sum, Object.keys(m.spend[w].users).length];
+  }));
+
+  $('logins').innerHTML = table(['방식', '로그인 기록', '사용자(마지막 방식)'], Object.keys(m.loginEvents).sort().map(function (k) {
+    return [k, m.loginEvents[k], m.loginByUser[k] || 0];
+  }));
+
+  $('daily').innerHTML = table(['날짜', 'DAU', '세션', '게임 시작'], Object.keys(m.daily).sort().map(function (d) {
+    return [d, Object.keys(m.daily[d].users).length, m.daily[d].sessions, m.daily[d].starts];
+  }));
+  $('out').classList.remove('hidden');
+}
+
+// ---------- page
+if (typeof document !== 'undefined') {
+  var loaded = null;
+  var showStatus = function (text, warn) { var s = document.getElementById('status'); s.textContent = text; s.className = 'note' + (warn ? ' warn' : ''); };
+  var refresh = function () {
+    if (!loaded) return;
+    var ex = {}; document.getElementById('exclude').value.split(/\s+/).forEach(function (u) { if (u) ex[u] = 1; });
+    var m = compute(loaded, { gapMinutes: Number(document.getElementById('gap').value) || 30, exclude: ex });
+    if (!m.events) { showStatus('남은 이벤트가 없습니다. 제외한 uid를 확인하세요.', true); document.getElementById('out').classList.add('hidden'); return; }
+    showStatus('이벤트 ' + m.events + '건, 기간 ' + dayKey(m.first) + ' ~ ' + dayKey(m.last));
+    render(m);
+  };
+  var read = function (file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try { loaded = rowsFrom(JSON.parse(reader.result)); }
+      catch (e) { loaded = null; showStatus('JSON을 읽지 못했습니다: ' + e.message, true); return; }
+      if (!loaded.length) { showStatus('이벤트를 찾지 못했습니다. 데이터 탭에서 events 줄을 내보냈는지 확인하세요.', true); return; }
+      refresh();
+    };
+    reader.readAsText(file);
+  };
+  document.getElementById('file').addEventListener('change', function (e) { if (e.target.files[0]) read(e.target.files[0]); });
+  var drop = document.getElementById('drop');
+  drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
+  drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]); });
+  document.getElementById('gap').addEventListener('input', refresh);
+  document.getElementById('exclude').addEventListener('input', refresh);
+}
+if (typeof module !== 'undefined') module.exports = { rowsFrom: rowsFrom, compute: compute };
+</script>
+</body>
+</html>

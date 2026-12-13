@@ -324,6 +324,7 @@ public partial class StageManager : MonoBehaviour
         }
         bool eligible = RecordEligible && !CursorDashSession.IsPractice && !CursorDashTuning.DevEnabled;
         lastRoundRecord = SettleFinalPoints(map.mapName, Fever.Model.Points, eligible);
+        CursorDashAnalytics.RoundEnded(Fever.Model.Points, "death");
         if (eligible) { Ads?.CompleteRound(Fever.Model.Points); AwardRoundCurrency(Fever.Model.Points); }
         Fever.SnapDisplayedScore();
         manager.soundManager.PullSound(manager.soundManager.BGMSource);
@@ -395,8 +396,9 @@ public partial class StageManager : MonoBehaviour
         if (pauseHandler != null) pauseHandler.gameObject.SetActive(false);
     }
 
-    public void Retry(){if(Space!=null)Space.Restart();else ChangeScene(SceneManager.GetActiveScene().name);}
-    public void ReturnHome(){if(AdInputBlocked)return;if(Space!=null)Space.Home();else ChangeScene("01.StageSelectScene");}
+    public void Retry(){if(state==RoundState.Playing&&Fever!=null)CursorDashAnalytics.RoundEnded(Fever.Model.Points,"restart");if(Space!=null)Space.Restart();else ChangeScene(SceneManager.GetActiveScene().name);}
+    // Data tracking: leaving a round from the pause menu ends it as a quit.
+    public void ReturnHome(){if(AdInputBlocked)return;if(state==RoundState.Playing&&Fever!=null)CursorDashAnalytics.RoundEnded(Fever.Model.Points,"quit");if(Space!=null)Space.Home();else ChangeScene("01.StageSelectScene");}
     public void SetSpaceState(RoundState value){state=value;ApplyTimeScale();}
     public void PrepareSpace()
     {
@@ -421,6 +423,7 @@ public partial class StageManager : MonoBehaviour
         BeginCurrencyRound();
         RecordExclusionReason=RecordEligible?"":CursorDashSession.IsPractice?"훈련 / 가이드 모드":"개발자 모드";
         state=RoundState.Playing;GameManager.instance.CurrentSceneType=GameManager.SceneType.InGame;
+        CursorDashAnalytics.RoundStarted(CursorDashSession.CurrentMode==CursorDashSession.Mode.Tutorial?"tutorial":CursorDashSession.IsPractice?"training":"normal");
         if(CursorDashSession.IsPractice){Practice=gameObject.AddComponent<CursorDashPractice>();Practice.Initialize(this);}else GetComponent<PatternReader>()?.StartRound();
         stick?.ResetInput();PlayerCharacterController.instance?.MoveStop();ApplyTimeScale();
         GameManager.instance.soundManager.BGMSource.UnPause();
@@ -445,6 +448,7 @@ public partial class StageManager : MonoBehaviour
     }
     public void FinishTutorial()
     {
+        CursorDashAnalytics.RoundEnded(Fever.Model.Points,"tutorial_done");
         Practice=null;CursorDashSession.CurrentMode=CursorDashSession.Mode.Normal;Fever.Model.PracticeOnly=false;
         Fever.CompleteTutorialReset();BeginSpaceGameplay();
     }

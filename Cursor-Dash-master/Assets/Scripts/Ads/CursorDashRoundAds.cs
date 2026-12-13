@@ -43,6 +43,11 @@ public sealed class CursorDashRoundAds
     bool completed, rewardAvailable, rewardedOnThisResult;
     BigInteger basePoints;
 
+    // Data tracking: an ad on screen, its close (completed = watched to the end) and a rewarded ad that paid out.
+    public event Action<CursorDashAdKind> Shown;
+    public event Action<CursorDashAdKind, bool> Closed;
+    public event Action Rewarded;
+
     public bool IsShowing => activeRequest != null;
     public bool InterstitialsRemoved { get; set; }
     public bool CanReward => rewardAvailable && !IsShowing && provider.IsReady(CursorDashAdKind.Rewarded);
@@ -99,7 +104,7 @@ public sealed class CursorDashRoundAds
         {
             if (!earned || !rewardAvailable) return;
             rewardAvailable = false;
-            if (grant(final)) count(CursorDashAdKind.Rewarded);
+            if (grant(final)) { count(CursorDashAdKind.Rewarded); Rewarded?.Invoke(); }
         });
     }
 
@@ -121,6 +126,7 @@ public sealed class CursorDashRoundAds
             else rewardedOnThisResult = true;
             saveFrequency();
             if (kind == CursorDashAdKind.Interstitial) count(kind);
+            Shown?.Invoke(kind);
         };
         Action<bool> closed = earned =>
         {
@@ -132,6 +138,8 @@ public sealed class CursorDashRoundAds
                 saveFrequency();
             }
             blockGame(false);
+            // An interstitial can only be closed once its countdown ends; a rewarded one can be left early.
+            if (shown) Closed?.Invoke(kind, kind == CursorDashAdKind.Interstitial || earned);
             finish(shown && earned);
         };
         if (!provider.TryShow(kind, displayed, closed)) closed(false);

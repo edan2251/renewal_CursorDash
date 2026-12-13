@@ -61,6 +61,13 @@
 - 랭킹: 메인 하단 막대의 랭킹 탭. 서버 상위 10명 + 내 줄(순위·이름·최고점 모두 노란색). 기록이 저장된 상태는 따로 적지 않고, 연결 중·오류만 상태 줄에 뜬다. 상점의 '테스트 결제 / 실제 청구 없음'과 테스트 지갑은 에디터·개발 빌드에서만 보인다. 내 순위는 상위 10명 안이면 그 순위, 밖이면 내 최고점보다 높은 기록 수 + 1(999명 넘게 앞서면 `1000+`), 모르면 `—`. 게스트는 랭킹에서 Google 계정을 연결할 수 있다.
 - 기록 대상은 정식 라운드 정산만이며 서버 최고점은 감소하지 않는다.
 
+## 6-1. 데이터 추적 (14강 DummyAnalytics)
+
+- 로그인한 계정만 기록한다(오프라인은 기록 없음). 이벤트는 Firebase `events/uid`에 한 건씩 쌓이고, 시각은 서버가 찍는다. 같은 접속은 같은 `session` 값이다.
+- 이벤트: `session_start`(first, 모듈 자동) / `login`(method: guest, google. 계정마다 한 번, 게스트가 Google을 연결하면 한 번 더) / `game_start`(mode: normal, tutorial, training) / `game_over`(score, reason: death, quit = 일시정지에서 홈, restart = 일시정지에서 다시, tutorial_done) / `ad_show`(kind: interstitial, rewarded) / `ad_close`(kind, completed) / `ad_reward`(reward: double_cursors, 보상을 실제로 받았을 때만) / `purchase`(product, state: 성공·취소·실패·대기 모두) / `coin_spend`(amount, where: cursor_unlock) / `session_end`(during: ad, round, menu).
+- `session_end`는 웹에서 탭이 가려지거나 닫힐 때 브라우저가 보내는 마지막 한 건이다. 빠질 수 있으므로 지표 페이지는 30분(바꿀 수 있음) 동안 기록이 없으면 끝난 접속으로 본다. `session_end` 뒤에 같은 접속의 기록이 더 있으면 잠깐 떠났던 것이다.
+- 판 도중 끔: `game_start` 뒤 `game_over` 없이 접속이 끝남. 광고 도중 끔: `ad_show` 뒤 `ad_close` 없이 접속이 끝남. 보상형을 중간에 닫음: `ad_close completed=false`.
+
 ## 7. 화면
 
 - 공통: 화면 글자에서 항목 구분은 ` / `(가운뎃점 쓰지 않음). 아이콘은 Lucide 선 아이콘(흰색 그림, 색은 코드에서 입힘), Google 버튼만 Google 공식 G. 흰색 한 가지 글자색, 모서리 없는 사각 버튼(흰 채움·흰 선·글자), 강조색은 결과 화면 `×2`와 내 랭킹만. 로그인·상점·구매 확인은 미리 강조된 버튼 없이 모두 흰 선 버튼.
