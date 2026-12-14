@@ -241,6 +241,9 @@ public sealed class CursorDashCircuits : MonoBehaviour
         return p+d*(force/r);
     }
     private static readonly Color EmberLine=new Color(.56f,.19f,.11f),EmberHighlight=new Color(1,.46f,.20f);
+    // Fever wave warmth: the hit wave turns from ink grey toward the heat shards' ember as heat nears the Flame threshold.
+    private static readonly Color FeverEmber=new Color(.62f,.08f,.05f);
+    private float FeverWarmth{get{var m=fever.Model;if(m==null||m.PracticeOnly||m.OverdriveThreshold<=0)return 0;return Mathf.Clamp01(m.Heat/(float)m.OverdriveThreshold);}}
     private Color Tint(bool feverLayer,double level,double tip,double quiet,double damage,float ember=0)
     {
         float contrast=feverLayer?(V==null?.065f:Value(V.circuitFeverContrast,.065f,.03f,.25f)):(V==null?.075f:Value(V.circuitNormalContrast,.075f,.02f,.24f));
@@ -249,6 +252,7 @@ public sealed class CursorDashCircuits : MonoBehaviour
         float boost=(V==null?.44f:Value(V.circuitMaxEmphasis,.44f,0,.45f))*(float)level*accessible;
         float tipGain=V==null?.14f:Value(V.circuitTipEmphasis,.14f,0,.25f);
         Color color=feverLayer?(V==null?new Color(.18f,.19f,.20f):V.circuitFeverTint):(V==null?new Color(.40f,.47f,.52f):V.circuitNormalTint);
+        if(feverLayer)color=Color.Lerp(color,FeverEmber,FeverWarmth*Mathf.Clamp01((float)level*1.6f+(float)tip*.8f));
         if(!feverLayer){
             color=Color.Lerp(color,EmberLine,ember);
             color=Color.Lerp(color,Color.Lerp(new Color(.65f,.92f,.96f),EmberHighlight,ember),Mathf.Clamp01((float)level*.55f+(float)tip*.45f+(float)quiet*.42f));

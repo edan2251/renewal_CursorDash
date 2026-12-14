@@ -129,7 +129,9 @@ public sealed class FeverBonusField
             foreach(var previous in bursts)previous.SettleResidue();
             var burst=new GameObject("Fever bonus directional break"){hideFlags=HideFlags.DontSave}.AddComponent<FeverBonusBurst>();
             try{
-                burst.Initialize(origin,contact,incoming,radius,fever.BonusImpactGain,fever.Visuals==null?.48f:fever.Visuals.feverFragmentLife);bursts.Add(burst);
+                var heat=fever.Overdrive;
+                burst.Initialize(origin,contact,incoming,radius,fever.BonusImpactGain,fever.Visuals==null?.48f:fever.Visuals.feverFragmentLife,null,
+                    heat!=null&&heat.TakesHeat?heat.HeatTarget:(Vector2?)null,CursorDashOverdrive.SparkSeconds);bursts.Add(burst);
             }catch{
                 Object.Destroy(burst.gameObject); // Initialization failed before the owned list could register it.
                 throw;

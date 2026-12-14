@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public sealed class CursorDashOverdrive
 {
-    public const float SparkSeconds=.22f,BeatSeconds=.30f; // 16th pass: drain beat .52 -> .30 s.
+    public const float SparkSeconds=.30f,BeatSeconds=.30f; // Spark .22 -> .30 s: the node's own shards ride it in, warming to red. // 16th pass: drain beat .52 -> .30 s.
     /// <summary>Charge (10th pass): after the drain beat the overheated nexus trembles harder and harder for this long,
     /// sucks in for the last <see cref="Inhale"/> seconds, then the exit starts and the blast goes out.</summary>
     public const float ChargeSeconds=.55f,Inhale=.12f; // 15th pass: 1.8 -> 1.0 -> 0.55 s.
@@ -164,6 +164,9 @@ public sealed class CursorDashOverdrive
         fever=owner;stage=game;embers=new FlameEmbers(game,owner);
         CursorSparks=new FlameEmbers(game,useCursorClock:true);
     }
+    /// <summary>The next collection will add heat (same conditions as FeverState.AddHeat).</summary>
+    internal bool TakesHeat{get{var m=fever.Model;return m!=null&&!m.Overdriven&&!m.PracticeOnly&&m.Current==FeverState.Phase.Fever;}}
+    internal Vector2 HeatTarget=>stage.NexusPosition;
     public void Collected(Vector2 origin)
     {
         var m=fever.Model;int before=m.Heat;bool trigger=m.AddHeat();

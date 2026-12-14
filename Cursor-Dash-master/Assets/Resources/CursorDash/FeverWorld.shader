@@ -90,10 +90,13 @@ Shader "CursorDash/FeverWorld"
     float2 pn=p-_NexusFx.xy*_CoreRadius;
     float radius=max(.001,_CoreRadius*_VisualBodyScale*(1+_NexusFx.z)),r=length(pn),aa=max(fwidth(r),.0001);float3 color=source.rgb;
     if(_FeverFlow.x>.5){
-    float element=tex2D(_ElementsTex,boardUV).a*_HasElements;
+    float4 elementSample=tex2D(_ElementsTex,boardUV);float element=elementSample.a*_HasElements;
     float3 whiteWorld=lerp(float3(1,1,1),float3(.80,.82,.84),_FeverFlow.x>=3?0:circuit(i.uv)); // PNG comparison stays static; no legacy circuit intake on exit.
     if(_DynamicCircuitVisible>.5){float4 circuitUnion=tex2D(_DynamicCircuits,boardUV);whiteWorld=whiteWorld*(1-circuitUnion.a)+circuitUnion.rgb;}
-    whiteWorld=lerp(whiteWorld,float3(.008,.010,.014),element);
+    // Elements are black ink, except red-dominant ink (bonus shards carrying heat into the nexus) keeps its own color.
+    float3 elementColor=saturate(elementSample.rgb/max(elementSample.a,.001));
+    float ember=saturate((elementColor.r-max(elementColor.g,elementColor.b))*2.5);
+    whiteWorld=lerp(whiteWorld,lerp(float3(.008,.010,.014),elementColor,ember),element);
     float body=(1-smoothstep(radius-aa,radius+aa,r))*_CoreVisible;
     // Solid black core in the fever world: no HP level or waterline (12th pass, user decision; replaces D-030's level).
     // _Level/_Press stay declared because the C# side still sets them.

@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 /// <summary>Three pieces cut from the visible player sprite at impact. Positions are relative to its frozen world pivot.</summary>
 internal sealed class FlameCursorShatter
 {
-    internal const float Lifetime = .36f;
+    // Long enough, and driven along the hit, that the pieces visibly fly away from what struck the cursor.
+    internal const float Lifetime = .60f;
     private const float ImpactSeconds = .04f, SlowSeconds = .14f, SlowSpeed = .30f;
     private const float Separation = .012f;
     private const float FirstSparks = .035f, LastSparks = .075f;
@@ -83,7 +84,7 @@ internal sealed class FlameCursorShatter
             Vector2 radial = (pivot - (Vector2)WorldVector(center)).normalized;
             pieces[n] = new Piece {
                 start = start, end = points.Count, pivot = pivot,
-                velocity = (incoming * (n == 0 ? 9.5f : 7.5f) + radial * 3.7f + side * Vector2.Dot(radial, side) * 3) * (span * gain),
+                velocity = (incoming * (n == 0 ? 16f : 13f) + radial * 2.4f + side * Vector2.Dot(radial, side) * 1.6f) * (span * gain),
                 spin = (n == 0 ? 160 : n == 1 ? 410 : -350) * gain
             };
         }
@@ -132,14 +133,14 @@ internal sealed class FlameCursorShatter
     internal static float MotionAge(float elapsed) =>
         Mathf.Max(0, elapsed) - (1 - SlowSpeed) * Mathf.Clamp(elapsed - ImpactSeconds, 0, SlowSeconds);
 
-    private static float Travel(float age) => (1 - Mathf.Exp(-4.4f * Mathf.Max(0, age - Separation))) / 4.4f;
+    private static float Travel(float age) => (1 - Mathf.Exp(-3.2f * Mathf.Max(0, age - Separation))) / 3.2f;
 
     internal void Advance(float age, FlameEmbers embers)
     {
         float travel = Travel(age);
         float squash = .16f * gain * Mathf.Clamp01(age / Separation) * (1 - Mathf.InverseLerp(Separation, .042f, age));
         Color ink = tint;
-        ink.a *= 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.15f, Lifetime, age));
+        ink.a *= 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.25f, Lifetime, age));
         foreach (Piece piece in pieces) {
             Quaternion turn = Quaternion.Euler(0, 0, piece.spin * travel);
             Vector3 shift = piece.pivot + piece.velocity * travel;

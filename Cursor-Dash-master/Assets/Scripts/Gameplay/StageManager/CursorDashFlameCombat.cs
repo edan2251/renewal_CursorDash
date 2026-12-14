@@ -340,7 +340,8 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
     private static readonly Color ZoneFloor=new Color32(220,103,69,37),ZoneCharge=new Color32(228,98,60,29);
     internal static readonly Color EmissionColor=new Color32(132,233,234,255);
     private static readonly Color DotColor=new Color32(0xC6,0xF3,0xDE,0xFF);
-    private const float SparkLife=.16f,SparkInterval=.05f;
+    // Guard sparks read as the laser breaking on the tail: longer-lived, longer, white-hot at birth (.16 s, 3.1 widths before).
+    private const float SparkLife=.24f,SparkInterval=.05f;
     private const float RedReformDelay=.095f;
     private CursorDashFever fever;private StageManager stage;private FlameCombatSettings settings;
     private Material material;private FlameMesh zoneView,laserView,overlayView,dotView;
@@ -1060,22 +1061,30 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
         float feedAge=Mathf.Min(age,FeedEndClock-blockClock);
         int last=Mathf.FloorToInt(feedAge/SparkInterval);
         int first=Mathf.Max(1,Mathf.FloorToInt((age-SparkLife)/SparkInterval));
+        // The contact point itself stays lit while the beam is held there, flickering with each burst.
+        float hold=age<=FeedEndClock-blockClock?1:Mathf.Clamp01(1-(age-(FeedEndClock-blockClock))/SparkLife);
+        if(hold>0){
+            float flicker=.75f+.25f*Mathf.Cos(age/SparkInterval*Mathf.PI*2);
+            float r=width*(1.05f+.35f*flicker);
+            Color core=Color.Lerp(EmissionColor,Color.white,.75f);core.a=gain*hold;
+            laserView.Quad(blockPoint+blockTangent*r,blockPoint+normal*r*.8f,blockPoint-blockTangent*r,blockPoint-normal*r*.8f,core);
+        }
         for(int burst=first;burst<=last;burst++){
             float t=Mathf.Max(0,age-burst*SparkInterval)/SparkLife;
             if(t>=1)continue;
-            for(int i=0;i<2;i++){
-                // Repeatable, sharply bent streaks slide along the struck ribbon, on the incoming side.
-                float seed=Mathf.Repeat((burst*2+i)*.618034f,1);
-                float glide=i==1?-.62f:1;
-                float lift=.32f+.92f*seed;
+            for(int i=0;i<3;i++){
+                // Repeatable, sharply bent streaks slide along the struck ribbon, on the incoming side; the third kicks straight back.
+                float seed=Mathf.Repeat((burst*3+i)*.618034f,1);
+                float glide=i==1?-.62f:i==2?(seed-.5f)*.5f:1;
+                float lift=i==2?1.4f:.32f+.92f*seed;
                 Vector2 direction=(blockTangent*glide+normal*lift).normalized;
-                float reach=width*3.1f*(.82f+.42f*seed);
+                float reach=width*5.6f*(.82f+.42f*seed);
                 Vector2 root=blockPoint+direction*(reach*t);
                 float length=reach*(1-t)*(.80f+.24f*Mathf.Sin(t*Mathf.PI));
                 Vector2 bend=root+direction*length*.46f+normal*length*.19f;
                 Vector2 tip=root+direction*length;
-                float stroke=width*.27f*(1-t);
-                Color spark=Color.Lerp(EmissionColor,Color.white,.18f*(1-t));spark.a=gain*(1-t);
+                float stroke=width*.42f*(1-t*.7f);
+                Color spark=Color.Lerp(EmissionColor,Color.white,.15f+.55f*(1-t));spark.a=gain*(1-t*t);
                 laserView.Line(root,bend,stroke,spark);
                 Vector2 lastLeg=tip-bend;
                 Vector2 edge=new Vector2(-lastLeg.y,lastLeg.x).normalized*(stroke*.5f);
