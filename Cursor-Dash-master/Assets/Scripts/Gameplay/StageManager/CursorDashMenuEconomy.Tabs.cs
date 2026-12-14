@@ -150,7 +150,7 @@ public sealed partial class CursorDashMenuEconomy
         LayoutTabs();
     }
 
-    /// <summary>Icon, label and (on the open tab) ⌄, centred as one group in each third of the bar.</summary>
+    /// <summary>Icon, label and the ⌄ slot, centred as one group in each third of the bar.</summary>
     private void LayoutTabs()
     {
         foreach (var cell in tabs)
@@ -174,7 +174,8 @@ public sealed partial class CursorDashMenuEconomy
     private void PlaceTab(TabCell cell)
     {
         float e = Kit.Smooth(cell.open);
-        float group = TabIcon + TabGap + cell.width + e * (ChevronGap + ChevronSize);
+        // The ⌄ slot is always reserved, so opening a tab fades the chevron in without sliding the label.
+        float group = TabIcon + TabGap + cell.width + ChevronGap + ChevronSize;
         float left = -group * .5f;
         cell.icon.rectTransform.anchoredPosition = new Vector2(left + TabIcon * .5f, 0);
         cell.label.rectTransform.anchoredPosition = new Vector2(left + TabIcon + TabGap + cell.width * .5f, 0);

@@ -8,11 +8,15 @@ internal sealed class DummyAdView : IDisposable
     private static readonly int Progress = Shader.PropertyToID("_Progress");
     private readonly Material ring;
     private readonly GUIStyle caption, dial, action;
+    private readonly Font gameFont;
+    private static Font japaneseFont, chineseFont;
+    private string language;
 
     public DummyAdView(Font font)
     {
         var shader = Resources.Load<Shader>("CursorDash/AdCountdown");
         if (shader != null) ring = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+        gameFont = font;
         caption = new GUIStyle { font = font, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip };
         caption.normal.textColor = new Color(.78f, .82f, .84f);
         dial = new GUIStyle(caption) { alignment = TextAnchor.MiddleCenter };
@@ -35,6 +39,7 @@ internal sealed class DummyAdView : IDisposable
         try
         {
             GUI.depth = -1000;
+            PickLanguage();
             GUI.color = new Color(.026f, .041f, .058f);
             GUI.DrawTexture(viewport, Texture2D.whiteTexture);
             GUI.color = Color.white;
@@ -53,10 +58,10 @@ internal sealed class DummyAdView : IDisposable
             var finish = Rect.MinMaxRect(clock.xMin - labelWidth, clock.yMin, clock.xMax, clock.yMax);
             float headerEnd = (ready ? finish.xMin : clock.xMin) - inset;
             GUI.Label(new Rect(safe.xMin + inset, clock.y, Mathf.Max(0, headerEnd - safe.xMin - inset), hit),
-                "테스트 광고 / " + network, caption);
+                L("테스트 광고", "Test ad", "テスト広告", "测试广告") + " / " + network, caption);
             var creative = new Rect(safe.x + safe.width * .14f, safe.y + safe.height * .32f, safe.width * .72f, safe.height * .36f);
             if (artwork != null) GUI.DrawTexture(creative, artwork, ScaleMode.ScaleToFit);
-            else GUI.Label(creative, rewarded ? "보상형 광고" : "전면 광고", dial);
+            else GUI.Label(creative, rewarded ? L("보상형 광고", "Rewarded ad", "リワード広告", "激励广告") : L("전면 광고", "Interstitial ad", "インタースティシャル広告", "插屏广告"), dial);
 
             if (ring != null && Event.current.type == EventType.Repaint)
             {
@@ -67,13 +72,13 @@ internal sealed class DummyAdView : IDisposable
 
             if (ready)
             {
-                GUI.Label(new Rect(finish.x, finish.y, labelWidth, hit), rewarded ? "점수 받기" : "닫기", action);
+                GUI.Label(new Rect(finish.x, finish.y, labelWidth, hit), rewarded ? L("점수 받기", "Claim reward", "報酬を受け取る", "领取奖励") : L("닫기", "Close", "閉じる", "关闭"), action);
                 return GUI.Button(finish, GUIContent.none, GUIStyle.none);
             }
             if (!rewarded) return false;
             float cancelWidth = Mathf.Min(hit * 3.8f, safe.width - 2 * inset);
             var cancel = new Rect(safe.center.x - cancelWidth * .5f, safe.yMax - inset - hit, cancelWidth, hit);
-            return GUI.Button(cancel, "보상 없이 닫기", action);
+            return GUI.Button(cancel, L("보상 없이 닫기", "Close without reward", "報酬なしで閉じる", "不领奖励直接关闭"), action);
         }
         finally
         {
@@ -81,6 +86,21 @@ internal sealed class DummyAdView : IDisposable
             GUI.depth = depth;
         }
     }
+
+    // IMGUI needs a legacy Font: Japanese/Chinese use small bundled Sarasa subsets of exactly these labels.
+    // Without them the dummy falls back to English rather than drawing empty boxes.
+    private void PickLanguage()
+    {
+        language = CursorDashTuning.MenuLanguage;
+        Font font = gameFont;
+        if (language == "ja") font = japaneseFont != null ? japaneseFont : japaneseFont = Resources.Load<Font>("CursorDash/Fonts/Sarasa UI J Ad");
+        else if (language == "zh-Hans") font = chineseFont != null ? chineseFont : chineseFont = Resources.Load<Font>("CursorDash/Fonts/Sarasa UI SC Ad");
+        if (font == null) { font = gameFont; language = "en"; }
+        caption.font = dial.font = action.font = font;
+    }
+
+    private string L(string ko, string en, string ja, string zh) =>
+        language == "en" ? en : language == "ja" ? ja : language == "zh-Hans" ? zh : ko;
 
     public void Dispose()
     {

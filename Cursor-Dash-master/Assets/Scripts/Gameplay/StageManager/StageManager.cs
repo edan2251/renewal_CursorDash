@@ -295,8 +295,11 @@ public partial class StageManager : MonoBehaviour
     private void ApplyTimeScale()
     {
         Time.timeScale = Ads?.IsShowing == true || state == RoundState.Paused || panelPaused || devPaused || (IsPlaying && Time.unscaledTime < hitStopUntil) ? 0f :
-            (IsPlaying&&CursorDashTuning.DevEnabled?CursorDashTuning.Number("debug.timeScale",1):1f)*(Fever==null?1:Fever.NoticeTimeScale);
+            (IsPlaying&&CursorDashTuning.DevEnabled?CursorDashTuning.Number("debug.timeScale",1):1f)*(Fever==null?1:Fever.NoticeTimeScale)*GuideTimeScale;
     }
+    /// <summary>Tutorial freeze-frame clock: 0 holds the world on an explained moment, then eases back to 1.</summary>
+    public float GuideTimeScale {get;private set;}=1f;
+    public void SetGuideTimeScale(float value){value=float.IsNaN(value)?1:Mathf.Clamp01(value);if(Mathf.Approximately(value,GuideTimeScale))return;GuideTimeScale=value;ApplyTimeScale();}
     public void RefreshPresentationClock()=>ApplyTimeScale();
     public void ResetPresentationInput()=>ResetTransientInput(false);
 

@@ -20,6 +20,15 @@ internal static class CursorDashUiKit
     internal static readonly Color Scrim = new Color(.047f, .031f, .086f, .74f);
     internal static readonly Color Gold = new Color32(0xFF, 0xD1, 0x66, 0xFF);
 
+    // Six type sizes in frame units. Every menu label uses one of them; the logo is artwork and keeps its own.
+    internal const float TypeCaption = 11f, TypeLabel = 13f, TypeBody = 16f, TypeTitle = 20f, TypeNumber = 24f, TypeDisplay = 44f;
+    /// <summary>Sheet prefab units (540 × 960 reference, matched on height) per frame unit.</summary>
+    internal const float SheetUnit = 960f / FrameHeight;
+    /// <summary>Lowest ink alpha that still reads at 4.5:1 on the sheet and lobby backgrounds.</summary>
+    internal const float ReadableAlpha = .55f;
+    /// <summary>One left edge for every screen: where the authored settings / ranking sheet starts its 460-unit column in 540.</summary>
+    internal const float EdgeMargin = (540f - 460f) * .5f / SheetUnit;
+
     internal enum ButtonStyle { Fill, Line, Text }
 
     internal static string T(string ko, string en, string ja, string zh)
@@ -143,7 +152,7 @@ internal static class CursorDashUiKit
         if (style == ButtonStyle.Fill) Fill(button.transform, Ink);
         else if (style == ButtonStyle.Line) Border(button.transform, Ink, 2f);
         Color tint = style == ButtonStyle.Fill ? Dark : style == ButtonStyle.Line ? Ink : Dim;
-        label = Label("Label", button.transform, new Vector2(.5f, .5f), Vector2.zero, size - new Vector2(16, 8), 16, TextAlignmentOptions.Center, tint, fonts, font, registry);
+        label = Label("Label", button.transform, new Vector2(.5f, .5f), Vector2.zero, size - new Vector2(16, 8), TypeBody, TextAlignmentOptions.Center, tint, fonts, font, registry);
         Stretch(label.rectTransform); label.rectTransform.offsetMin = new Vector2(8, 2); label.rectTransform.offsetMax = new Vector2(-8, -2);
         return button;
     }

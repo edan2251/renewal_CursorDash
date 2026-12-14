@@ -27,13 +27,30 @@ public sealed class CursorDashGhostDemonstration
     public PlayerCharacterAfterImage Trail {get;}
     public bool Running=>!stopped&&!outro&&stage!=null&&stage.IsPlaying&&practice!=null&&!practice.Resetting;
     public Vector2 Head=>actor==null?Vector2.zero:(Vector2)actor.transform.position;
+    public Vector2 Facing=>steering.sqrMagnitude>.0001f?steering.normalized:Vector2.up;
     public int CircleKills {get;private set;}
     public int HexKills {get;private set;}
     public int Reflections {get;private set;}
     public int Misses {get;private set;}
     public int ActiveCount=>owned.Count;
-    public Color InkColor {get{var color=stage.Fever.Visuals==null?new Color(.55f,.58f,.62f):stage.Fever.Visuals.tutorialInk;color.a*=Opacity;return color;}}
-    public float SketchAmount=>stage.Fever.Visuals==null?.30f:stage.Fever.Visuals.tutorialSketch;
+    /// <summary>The ghost must be the most visible moving thing on screen: a bright ice-blue, never background grey.</summary>
+    public static readonly Color GhostInk=new Color(.62f,.84f,1f,1f);
+    // Dimming mixes the ink toward the board instead of lowering alpha: the ghost stays opaque, so where the tail runs
+    // under the head nothing doubles up. Alpha only takes over at the very start of a fade-in and the end of a fade-out.
+    private static readonly Color BoardTone=new Color(.11f,.035f,.19f,1);
+    public Color InkColor {get{float o=Mathf.Clamp01(Opacity);var color=Color.Lerp(BoardTone,GhostInk,o);color.a=Mathf.Clamp01(o/.3f);return color;}}
+    public float SketchAmount=>0f;
+    /// <summary>Circle strikes land while the ring is still filling, so the freeze shows "before it fills".</summary>
+    public const float StrikeCharge=.6f;
+    /// <summary>Set by the guide: report the explained moment once (circle contact / tail across the laser path).</summary>
+    public bool WatchMoment {get;set;}
+    public bool MomentDue {get;private set;}
+    public Vector2 MomentFocus {get;private set;}
+    public float MomentRadius {get;private set;}
+    /// <summary>World seconds the explained moment keeps playing after the kill, so the break itself is seen.</summary>
+    public const float LessonTail=.18f;
+    /// <summary>The node of the explained moment.</summary>
+    public Node MomentNode {get;private set;}
     public CursorDashGhostDemonstration(StageManager owner,CursorDashPractice guide)
     {
         stage=owner;practice=guide;var real=PlayerCharacterController.instance;
@@ -44,6 +61,7 @@ public sealed class CursorDashGhostDemonstration
         var pool=new GameObject("Ghost trail collider pool");pool.transform.SetParent(root.transform,false);Trail.ConfigureDemonstration(this,pool);
         actor.transform.position=Camera.main.ViewportToWorldPoint(new Vector3(.5f,.24f,-Camera.main.transform.position.z));
         root.SetActive(true);
+        actor.WearDefaultCursor(real.BaseArtwork);
         var realBody=real.GetComponent<Collider2D>();var ghostBody=actor.GetComponent<Collider2D>();if(realBody!=null&&ghostBody!=null)Physics2D.IgnoreCollision(realBody,ghostBody,true);
         var style=copy.AddComponent<CursorDashGuideStyle>();style.Bind(this);
         steering=Vector2.right*InputLimit;actor.transform.LookAt2D(Head+Vector2.right);Trail.SeedVisualTail(Vector2.right);
@@ -61,6 +79,7 @@ public sealed class CursorDashGhostDemonstration
             if(Kind>=0)nextKind=Kind;
             if(practice.TryPosition(nextKind,this,out var position)){
                 var node=stage.NodeCreator.SpawnDemonstrationAt(nextKind,position,this);
+                // Demonstration nodes wear the ghost's colour, apart from the player's own practice nodes.
                 if(node!=null){owned[node]=node.ExecutionId;var style=node.GetComponent<CursorDashGuideStyle>();if(style==null)style=node.gameObject.AddComponent<CursorDashGuideStyle>();style.Bind(this);nextKind=1-nextKind;}
             }
         }
@@ -97,9 +116,9 @@ public sealed class CursorDashGhostDemonstration
                 var own=actor.GetComponent<BoxCollider2D>();
                 float clearance=circle.RestContactRadius+(own==null?.1f:own.bounds.extents.magnitude)+.14f;
                 approach=(Vector2)circle.transform.position+away*clearance;
-                PlanRoute(approach,Mathf.Max(.1f,(.90f-circle.PreparationProgress)*circle.PreparationSeconds),-away,circle,clearance);
+                PlanRoute(approach,Mathf.Max(.1f,(StrikeCharge-.12f-circle.PreparationProgress)*circle.PreparationSeconds),-away,circle,clearance);
             }
-            if(!crossing&&circle.PreparationProgress>=.90f){
+            if(!crossing&&circle.PreparationProgress>=StrikeCharge-.12f){
                 crossing=true;Vector2 inward=((Vector2)circle.transform.position-Head).normalized;
                 PlanRoute((Vector2)circle.transform.position+inward*.7f,0,inward);
             }
@@ -112,7 +131,44 @@ public sealed class CursorDashGhostDemonstration
                 Steer(tangent+away*.12f,.75f);
             }else FollowRoute(crossing?1.15f:1);
         }else {action=Action.Idle;if(plannedTarget!=null){plannedTarget=null;routeSeconds=0;}Cruise();}
+        DetectMoment();
+        RefreshHighlight();
     }
+    private void DetectMoment()
+    {
+        MomentDue=false;if(!WatchMoment||target==null)return;
+        if(target is NormalNode circle&&crossing&&circle.Phase==Node.NodePhase.Preparing){
+            Vector2 center=circle.transform.position;float d=Vector2.Distance(Head,center);
+            // Shortly before contact: the freeze eases in over ~0.1 s of world time, leaving a short slow-motion approach.
+            float untilContact=Mathf.Max(0,d-circle.RestContactRadius)/Mathf.Max(.1f,MotionSpeed*1.45f);
+            if(untilContact<=.38f){MomentFocus=(Head+center)*.5f;MomentRadius=Mathf.Max(.75f,d*.5f+circle.TutorialFootprint+.15f);MomentNode=circle;MomentDue=true;}
+        }else if(target is ArrowNode hex&&crossing&&(hex.Phase==Node.NodePhase.Preparing||hex.Phase==Node.NodePhase.Warning)&&Trail!=null){
+            Vector2 origin=hex.transform.position;
+            Vector2 end=LaserEnd(hex);float length=Mathf.Max(.01f,Vector2.Distance(origin,end));
+            // Only the planned pass across the middle of the path counts, and only just before firing, so the slow motion is short.
+            if(Trail.TryBlockBeam(origin,end,.05f,out var contact)&&Vector2.Distance(origin,contact)>=length*.2f&&Vector2.Distance(origin,contact)<=length*.9f
+                &&UntilFire(hex)<=.3f&&UntilFire(hex)>.1f){
+                // Frame the hex, the blocking point and the ghost's head, so the call sits clear of all three.
+                Vector2 min=Vector2.Min(Vector2.Min(origin,contact),Head),max=Vector2.Max(Vector2.Max(origin,contact),Head);
+                MomentFocus=(min+max)*.5f;MomentRadius=Mathf.Max(.75f,Mathf.Max(Vector2.Distance(MomentFocus,origin),Mathf.Max(Vector2.Distance(MomentFocus,contact),Vector2.Distance(MomentFocus,Head)))+.4f);MomentNode=hex;MomentDue=true;
+            }
+        }
+        // Fallback so the first hex is always the explained one: if the ghost crossed too late for the window before
+        // firing, freeze while the beam heads for the tail, or just after it reflects.
+        if(!MomentDue&&target is ArrowNode late&&Trail!=null){
+            Vector2 origin=late.transform.position;Vector2 end=LaserEnd(late),contact;bool due=false;
+            if(late.Phase==Node.NodePhase.Fired&&Trail.TryBlockBeam(origin,end,.05f,out contact))due=true;
+            else if(late.ReflectedReturnPending&&late.ReturnProgress<.3f){contact=late.LastBlockPoint;due=true;}
+            else contact=end;
+            if(due){
+                Vector2 min=Vector2.Min(Vector2.Min(origin,contact),Head),max=Vector2.Max(Vector2.Max(origin,contact),Head);
+                MomentFocus=(min+max)*.5f;MomentRadius=Mathf.Max(.75f,Mathf.Max(Vector2.Distance(MomentFocus,origin),Mathf.Max(Vector2.Distance(MomentFocus,contact),Vector2.Distance(MomentFocus,Head)))+.4f);MomentNode=late;MomentDue=true;
+            }
+        }
+    }
+    /// <summary>Where the hex's laser will end: the Nexus rim facing the node.</summary>
+    public static Vector2 LaserEnd(ArrowNode node){var stage=StageManager.instance;Vector2 o=node.transform.position;return stage.NexusPosition+(o-stage.NexusPosition).normalized*stage.NexusRadius;}
+    public static float SecondsToFire(ArrowNode node)=>UntilFire(node);
     private float InputLimit=>Mathf.Clamp(stage.Fever.Visuals==null?.375f:stage.Fever.Visuals.tutorialGhostInput,.15f,.85f);
     private float MotionSpeed=>Mathf.Max(.1f,actor.MoveSpeed*InputLimit);
     private float DefenseLead=>Mathf.Clamp(.65f*.50f/InputLimit,.35f,(Trail==null?.6782609f:Trail.Lifetime)+.20f); // Ghost route only; the actual shot clock is unchanged.
@@ -128,12 +184,13 @@ public sealed class CursorDashGhostDemonstration
     private static float UntilFire(ArrowNode node)=>node.Timeline==null?float.PositiveInfinity:node.SpawnedAt+(float)(node.Timeline.FireAt*node.BeatSeconds)-Time.time;
     private void PlanCrossing(ArrowNode node)
     {
-        Vector2 origin=node.transform.position,outward=(origin-stage.NexusPosition).normalized;
-        float gap=stage.Fever.Visuals==null?.60f:Mathf.Clamp(stage.Fever.Visuals.tutorialDefenseNexusGap,.3f,1.2f);
-        float distance=Mathf.Min(stage.NexusRadius+gap,Vector2.Distance(origin,stage.NexusPosition)-node.TutorialFootprint-.15f);
-        var middle=stage.NexusPosition+outward*Mathf.Max(stage.NexusRadius+.2f,distance);
-        var side=new Vector2(-outward.y,outward.x)*.60f;
-        approach=middle-side;cross=middle+side;if(Vector2.Distance(Head,cross)<Vector2.Distance(Head,approach)){var temp=approach;approach=cross;cross=temp;}
+        // One straight pass across the middle of the laser's path, slightly slanted toward the Nexus.
+        Vector2 origin=node.transform.position,end=LaserEnd(node),along=(end-origin).normalized;
+        var middle=Vector2.Lerp(origin,end,.5f);var normal=new Vector2(-along.y,along.x);
+        Vector2 slant=(normal+along*.45f).normalized,other=(-normal+along*.45f).normalized;
+        // Enter from the side the ghost is already on, so the pass needs no loop.
+        var side=Vector2.Dot(Head-middle,normal)<0?slant:other;
+        approach=middle-side*1.25f;cross=middle+side*1.25f;
     }
     private void PlanRoute(Vector2 end,float seconds,Vector2 arrival=default,NormalNode avoid=null,float clearance=0)
     {
@@ -196,7 +253,7 @@ public sealed class CursorDashGhostDemonstration
     /// <summary>Demonstrate only one kind from now on; the current demonstration nodes are put away.</summary>
     public void Demonstrate(int kind)
     {
-        if(Kind==kind)return;Kind=kind;nextKind=kind;
+        if(Kind==kind)return;Kind=kind;nextKind=kind;MomentDue=false;
         foreach(var pair in owned)if(pair.Key!=null&&pair.Key.gameObject.activeSelf&&pair.Key.Demonstration==this)pair.Key.ResetObject();
         owned.Clear();target=plannedTarget=null;crossing=false;routeSeconds=0;action=Action.Idle;nextSpawn=clock+.6f;
     }
@@ -233,11 +290,80 @@ public sealed class CursorDashGhostDemonstration
     }
     public void Missed(Node node){if(!Owns(node))return;Misses++;practice.TraceBeam(node,"ghost missed",node.transform.position);node.ResetObject();if(target==node)target=null;}
     public void BeginOutro(){outro=true;actor?.MoveStop();}
+    // Freeze-frame focus: the whole frame darkens; only the ghost (with its trail) and the node it is striking stay lit.
+    // The Nexus and the player cursor are composited by the board camera's image effect, so the veil is drawn by the
+    // later overlay camera, first in its pass. For the explained moment the ghost and the node (beam and break effects
+    // included, also those created while it plays) move onto that camera's layer and draw over the veil. Physics is
+    // unaffected: every layer collides with every layer and no gameplay query filters by layer. The HUD is a
+    // screen-space overlay and stays on top.
+    private readonly Dictionary<GameObject,int> lifted=new Dictionary<GameObject,int>();private readonly List<GameObject> liftOwners=new List<GameObject>();
+    private int liftLayer=-1;private bool highlightOn;private float veilShown;
+    private SpriteRenderer veil;private Sprite veilSprite;private Material veilMaterial;
+    private const float VeilAlpha=.76f;
+    public bool Highlighted=>liftLayer>=0;
+    /// <summary>Darken around the ghost and its node (fades in), or let go (fades out, then everything returns to its layer).
+    /// <paramref name="immediate"/> restores at once, for pooling and cancel.</summary>
+    public void Highlight(bool on,bool immediate=false)
+    {
+        if(!on){highlightOn=false;if(immediate){veilShown=0;RestoreLift();}return;}
+        if(stopped)return;
+        var camera=Camera.main;int layer=OverlayLayer();if(camera==null||layer<0)return;
+        if(liftLayer>=0&&liftLayer!=layer)RestoreLift();
+        highlightOn=true;liftLayer=layer;
+        if(!liftOwners.Contains(root))liftOwners.Add(root);if(target!=null&&target.gameObject.activeSelf&&!liftOwners.Contains(target.gameObject))liftOwners.Add(target.gameObject);
+        RefreshHighlight();
+        if(veil==null){
+            veilSprite=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,4,4),new Vector2(.5f,.5f),4);veilSprite.hideFlags=HideFlags.DontSave;
+            veilMaterial=new Material(Shader.Find("Sprites/Default")){hideFlags=HideFlags.DontSave,renderQueue=1000};
+            // Scene root, so no parent scale can shrink it; sized in world units each frame.
+            var go=new GameObject("Tutorial freeze veil"){hideFlags=HideFlags.DontSave};
+            veil=go.AddComponent<SpriteRenderer>();veil.sprite=veilSprite;veil.sharedMaterial=veilMaterial;veil.sortingOrder=-32000;veil.enabled=false;
+        }
+        veil.gameObject.layer=layer;PresentHighlight(0);
+    }
+    /// <summary>Per frame, unscaled (the world may be stopped): the veil fades in 0.3 s and out 0.45 s.</summary>
+    public void PresentHighlight(float unscaledDelta)
+    {
+        if(liftLayer<0)return;
+        veilShown=Mathf.MoveTowards(veilShown,highlightOn?1:0,unscaledDelta/(highlightOn?.3f:.45f));
+        if(!highlightOn&&veilShown<=0){RestoreLift();return;}
+        var camera=Camera.main;if(veil==null||camera==null)return;
+        float a=veilShown*veilShown*(3-2*veilShown);
+        veil.color=new Color(.02f,.014f,.05f,VeilAlpha*a);
+        float h=camera.orthographicSize*2.4f,w=h*Mathf.Max(1,camera.aspect)*1.2f;
+        veil.transform.position=new Vector3(camera.transform.position.x,camera.transform.position.y,0);veil.transform.localScale=new Vector3(w,h,1);veil.enabled=true;
+    }
+    private void RestoreLift()
+    {
+        if(liftLayer>=0){
+            foreach(var pair in lifted)if(pair.Key!=null)pair.Key.layer=pair.Value;
+            // Children created during the moment inherited the overlay layer: give them their owner's layer back.
+            foreach(var owner in liftOwners)if(owner!=null)foreach(var t in owner.GetComponentsInChildren<Transform>(true))if(t.gameObject.layer==liftLayer)t.gameObject.layer=t.parent!=null&&t.parent.gameObject.layer!=liftLayer?t.parent.gameObject.layer:owner.layer;
+        }
+        lifted.Clear();liftOwners.Clear();liftLayer=-1;highlightOn=false;veilShown=0;if(veil!=null)veil.enabled=false;
+    }
+    /// <summary>Lift anything new under the highlighted owners (break bursts, beam pieces spawned while the moment plays).</summary>
+    private void RefreshHighlight()
+    {
+        if(liftLayer<0||!highlightOn)return;
+        foreach(var owner in liftOwners){
+            if(owner==null)continue;
+            foreach(var t in owner.GetComponentsInChildren<Transform>(true)){var go=t.gameObject;if(go.layer==liftLayer)continue;if(!lifted.ContainsKey(go))lifted.Add(go,go.layer);go.layer=liftLayer;}
+        }
+    }
+    private static int OverlayLayer()
+    {
+        Camera best=null;var main=Camera.main;
+        foreach(var c in Camera.allCameras)if(c!=main&&c.orthographic&&c.clearFlags==CameraClearFlags.Depth&&c.cullingMask!=0&&(main==null||c.depth>main.depth)&&(best==null||c.depth>best.depth))best=c;
+        if(best==null)return -1;
+        for(int i=0;i<32;i++)if((best.cullingMask&(1<<i))!=0&&(main==null||(main.cullingMask&(1<<i))==0))return i;
+        return -1;
+    }
     public void Clear()
     {
-        if(stopped)return;stopped=true;actor?.MoveStop();Trail?.ClearTrail();
+        if(stopped)return;Highlight(false,true);stopped=true;actor?.MoveStop();Trail?.ClearTrail();
         foreach(var pair in owned)if(pair.Key!=null&&pair.Key.gameObject.activeSelf&&pair.Key.Demonstration==this)pair.Key.ResetObject();
         owned.Clear();target=null;if(root!=null)root.SetActive(false);
     }
-    public void Dispose(){Clear();if(root!=null)Object.Destroy(root);}
+    public void Dispose(){Clear();if(root!=null)Object.Destroy(root);if(veil!=null)Object.Destroy(veil.gameObject);if(veilSprite!=null)Object.Destroy(veilSprite);if(veilMaterial!=null)Object.Destroy(veilMaterial);}
 }

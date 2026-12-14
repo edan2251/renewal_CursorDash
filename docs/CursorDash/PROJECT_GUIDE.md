@@ -29,10 +29,10 @@
 | 플레이어 | `PlayerCharacterController`, `PlayerCharacterAfterImage`(꼬리), `VirtualJoyStick` |
 | 연출 | `CursorDashCircuits`, `CircuitPathGraph`, `LocalImpactDistortion`, `CursorForeground`, `NexusEnergy` 등 |
 | 조정값 | `CursorDashTuning`(허용 목록 파라미터), `Resources/CursorDash/VisualPrototype.asset`, `MultiplierDifficulty.asset` |
-| UI | `CursorDashMenuEconomy*`(메인·하단 랭킹/상점/설정 막대(`.Tabs`)·상점·구매 확인·결과 보상 줄·결과→잔액 재화 날림과 잔액 롤(`.Collect`), 코드로 생성), `CursorDashUiKit`(390×693 기준 프레임·공통 색·사각 버튼·선 아이콘), `CursorDashSettingsUI`·`CursorDashSettingsView*`(랭킹·설정 시트·Pause, `.Theme`이 실행 중 메인과 같은 모양으로 바꾸고 랭킹 내 줄(순위 칸)·언어 펼침 목록을 만듦. 프리팹의 2탭 막대는 메인에서 숨기고 그 자리에 메인의 3탭 막대가 놓임), `CursorDashTypography`(글꼴) |
+| UI | `CursorDashMenuEconomy*`(메인·하단 랭킹/상점/설정 막대(`.Tabs`)·상점·구매 확인·결과 보상 줄·결과→잔액 재화 날림과 잔액 롤(`.Collect`), 코드로 생성), `CursorDashUiKit`(390×693 기준 프레임·공통 색·사각 버튼·선 아이콘·글자 크기 6단계 `Type*`·시트 단위 `SheetUnit`·왼쪽 시작선 `EdgeMargin`), `CursorDashSettingsUI`·`CursorDashSettingsView*`(랭킹·설정 시트·Pause, `.Theme`이 실행 중 메인과 같은 모양·글자 크기 단계로 바꾸고 랭킹 내 줄(순위 칸)·언어 펼침 목록을 만듦. 프리팹의 2탭 막대는 메인에서 숨기고 그 자리에 메인의 3탭 막대가 놓임), `CursorDashTypography`(글꼴) |
 | 아이콘 | `CursorDashLineIcon`은 `Resources/CursorDash/Icons/<Glyph>.png`(Lucide 1.91.0 ISC, Google G 공식, 튜토리얼 손은 Phosphor 2.1.1 MIT)가 있으면 그 그림을 그리고 없으면 선으로 그린다. 출처·라이선스는 `Icons/ThirdPartyNotices.txt`. 설정의 `MenuIcons`(트로피·설정·되돌리기·지구본·⌄)도 같은 Lucide 그림. 새 아이콘은 SVG를 256px 흰색 PNG로 렌더해 같은 이름으로 넣는다(스프라이트, 밉맵, 무압축). |
 | 로비 부품 | `CursorDashMenuEconomy`(+`.Layout` `.Tabs` `.Collect` 재화 비행 `.Login` 로그인 상태 `.Unlock` 자물쇠·깨짐 `.NoAds` 광고 제거 보상 화면), `CursorDashLanguageList`(로그인·설정 공용 언어 목록). 설정 시트 캔버스는 실행 중 로비 위(메뉴+170)로 올린다. |
-| 튜토리얼 | `CursorDashPractice`(+`.Guide`: 이동·원형·육각 단계와 판정), `CursorDashGhostDemonstration`(회색 고스트, 현재 행동 `Current`), `CursorDashTutorialOverlay`(왼쪽 위 단계 표시·손 안내·고스트 설명·진행 점, 코드로 생성), `CursorDashGuideFlow`(진행·마무리 시계) |
+| 튜토리얼 | `CursorDashPractice`(+`.Guide`: 이동·원형·육각 단계, 첫 시연 멈춤 → 체크 한 번 → 슬로모션 → 연습 순서와 판정, `StageManager.SetGuideTimeScale`를 부드러운 트윈으로 조절), `CursorDashGhostDemonstration`(하늘색 고스트·시연 노드, 멈출 순간 `MomentDue`, 멈춤 강조 `Highlight`/`PresentHighlight`: UI 카메라 층의 어두운 막(페이드 인/아웃) 위로 고스트·노드 계층을 옮기고 막이 걷히면 되돌림. 넥서스·내 커서는 보드 카메라 이미지 효과로 합성되므로 월드 막으로는 덮이지 않음), `CursorDashTutorialOverlay`(체크리스트·곡선 손 안내·고스트 고리·육각 점선 길·멈춤 문구와 체크 버튼(누름 연출), 코드로 생성. `CursorDashRingLine` 그림), `CursorDashGuideFlow`(진행·마무리 시계). 멈춤은 `StageManager.SetGuideTimeScale` |
 | 계정·결제 | `Services/CursorDashGuestSession*`(Firebase REST: 게스트·Google·랭킹·진행·지갑), `DummyIAP`, `CursorDashDeviceShop` |
 | 광고 | `Scripts/Ads/CursorDashRoundAds`(asmdef `CursorDash.Ads`, 광고 표시·닫힘·보상 이벤트를 밖으로 알림), `DummyAds`, `DummyAdView` |
 | 데이터 추적 | `Assets/DummyAnalytics/`(수업 모듈, 고치지 않음), `Services/CursorDashAnalytics`(어디서 무엇을 기록할지, 모듈 오브젝트를 코드로 만듦). 초기화는 `CursorDashGuestSession.SetTokens`(로그인·토큰 갱신마다) |
@@ -46,6 +46,7 @@
 - `Assets/WebGLTemplates/CursorDash/` — 빌드 템플릿(`PROJECT:CursorDash`).
 - `Assets/StreamingAssets/cursordash-firebase.json`, `cursordash-google.html` — Firebase 설정과 Google 로그인 페이지.
 - `Assets/Resources/` 전체 — 코드가 이름으로 불러오는 셰이더·폰트·커서 스프라이트·프로필.
+- `Assets/Editor/Fonts/SarasaUI/` — 일본어·중국어 메뉴 아틀라스(`Sarasa UI J/SC Menu SDF`, 정적 2048×1024, 48pt, 패딩 6)를 다시 굽는 원본 TTF. 빌드에는 들어가지 않으며 미사용 에셋 검사에 잡혀도 지우지 않는다. 플레이어 문구는 `CursorDashUiKit.T(ko, en, ja, zh)`로 쓰고 ja/zh에서는 `RegionalFont`로 글꼴을 바꾼다(이사만루에는 한자가 없다). 문구를 추가하면 아틀라스를 다시 구워 □를 막는다. 모의 광고 화면(IMGUI)은 TMP를 못 써서 `Resources/CursorDash/Fonts/Sarasa UI J Ad.ttf`·`SC Ad.ttf`(광고 문구 글자만 남긴 약 15KB 부분 글꼴, fontTools로 이 원본에서 잘라냄)를 쓰고, 없으면 영어로 나온다. 광고 문구를 바꾸면 이 두 파일도 다시 만든다.
 
 ## 5. 개발 도구 (`Assets/Editor/CursorDashTools`, 메뉴 `Tools → CursorDash`)
 

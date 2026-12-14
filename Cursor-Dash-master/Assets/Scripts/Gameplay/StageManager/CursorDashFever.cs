@@ -27,7 +27,8 @@ public sealed class CursorDashFever : MonoBehaviour
     public float NoticePresentation=>NoticeBlocking?0:noticeReveal;
     public bool NoticeBlocking=>entryNotice||noticeQueued||notice.Active;
     public Color TutorialInk=>Visuals==null?new Color(.55f,.58f,.62f):Visuals.tutorialInk;
-    public float TutorialPower=>stage?.Practice?.Guided==true?(TutorialResetProgress>=0?(float)CursorDashGuideFlow.ResetPower(TutorialResetProgress):0):1;
+    // The tutorial plays in the real game colours from the first frame (no grey "powered-off" Nexus snapping in).
+    public float TutorialPower=>1;
     public CursorDashGuideView GuideView {get;private set;}
     public bool NoticeActive=>notice.Active;
     public float NoticeTimeScale=>(float)notice.TimeScale;

@@ -56,6 +56,9 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
     private bool Owned(string id) => id == "classic" || Ready && account.ShopHasCursor(id);
     private static string N(long n) => n.ToString("N0", CultureInfo.InvariantCulture);
     private static string T(string ko, string en, string ja, string zh) => Kit.T(ko, en, ja, zh);
+    /// <summary>Store prices are in won: "1,500원" in Korean, "₩1,500" in the other menu languages.</summary>
+    private static string Price(DummyProduct product) => product == null ? "" :
+        CursorDashTuning.MenuLanguage == "ko" ? product.price : "₩" + product.price.Replace("원", "").Trim();
 
     public void Initialize(CursorDashSpaceFlow owner, CursorDashMainMenuView view, TestMode mode)
     {
@@ -236,7 +239,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         {
             // The item bobs gently above its amount, like the lobby cursor: inviting, while the numbers stay still to read.
             confirmAge += Time.unscaledDeltaTime;
-            float calm = 1f - Mathf.Clamp01(CursorDashTuning.Number("user.vfxReduction", 0));
+            float calm = CursorDashTuning.VfxIntensity;
             float phase = confirmAge * Mathf.PI * 2f / ConfirmBobSeconds;
             float rise = (1f - Kit.EaseOut(confirmAge / .3f)) * -14f;
             var bob = new Vector2(0, ConfirmIconY + rise + ConfirmBobHeight * Mathf.Sin(phase) * calm);
@@ -360,7 +363,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         showcaseAge = Mathf.Min(1f, showcaseAge + dt / .34f);
         float grow = Mathf.Lerp(.45f, 1f, Kit.EaseOut(showcaseAge));
         // A slow float: the cursor rises and sinks a few units and leans a little, never resting still.
-        float calm = 1f - Mathf.Clamp01(CursorDashTuning.Number("user.vfxReduction", 0));
+        float calm = CursorDashTuning.VfxIntensity;
         float phase = Time.unscaledTime * Mathf.PI * 2f / FloatSeconds;
         showcaseDrift = new Vector2(0, FloatHeight * Mathf.Sin(phase) * calm);
         float lean = ShowcaseTilt + FloatLean * Mathf.Sin(phase - .9f) * calm;
@@ -518,7 +521,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
                 float appear = Mathf.Clamp01((rewardBlend - .2f) / .5f);
                 // A gentle blink once settled: full → about half → full, about once a second.
                 float blink = rewardAge < RewardBlinkAt ? 0f : .5f - .5f * Mathf.Cos((rewardAge - RewardBlinkAt) * Mathf.PI * 2f / 1.1f);
-                float depth = .5f * (1f - Mathf.Clamp01(CursorDashTuning.Number("user.vfxReduction", 0)));
+                float depth = .5f * CursorDashTuning.VfxIntensity;
                 rewardAlpha = appear * (1f - depth * blink);
             }
             else
@@ -572,19 +575,21 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
             int bonus = DummyIAP.BonusPercent(row.product);
             row.bonus.text = bonus > 0 ? "+" + bonus + "%" : "";
             row.bonus.rectTransform.anchoredPosition = new Vector2(32f + width + 8f + 30f, -2);
-            row.price.text = pending ? T("대기 중", "Pending", "保留中", "待处理") : row.product.price;
+            row.price.text = pending ? T("대기 중", "Pending", "保留中", "待处理") : Price(row.product);
             row.button.interactable = Ready && !checkingOut && !pending;
-            float alpha = row.button.interactable ? 1f : .36f;
-            row.amount.alpha = alpha; row.button.GetComponent<CanvasGroup>().alpha = alpha;
+            float alpha = row.button.interactable ? 1f : Kit.ReadableAlpha;
+            // The amount sits inside the button's group when it is a child; dimming both would square the alpha.
+            row.amount.alpha = row.amount.transform.IsChildOf(row.button.transform) ? 1f : alpha;
+            row.button.GetComponent<CanvasGroup>().alpha = alpha;
         }
         var ads = DummyIAP.GetProduct(DummyIAP.NoAdsId);
         bool adsOwned = DummyIAP.IsOwned(ads.id), adsPending = account?.ShopPendingProduct(ads.id) == true;
         bool restoringAds = !account.DeviceTesting && account.CheckingLegacyNoAds && !adsOwned;
         adsLabel.text = T("광고 제거", "Remove ads", "広告を削除", "移除广告");
         adsPriceLabel.text = adsOwned ? T("보유", "Owned", "購入済", "已购") : adsPending ? T("대기 중", "Pending", "保留中", "待处理") :
-            restoringAds ? T("확인 중", "Checking", "確認中", "查询中") : ads.price;
+            restoringAds ? T("확인 중", "Checking", "確認中", "查询中") : Price(ads);
         removeButton.interactable = Ready && !checkingOut && !restoringAds && !adsOwned && !adsPending;
-        removeButton.GetComponent<CanvasGroup>().alpha = removeButton.interactable ? 1f : .36f;
+        removeButton.GetComponent<CanvasGroup>().alpha = removeButton.interactable ? 1f : Kit.ReadableAlpha;
 
         if (confirming != null)
         {
@@ -592,7 +597,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
             bool bundle = product != null && product.coins > 0;
             confirmCurrency.enabled = bundle; confirmBlock.gameObject.SetActive(!bundle);
             confirmAmount.text = bundle ? "+" + N(product.coins) : T("광고 제거", "Remove ads", "広告を削除", "移除广告");
-            string price = product?.price ?? "";
+            string price = Price(product);
             yesText.text = CursorDashTuning.MenuLanguage == "en" ? "Pay " + price : price + T(" 결제", "", " で購入", " 支付");
             cancelText.text = T("취소", "Cancel", "キャンセル", "取消");
             // The mock-payment note is for the editor and development builds only.

@@ -42,7 +42,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
     public void RequireFreshTap() { releaseToStart = true; releaseToAcknowledge = true; }
     private Vector2 direction=Vector2.up,endpoint;private float age,distance;
     private System.Numerics.BigInteger bestNumber;
-    private bool quick,ringStarted,cursorStarted,pauseWasActive,releaseToStart,newRecord;private string bestValue="0",roundValue="0";
+    private bool quick,arcLaunch,ringStarted,cursorStarted,pauseWasActive,releaseToStart,newRecord;private string bestValue="0",roundValue="0";
     private float returnMove,returnHold,finalBreathAge;private bool releaseToAcknowledge;
     private bool revealingMain;
     private float revealAge;
@@ -84,13 +84,19 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
             if (IsMenu) return bestValue;
             if (ShowingFinal) return roundValue;
             if (IsReturning) return CursorDashScoreCountdown.Blend(revealStartScore, bestNumber, ReturnRevealProgress).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (IsStarting && !quick && TutorialEntry) return bestValue; // The tutorial has no score: BEST only fades.
             if (IsStarting && !quick)
                 return CursorDashScoreCountdown.At(bestNumber, timeline.ScoreCountProgress).ToString(System.Globalization.CultureInfo.InvariantCulture);
             return stage.Fever.Model.PointsText;
         }
     }
     public float ScoreFontRelease=>IsStarting?(float)CursorDashStartTimeline.Smooth((StartProgress-.35)/.35):IsMenu?0:1;
-    public float StartProgress=>quick?Mathf.Clamp01(age/.24f):(float)(timeline?.Progress??0);
+    /// <summary>Starting the tutorial: the same lobby launch as a normal round, but no score countdown (BEST only fades).</summary>
+    public bool TutorialEntry=>CursorDashSession.CurrentMode==CursorDashSession.Mode.Tutorial;
+    // Quick starts (restart, direct launch) form the Nexus in 0.24 s as before; the cursor then takes the same curved
+    // glide as the lobby launch, from the Nexus centre at playable size.
+    private const float QuickLead=.06f,QuickGlide=.85f;
+    public float StartProgress=>quick?Mathf.Clamp01(age/(QuickLead+QuickGlide)):(float)(timeline?.Progress??0);
     public void Initialize(StageManager owner)
     {
         stage=owner;profile=stage.Fever.Visuals;logoView=stage.MainLogoView;menuView=stage.MainMenuView;CreateMenu();
@@ -119,7 +125,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
             float height=logo.sprite==null?240:780*logo.sprite.rect.height/Mathf.Max(1,logo.sprite.rect.width);logoRect.sizeDelta=new Vector2(780,height);
         }
         var hint=new GameObject("Start prompt",typeof(RectTransform)){hideFlags=HideFlags.DontSave};hint.transform.SetParent(canvasRoot.transform,false);
-        prompt=hint.AddComponent<TextMeshProUGUI>();prompt.font=CursorDashTypography.Medium;prompt.fontSize=38;prompt.text="클릭해서 게임 시작";prompt.alignment=TextAlignmentOptions.Center;prompt.raycastTarget=false;
+        prompt=hint.AddComponent<TextMeshProUGUI>();prompt.font=CursorDashUiKit.RegionalFont(CursorDashTuning.MenuLanguage)??CursorDashTypography.Medium;prompt.fontSize=38;prompt.text=CursorDashUiKit.T("클릭해서 게임 시작","Click to start","クリックでスタート","点击开始游戏");prompt.alignment=TextAlignmentOptions.Center;prompt.raycastTarget=false;
         prompt.rectTransform.anchorMin=prompt.rectTransform.anchorMax=new Vector2(.5f,.20f);prompt.rectTransform.sizeDelta=new Vector2(1000,90);
         var caption=new GameObject("BEST caption",typeof(RectTransform)){hideFlags=HideFlags.DontSave};caption.transform.SetParent(canvasRoot.transform,false);
         bestCaption=caption.AddComponent<TextMeshProUGUI>();bestCaption.font=CursorDashTypography.Medium;bestCaption.fontSize=27;bestCaption.text="BEST";bestCaption.alignment=TextAlignmentOptions.Center;bestCaption.raycastTarget=false;
@@ -149,21 +155,21 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         if(IsStarting)return false;
         stage.Ads?.BeginRound();
         CursorDashSession.EnterGameOnLoad=false;stage.PrepareSpace();stage.SetSpaceState(StageManager.RoundState.Starting);quick=fast;age=0;ringStarted=cursorStarted=false;
-        bool lobbyLaunch=HasLobby&&!fast;
+        bool lobbyLaunch=HasLobby&&!fast;arcLaunch=lobbyLaunch||fast;
         // From the lobby the cursor leaves first and the Nexus forms where it stood.
         double nexusAt=lobbyLaunch?.30:profile==null?.42:profile.spaceNexusAt;
         // From the lobby the launch ends the moment the cursor arrives: no idle wait before control.
         double seconds=(profile==null?1.35:profile.spaceStartSeconds)*(lobbyLaunch?LobbyPace:1);
         timeline=new CursorDashStartTimeline(seconds,profile==null?.28:profile.spaceRetreatEnd,profile==null?.82:profile.spaceRebuildEnd,nexusAt,profile==null?.64:profile.spaceCursorAt,profile==null?.10:profile.spaceRingLead,profile==null?.045:profile.spaceBodyOvershoot,profile==null?.18:profile.spaceCursorAcceleration,profile==null?.55:profile.spaceScoreOpacityEnd);
-        direction=lobbyLaunch?LobbyHeading:launchDirection.sqrMagnitude>.001f?launchDirection.normalized:Vector2.up;
+        direction=lobbyLaunch||fast?LobbyHeading:launchDirection.sqrMagnitude>.001f?launchDirection.normalized:Vector2.up;
         launchScale=lobbyLaunch?LobbyCursorScale():1;
         launchOrigin=stage.NexusPosition+(lobbyLaunch?LobbyCursorDrift():Vector2.zero);
         distance=profile==null?.95f:Mathf.Clamp(profile.spaceCursorDistance,.2f,1.5f);
         var camera=Camera.main;float margin=CursorDashTuning.Number("player.margin",.08f);
         Vector2 lo=camera.ViewportToWorldPoint(new Vector3(margin,margin,0)),hi=camera.ViewportToWorldPoint(new Vector3(1-margin,1-margin,0));
         endpoint=PlayerCharacterController.ClampPosition(stage.NexusPosition+direction*distance,lo,hi);
-        if(lobbyLaunch){
-            // The lobby cursor shoots off along its heading and glides to a stop, turning steadily toward its side.
+        if(arcLaunch){
+            // The cursor shoots off along its heading and glides to a stop, turning steadily toward its side.
             PlanLobbyArc(lo,hi);
             endpoint=arcPoints[ArcSamples];
         }
@@ -286,28 +292,35 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         else LaunchSelectedMode();
     }
     // Explicit existing tool commands retain their selected mode, including from Main before first guide.
-    public void LaunchSelectedMode(){timeline=null;stage.SetSpaceState(StageManager.RoundState.Ended);Begin(true,Vector2.up);}
+    public void LaunchSelectedMode()
+    {
+        // Replaying the tutorial from Settings (over the lobby) enters exactly like the first time: from the lobby cursor.
+        bool fromLobby=TutorialEntry&&HasLobby&&IsMenu;
+        timeline=null;stage.SetSpaceState(StageManager.RoundState.Ended);
+        if(fromLobby)Begin(false,LobbyHeading);else Begin(true,Vector2.up);
+    }
     public void Advance(float delta)
     {
         if(IsReturning){AdvanceReturn(delta);return;}
         if(!IsStarting)return;
         if(CursorDashRuntimeUI.InputBlocked){Home();return;}
         age+=Mathf.Max(0,delta);timeline.Advance(delta);float progress=StartProgress;
-        float ring=quick?Mathf.SmoothStep(0,1,progress/.20f):(float)timeline.Ring;
-        float nexus=quick?(float)CursorDashStartTimeline.Body((progress-.12f)/.58f,.045):(float)timeline.Nexus;
+        float formed=quick?Mathf.Clamp01(age/.24f):0;
+        float ring=quick?Mathf.SmoothStep(0,1,formed/.20f):(float)timeline.Ring;
+        float nexus=quick?(float)CursorDashStartTimeline.Body((formed-.12f)/.58f,.045):(float)timeline.Nexus;
         bool lobbyLaunch=HasLobby&&!quick;
-        // From the lobby the glide itself carries the easing (fast start, soft stop), so time runs straight through it.
-        float cursor=quick?(float)CursorDashStartTimeline.Launch((progress-.24f)/.76f):lobbyLaunch?Mathf.Clamp01((progress-LobbyLaunchFrom)/(1-LobbyLaunchFrom)):(float)timeline.Cursor;
+        // The glide itself carries the easing (fast start, soft stop), so time runs straight through it.
+        float cursor=quick?Mathf.Clamp01((age-QuickLead)/QuickGlide):lobbyLaunch?Mathf.Clamp01((progress-LobbyLaunchFrom)/(1-LobbyLaunchFrom)):(float)timeline.Cursor;
         Vector2 glidePoint=Vector2.zero;float glideHeading=0,glideCovered=0;
-        if(lobbyLaunch&&cursor>0)SampleLobbyArc(cursor,out glidePoint,out glideHeading,out glideCovered);
+        if(arcLaunch&&cursor>0)SampleLobbyArc(cursor,out glidePoint,out glideHeading,out glideCovered);
         SetNexus(nexus,ring);
         if(ring>0&&!ringStarted){ringStarted=true;stage.Fever.StartRingPulse(profile==null?780:profile.spaceRingBoost,profile==null?.30f:profile.spaceRingDecay);}
         // Lobby launch: the large cursor shoots forward and shrinks to its playable size on the way.
         float size=lobbyLaunch?Mathf.Lerp(launchScale,1,(float)CursorDashStartTimeline.Smooth((cursor>0?glideCovered:0)*1.15)):1;
         if(cursor>0){
-            Vector2 origin=lobbyLaunch?launchOrigin:stage.NexusPosition;
+            Vector2 origin=arcLaunch?launchOrigin:stage.NexusPosition;
             if(!cursorStarted){cursorStarted=true;SetCursor(true,origin,size);PlayerCharacterAfterImage.instance?.DrawEntryPoint();}
-            if(lobbyLaunch){
+            if(arcLaunch){
                 // The head follows the glide's own heading, which keeps turning smoothly until the cursor rests.
                 float radians=glideHeading*Mathf.Deg2Rad;direction=new Vector2(Mathf.Cos(radians),Mathf.Sin(radians));
                 SetCursor(true,glidePoint,size);
@@ -322,7 +335,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         }
         bool released=!Input.GetMouseButton(0)&&Input.touchCount==0;
         // From the lobby a finger already down at the handoff steers at once instead of waiting for a lift and a second press.
-        if(progress>=1&&(released||lobbyLaunch)){
+        if(progress>=1&&(released||arcLaunch)){
             LastStartSeconds=age;timeline=null;SetMenuVisible(false);
             SetNexus(1,1);SetCursor(true,endpoint);PlayerCharacterAfterImage.instance?.FinishEntry();SetHud(true);stage.BeginSpaceGameplay();
             if(!released)stage.AdoptHeldPointer();
@@ -404,15 +417,16 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
             float alpha=IsMenu||IsReturning? .75f: .75f*(1-(float)CursorDashStartTimeline.Smooth(timeline.Progress/.30));
             if (economy != null)
             {
-                if (IsMenu) alpha = .36f;
-                else if (IsReturning) alpha = Mathf.Lerp(.75f, .36f, ReturnRevealProgress);
-                else alpha *= .36f / .75f;
+                if (IsMenu) alpha = CursorDashUiKit.ReadableAlpha;
+                else if (IsReturning) alpha = Mathf.Lerp(.75f, CursorDashUiKit.ReadableAlpha, ReturnRevealProgress);
+                else alpha *= CursorDashUiKit.ReadableAlpha / .75f;
             }
             alpha*=CursorDashGlitch.BestShown;
             if(menuView!=null)menuView.PresentCaption(local,ShowingFinal,stage.RecordEligible,newRecord,recordPulse,alpha);
             else{
                 bestCaption.rectTransform.anchoredPosition=local;
-                bestCaption.text=ShowingFinal?(stage.RecordEligible?"이번 점수":"이번 점수 / 기록 제외"):newRecord?"NEW BEST":"BEST";
+                var regional=ShowingFinal?CursorDashUiKit.RegionalFont(CursorDashTuning.MenuLanguage):null;bestCaption.font=regional!=null?regional:CursorDashTypography.Medium;
+                bestCaption.text=ShowingFinal?(stage.RecordEligible?CursorDashUiKit.T("이번 점수","This run","今回のスコア","本局得分"):CursorDashUiKit.T("이번 점수 / 기록 제외","This run / not recorded","今回のスコア / 記録対象外","本局得分 / 不计入纪录")):newRecord?"NEW BEST":"BEST";
                 bestCaption.rectTransform.localScale=Vector3.one*(1+.10f*recordPulse);
                 bestCaption.color=new Color(1,1,1,alpha);
             }

@@ -16,7 +16,7 @@ public sealed partial class CursorDashSettingsView
     private bool themed, confirmQuit;
     private TMP_Text myPlace;
     private CursorDashLanguageList languageMenu;
-    private CursorDashLineIcon languageChevron, accountIcon;
+    private CursorDashLineIcon languageChevron, accountIcon, googleIcon;
     private RectTransform quitLayer;
     private GameObject pauseContent;
 
@@ -56,6 +56,72 @@ public sealed partial class CursorDashSettingsView
         foreach (var row in rows)
             if (row.slider != null && row.slider.handleRect != null) row.slider.handleRect.sizeDelta = new Vector2(14, 14);
         ThemePause();
+        ApplyTypeScale();
+    }
+
+    // ---- Type scale ----
+
+    /// <summary>Snaps the authored sheet labels to the menu's six sizes. Numbers and button words take Bold, descriptions Medium.</summary>
+    private void ApplyTypeScale()
+    {
+        foreach (string heading in new[] { "Audio heading", "Effects heading", "Player column", "Score column", "Top ten" })
+            Type(FindLabel(heading), Kit.TypeCaption, false);
+        Type(rankingBestCaption, Kit.TypeCaption, false);
+        Type(rankingBest, Kit.TypeDisplay, true);
+        foreach (var row in rows)
+        {
+            if (row.slider == null) continue;
+            var root = row.slider.transform.parent;
+            var name = root.Find(row.key + " label");
+            Type(name != null ? name.GetComponent<TMP_Text>() : null, Kit.TypeBody, false);
+            Type(row.value, Kit.TypeLabel, true);
+        }
+        Type(replayTutorial != null ? replayTutorial.GetComponentInChildren<TMP_Text>(true) : null, Kit.TypeLabel, true);
+        Type(languageLabel, Kit.TypeLabel, true);
+        Type(guestActionLabel, Kit.TypeLabel, true);
+        Type(googleLinkLabel, Kit.TypeLabel, true);
+        Type(rankingNotice, Kit.TypeLabel, false);
+        Type(cloudStatus, Kit.TypeLabel, false);
+        Type(cloudPlayer, Kit.TypeLabel, false);
+        Type(myPlace, Kit.TypeLabel, true);
+        Type(cloudScore, Kit.TypeLabel, true);
+        if (rankingRows != null)
+            foreach (var line in rankingRows)
+            {
+                if (line == null) continue;
+                Type(line.place, Kit.TypeLabel, true); Type(line.player, Kit.TypeLabel, false); Type(line.score, Kit.TypeLabel, true);
+            }
+        foreach (var header in new[] { rankingHeaderAnimation, settingsHeaderAnimation })
+        {
+            var title = header != null ? header.Find("Menu title") : null;
+            Type(title != null ? title.GetComponent<TMP_Text>() : null, Kit.TypeBody, true);
+        }
+    }
+
+    private TMP_Text FindLabel(string name)
+    {
+        foreach (var label in GetComponentsInChildren<TMP_Text>(true)) if (label.name == name) return label;
+        return null;
+    }
+
+    private void Type(TMP_Text label, float frameSize, bool bold)
+    {
+        if (label == null) return;
+        float size = frameSize * Kit.SheetUnit;
+        label.fontSize = label.fontSizeMax = size;
+        label.fontSizeMin = Mathf.Min(label.fontSizeMin, size);
+        var weight = bold ? CursorDashTypography.Bold : CursorDashTypography.Medium;
+        if (weight == null || fonts == null) return;
+        MenuText entry = null;
+        if (menuTexts != null) foreach (var item in menuTexts) if (item != null && item.label == label) { entry = item; break; }
+        if (entry == null || entry.korean == null) { fonts.Bind(label, weight); return; }
+        // Translated copy remembers its Korean font: the new weight becomes that font, and a regional font
+        // already shown for Japanese or Chinese stays until the language changes back.
+        var shownFont = label.font; var shownMaterial = label.fontSharedMaterial;
+        bool regional = shownFont != entry.originalFont;
+        fonts.Bind(label, weight);
+        entry.originalFont = label.font; entry.originalMaterial = label.fontSharedMaterial;
+        if (regional) { label.font = shownFont; label.fontSharedMaterial = shownMaterial; }
     }
 
     // ---- Account buttons (ranking panel) ----
@@ -66,7 +132,7 @@ public sealed partial class CursorDashSettingsView
     private void ThemeAccountButtons()
     {
         if (guestAction != null) accountIcon = ThemeAccountButton(guestAction, guestActionLabel, Glyph.LogOut);
-        if (googleLink != null) ThemeAccountButton(googleLink, googleLinkLabel, Glyph.Google);
+        if (googleLink != null) googleIcon = ThemeAccountButton(googleLink, googleLinkLabel, Glyph.Google);
         LayoutAccountButtons();
     }
 
@@ -89,7 +155,7 @@ public sealed partial class CursorDashSettingsView
             r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.pivot = new Vector2(.5f, .5f);
             r.offsetMin = new Vector2(50, 2); r.offsetMax = new Vector2(-12, -2);
             label.alignment = TextAlignmentOptions.Center; label.color = Kit.Ink;
-            label.enableAutoSizing = true; label.fontSizeMin = 12; label.fontSizeMax = 17;
+            label.enableAutoSizing = true;
         }
         return icon;
     }
@@ -114,6 +180,33 @@ public sealed partial class CursorDashSettingsView
     {
         if (accountIcon != null) accountIcon.Kind = signed ? Glyph.LogOut : Glyph.User;
         LayoutAccountButtons();
+        CenterAccountContent();
+    }
+
+    private const float AccountIconGap = 8f, AccountPadding = 12f;
+
+    private void CenterAccountContent()
+    {
+        CenterAccount(guestAction, guestActionLabel, accountIcon);
+        CenterAccount(googleLink, googleLinkLabel, googleIcon);
+    }
+
+    /// <summary>Icon and name are one group centred in the button, not a pinned icon beside separately centred text.</summary>
+    private static void CenterAccount(Button button, TMP_Text label, CursorDashLineIcon icon)
+    {
+        if (button == null || label == null || icon == null) return;
+        var plate = (RectTransform)button.transform;
+        float iconSize = icon.rectTransform.sizeDelta.x;
+        float room = Mathf.Max(1f, plate.sizeDelta.x - AccountPadding * 2f - iconSize - AccountIconGap);
+        float text = Mathf.Min(room, Mathf.Ceil(label.GetPreferredValues(label.text, room, 0f).x) + 2f);
+        float left = -(iconSize + AccountIconGap + text) * .5f;
+        var mark = icon.rectTransform;
+        mark.anchorMin = mark.anchorMax = new Vector2(.5f, .5f);
+        mark.anchoredPosition = new Vector2(left + iconSize * .5f, 0);
+        var r = label.rectTransform;
+        r.anchorMin = r.anchorMax = r.pivot = new Vector2(.5f, .5f);
+        r.sizeDelta = new Vector2(text, plate.sizeDelta.y - 4f);
+        r.anchoredPosition = new Vector2(left + iconSize + AccountIconGap + text * .5f, 0);
     }
 
     /// <summary>The personal line takes the table's columns: place (in the highlight colour), name, best.</summary>
@@ -146,7 +239,7 @@ public sealed partial class CursorDashSettingsView
         languageChevron.rectTransform.localEulerAngles = new Vector3(0, 0, 180);
         float top = button.anchoredPosition.y + button.sizeDelta.y * .5f + 6f;
         languageMenu = CursorDashLanguageList.Create(parent, button.anchorMin, new Vector2(button.anchoredPosition.x, top),
-            Mathf.Max(150f, button.sizeDelta.x), 48f, 18f, false, fonts, sample.font, ChooseLanguage);
+            Mathf.Max(150f, button.sizeDelta.x), 48f, Kit.TypeLabel * Kit.SheetUnit, false, fonts, CursorDashTypography.Bold ?? sample.font, ChooseLanguage);
     }
 
     private void LanguagePressed()
@@ -183,20 +276,32 @@ public sealed partial class CursorDashSettingsView
         Iconize(retry, Glyph.Replay, new Vector2(-64, middle - 130), new Vector2(64, 64), 34);
         Iconize(home, Glyph.Home, new Vector2(64, middle - 130), new Vector2(64, 64), 34);
         PauseSlider("user.master", Glyph.Volume, middle - 210);
-        PauseSlider("user.vfxReduction", Glyph.Effects, middle - 262);
+        PauseSlider("user.vfx", Glyph.Effects, middle - 262);
 
         confirmQuit = true;
         quitLayer = Kit.Stretch("Leave round", pausePlacement);
         var center = Kit.Rect("Question", quitLayer, new Vector2(.5f, 1), new Vector2(0, -265), new Vector2(360, 160));
         var question = Kit.Label("Title", center, new Vector2(.5f, 1), new Vector2(0, -20), new Vector2(360, 40), 28, TextAlignmentOptions.Center, Kit.Ink, fonts, sample.font);
-        question.text = Kit.T("이번 판 종료", "End this round", "このラウンドを終了", "结束本局");
+        AddMenuText(question, "이번 판 종료", "End this round", "このラウンドを終了", "结束本局");
         var cancel = Kit.TextButton("Cancel", center, new Vector2(.5f, 1), new Vector2(-89, -110), new Vector2(166, 66), Kit.ButtonStyle.Line,
             () => ShowQuit(false), fonts, sample.font, null, out var cancelLabel);
-        cancelLabel.text = Kit.T("취소", "Cancel", "キャンセル", "取消"); cancelLabel.fontSize = cancelLabel.fontSizeMax = 22;
+        AddMenuText(cancelLabel, "취소", "Cancel", "キャンセル", "取消"); cancelLabel.fontSize = cancelLabel.fontSizeMax = Kit.TypeBody * Kit.SheetUnit;
         var leave = Kit.TextButton("Leave", center, new Vector2(.5f, 1), new Vector2(89, -110), new Vector2(166, 66), Kit.ButtonStyle.Fill,
             () => { ShowQuit(false); owner?.Home(); }, fonts, sample.font, null, out var leaveLabel);
-        leaveLabel.text = Kit.T("종료", "End", "終了", "结束"); leaveLabel.fontSize = leaveLabel.fontSizeMax = 22;
+        AddMenuText(leaveLabel, "종료", "End", "終了", "结束"); leaveLabel.fontSize = leaveLabel.fontSizeMax = Kit.TypeBody * Kit.SheetUnit;
         quitLayer.gameObject.SetActive(false);
+        ApplyMenuLanguage(CursorDashTuning.MenuLanguage);
+    }
+
+    /// <summary>Runtime-built copy joins the authored menu texts, so a later language change relabels it and swaps its font.</summary>
+    private void AddMenuText(TMP_Text label, string ko, string en, string ja, string zh)
+    {
+        label.text = ko;
+        var entry = new MenuText { label = label, english = en, japanese = ja, chinese = zh, korean = ko, originalFont = label.font, originalMaterial = label.fontSharedMaterial };
+        int count = menuTexts == null ? 0 : menuTexts.Length;
+        var grown = new MenuText[count + 1];
+        if (count > 0) System.Array.Copy(menuTexts, grown, count);
+        grown[count] = entry; menuTexts = grown;
     }
 
     private void Iconize(Button button, Glyph glyph, Vector2 center, Vector2 size, float iconSize)

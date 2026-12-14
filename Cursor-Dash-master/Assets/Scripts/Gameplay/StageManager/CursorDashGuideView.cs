@@ -29,7 +29,7 @@ public sealed class CursorDashGuideView
         var r=noticeRoot.GetComponent<RectTransform>();r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;
         white=noticeRoot.AddComponent<Image>();white.color=Color.white;white.raycastTarget=false;
         notice=Label("First fever exact wording",noticeRoot.transform,60,new Vector2(.5f,.5f),new Vector2(960,300));
-        notice.text="- FEVER TIME -\n검은 노드를 마구 파괴하세요!";notice.color=Color.black;
+        notice.text=Korean;notice.color=Color.black;
         hintRoot=new GameObject("Practice action hint",typeof(RectTransform));hintRoot.transform.SetParent(root.transform,false);
         hint=hintRoot.AddComponent<TextMeshProUGUI>();Configure(hint,34);
         var h=hint.rectTransform;h.anchorMin=h.anchorMax=new Vector2(.5f,.13f);h.sizeDelta=new Vector2(960,90);hint.color=Color.white;
@@ -52,11 +52,13 @@ public sealed class CursorDashGuideView
         float padding=Vector2.Distance(local,edge);
         return new Rect(hint.rectTransform.rect.position-Vector2.one*padding,hint.rectTransform.rect.size+Vector2.one*padding*2).Contains(local);
     }
+    private const string Korean="- FEVER TIME -\n검은 노드를 마구 파괴하세요!";
     public void ShowNotice(float alpha)
     {
         if(authored!=null){authored.PresentNotice(Bound?alpha:0);return;}
         if(noticeRoot==null||white==null||notice==null)return;
         // The completed fever world supplies white. Fade only wording so pre-supplied nodes remain visible.
+        if(alpha>0){var regional=CursorDashUiKit.RegionalFont(CursorDashTuning.MenuLanguage);notice.font=regional!=null?regional:CursorDashTypography.Medium;notice.text=CursorDashGuidanceView.NoticeText(Korean);}
         noticeRoot.SetActive(alpha>0&&Bound);white.color=Color.clear;notice.color=new Color(0,0,0,Mathf.Clamp01(alpha));
     }
     public void Clear(){ShowHint("",false);ShowNotice(0);}

@@ -102,7 +102,8 @@ public sealed partial class CursorDashMenuEconomy
         // Top: the balance opens the shop. Ranking, shop and settings live in the bottom bar.
         walletButton = Kit.Hit("Wallet", selector, new Vector2(0, 1), new Vector2(82, -34), new Vector2(140, 44), OpenSheet);
         walletGroup = (RectTransform)walletButton.transform; walletGroup.pivot = new Vector2(0, .5f);
-        walletGroup.anchoredPosition = new Vector2(12, -34);
+        // The 28-unit icon starts 8 inside the group, so the group sits 8 left of the shared edge.
+        walletGroup.anchoredPosition = new Vector2(Kit.EdgeMargin - 8f, -34);
         walletIcon = Kit.Art("currency", walletGroup, new Vector2(0, .5f), new Vector2(22, 0), 28, Kit.Ink);
         balance = Text("Balance", walletGroup, new Vector2(0, .5f), new Vector2(84, 0), new Vector2(80, 32), 20, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
         walletPlus = Kit.Icon("Top up", walletGroup, new Vector2(0, .5f), new Vector2(130, 0), 18, Glyph.Plus, Kit.Dim);
@@ -217,12 +218,12 @@ public sealed partial class CursorDashMenuEconomy
         edge.rectTransform.offsetMin = new Vector2(-400, -2); edge.rectTransform.offsetMax = new Vector2(400, 0);
 
         var top = new Vector2(.5f, 1);
-        sheetBalance = Text("Balance", sheet, new Vector2(0, 1), new Vector2(126, -34), new Vector2(140, 32), 20, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
-        sheetIcon = Kit.Art("currency", sheet, new Vector2(0, 1), new Vector2(36, -34), 24, Kit.Ink);
+        sheetBalance = Text("Balance", sheet, new Vector2(0, 1), new Vector2(Kit.EdgeMargin + 102, -34), new Vector2(140, 32), 20, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
+        sheetIcon = Kit.Art("currency", sheet, new Vector2(0, 1), new Vector2(Kit.EdgeMargin + 12, -34), 24, Kit.Ink);
 
         shopList = Kit.Rect("Cursor bundles", sheet, top, Vector2.zero, Vector2.zero);
         shopList.anchorMin = new Vector2(0, 1); shopList.anchorMax = Vector2.one; shopList.pivot = new Vector2(.5f, 1);
-        shopList.offsetMin = new Vector2(24, -416); shopList.offsetMax = new Vector2(-24, -72);
+        shopList.offsetMin = new Vector2(Kit.EdgeMargin, -416); shopList.offsetMax = new Vector2(-Kit.EdgeMargin, -72);
         var bundles = DummyIAP.Bundles;
         for (int i = 0; i < bundles.Count; i++) bundleRows.Add(BundleLine(bundles[i], i, i == bundles.Count - 1));
 
@@ -260,7 +261,7 @@ public sealed partial class CursorDashMenuEconomy
         row.icon = Kit.Art("currency", line, new Vector2(0, .5f), new Vector2(12, 0), 24, Kit.Ink);
         row.amount = Text("Amount", line, new Vector2(0, .5f), new Vector2(92, 0), new Vector2(120, 34), 24, TextAlignmentOptions.MidlineLeft, Kit.Ink, true);
         row.amountRect = row.amount.rectTransform;
-        row.bonus = Text("Bonus", line, new Vector2(0, .5f), new Vector2(170, -2), new Vector2(60, 22), 14, TextAlignmentOptions.MidlineLeft, Kit.Dim, false);
+        row.bonus = Text("Bonus", line, new Vector2(0, .5f), new Vector2(170, -2), new Vector2(60, 22), Kit.TypeLabel, TextAlignmentOptions.MidlineLeft, Kit.Dim, false);
         row.button = Kit.TextButton("Price", line, new Vector2(1, .5f), new Vector2(-56, 0), new Vector2(112, 44),
             Kit.ButtonStyle.Line, () => ChooseProduct(product.id), fonts, BoldFont, null, out var price);
         row.price = price; labels.Add(new KeyValuePair<TMP_Text, bool>(price, true));
@@ -282,7 +283,7 @@ public sealed partial class CursorDashMenuEconomy
         confirmFrames = new[] { frameSafe, frame };
         confirmCurrency = Kit.Art("currency", frame, Mid, new Vector2(0, 86.5f), 56, Kit.Ink);
         confirmBlock = NoAdsMark("Remove ads", frame, Mid, new Vector2(0, 86.5f), 56);
-        confirmAmount = Text("Item", frame, Mid, new Vector2(0, 24), new Vector2(320, 44), 30, TextAlignmentOptions.Center, Kit.Ink, true);
+        confirmAmount = Text("Item", frame, Mid, new Vector2(0, 24), new Vector2(320, 44), Kit.TypeNumber, TextAlignmentOptions.Center, Kit.Ink, true);
         cancelButton = Kit.TextButton("Cancel", frame, Mid, new Vector2(-84, -49.5f), new Vector2(120, 48), Kit.ButtonStyle.Line,
             () => Confirm(false), fonts, BodyFont, null, out var cancel);
         confirmCancel = cancelText = cancel; labels.Add(new KeyValuePair<TMP_Text, bool>(cancel, false));

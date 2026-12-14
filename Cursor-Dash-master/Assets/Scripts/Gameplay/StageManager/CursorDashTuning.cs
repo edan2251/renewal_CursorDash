@@ -40,6 +40,13 @@ public static class CursorDashTuning
         DefineParameters();
         try { userValues = JObject.Parse(CursorDashStorage.Get(UserKey, "{}")); }
         catch { LastMessage = "일반 설정 저장값을 읽지 못했습니다. 기본값으로 실행하며 기존 데이터는 지우지 않습니다."; }
+        // The old "reduce VFX" amount becomes the matching intensity (0% reduction = 100% intensity).
+        if (userValues.TryGetValue("user.vfxReduction", out var reduction))
+        {
+            if (userValues["user.vfx"] == null && (reduction.Type == JTokenType.Float || reduction.Type == JTokenType.Integer))
+                userValues["user.vfx"] = Math.Round(1 - Math.Max(0, Math.Min(1, (double)reduction)), 2);
+            userValues.Remove("user.vfxReduction");
+        }
     }
     private static void Add(string key, string label, string group, double value, double min, double max, double step,
         string unit = "", string apply = "다음 생성", string scope = "개발자", string type = "number", string description = "")
@@ -77,7 +84,7 @@ public static class CursorDashTuning
         DefineHexTimeline();
         previousSettingsKeys=new HashSet<string>(Parameters.Select(p=>p.key));
         Add("user.master","전체 음량","오디오",1,0,1,.01,"비율","즉시","사용자");
-        Add("user.vfxReduction","전체 VFX 완화","사용자 효과",0,0,1,.01,"감소율","즉시","사용자");
+        Add("user.vfx","전체 VFX 강도","사용자 효과",1,0,1,.01,"비율","즉시","사용자");
     }
     // Extended checkpoints add only explicitly wired parameters here.
     private static void DefineExtendedParameters()
@@ -435,11 +442,13 @@ public static class CursorDashTuning
     // Explicit Dev/setting/import operations still disqualify, as do changed gameplay fallbacks.
     public static float FeedbackNumber(string key,float fallback) => (float)Read(key,Fallback(key,fallback),false);
     // Output only. Never store a reduced result back into a detail preference.
-    public static float EffectGain(string detail) => Mathf.Clamp01(Number(detail,1))*(1-Mathf.Clamp01(Number("user.vfxReduction",0)));
-    public static readonly string[] AudioVisualKeys={"user.master","user.bgm","user.sfx","user.vfxReduction","user.shake","user.flash","user.distortion"};
+    /// <summary>The player's overall VFX intensity, 0..1 (100% by default).</summary>
+    public static float VfxIntensity => Mathf.Clamp01(Number("user.vfx",1));
+    public static float EffectGain(string detail) => Mathf.Clamp01(Number(detail,1))*VfxIntensity;
+    public static readonly string[] AudioVisualKeys={"user.master","user.bgm","user.sfx","user.vfx","user.shake","user.flash","user.distortion"};
     public static void ResetAudioVisual(){foreach(string key in AudioVisualKeys)userValues[key]=Find(key).defaultValue.DeepClone();Changed?.Invoke();}
     public static void ResetAudio(){ResetUserSection(new[]{"user.master","user.bgm","user.sfx"});}
-    public static void ResetVisual(){ResetUserSection(new[]{"user.vfxReduction","user.shake","user.flash","user.distortion"});}
+    public static void ResetVisual(){ResetUserSection(new[]{"user.vfx","user.shake","user.flash","user.distortion"});}
     private static void ResetUserSection(string[] keys){foreach(var key in keys)userValues[key]=Find(key).defaultValue.DeepClone();Changed?.Invoke();}
     // Menu preference uses the existing user JSON; it is not a combat/developer parameter.
     public static string MenuLanguage {get{var token=userValues["menu.language"];string value=token!=null&&token.Type==JTokenType.String?(string)token:null;return value=="en"||value=="ja"||value=="zh-Hans"?value:"ko";}}

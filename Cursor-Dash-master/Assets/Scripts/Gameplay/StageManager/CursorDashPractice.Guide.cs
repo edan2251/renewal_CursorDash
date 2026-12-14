@@ -23,6 +23,30 @@ public sealed partial class CursorDashPractice
     public float MoveProgress=>Mathf.Clamp01(moved/MoveGoal);
     private CursorDashTutorialOverlay overlay;private float moved,chapterAge;private Vector2 lastPlayer;
     private float MoveGoal{get{var camera=Camera.main;return camera!=null&&camera.orthographic?camera.orthographicSize*1.6f:8f;}}
+    // Each node chapter: the ghost keeps demonstrating throughout. Its first strike eases into a freeze and is explained;
+    // one tap on the check plays the strike in slow motion to its end, then the world eases back to speed. Practice
+    // nodes start after that first example. Every speed change is a short eased tween.
+    private bool demoRunning,holding,lessonPlaying,holdDone;private float demoEndAt=-1,lessonClock,lessonEndAt=-1;private int killsAtDemo;
+    private Node lessonNode;private ulong lessonExecution;
+    private float scaleFrom=1,scaleTo=1,scaleAge,scaleSeconds,scaleDelay;private bool scaleTweening;
+    /// <summary>World speed while the explained strike plays.</summary>
+    private const float LessonSlow=.25f;
+    /// <summary>Ghost strength while the player practises after the explained strike.</summary>
+    private const float GhostRestOpacity=.42f;
+    public bool DemoRunning=>demoRunning;
+    public bool Holding=>holding;
+    public bool LessonPlaying=>lessonPlaying;
+    private void TweenGuideScale(float to,float seconds,float delay=0)
+    {
+        scaleFrom=stage.GuideTimeScale;scaleTo=to;scaleAge=0;scaleSeconds=Mathf.Max(.01f,seconds);scaleDelay=delay;scaleTweening=true;
+    }
+    private void PresentGuideScale(float dt)
+    {
+        if(!scaleTweening)return;
+        if(scaleDelay>0){scaleDelay-=dt;return;}
+        scaleAge+=dt;float k=Mathf.Clamp01(scaleAge/scaleSeconds);k=k*k*(3-2*k);
+        stage.SetGuideTimeScale(Mathf.Lerp(scaleFrom,scaleTo,k));if(scaleAge>=scaleSeconds)scaleTweening=false;
+    }
     private float guideClock,nextSpawn;private int nextPracticeKind;private bool guideInitialized,resetStarted,dataReset,restoredRing,guideCancelled;
     private float ResetSeconds=>stage?.Fever?.Visuals==null?2.2f:Mathf.Max(1f,stage.Fever.Visuals.tutorialResetSeconds);
     private float PracticeGap=>stage?.Fever?.Visuals==null?1.2f:Mathf.Max(.3f,stage.Fever.Visuals.tutorialPracticeSupplySeconds);
@@ -43,8 +67,8 @@ public sealed partial class CursorDashPractice
         Chapter=Flow.CircleWins>=2?(Flow.HexWins>=2?CursorDashTutorialOverlay.Chapter.Ready:CursorDashTutorialOverlay.Chapter.Hex):
             Flow.CircleWins==0&&Flow.HexWins==0?CursorDashTutorialOverlay.Chapter.Move:CursorDashTutorialOverlay.Chapter.Circle;
         lastPlayer=movementOrigin;
-        if(Chapter==CursorDashTutorialOverlay.Chapter.Circle||Chapter==CursorDashTutorialOverlay.Chapter.Hex)ShowGhost();
         overlay=new CursorDashTutorialOverlay(stage.Fever.GuideView?.Root);
+        if(Chapter==CursorDashTutorialOverlay.Chapter.Circle||Chapter==CursorDashTutorialOverlay.Chapter.Hex)ShowGhost();
         stage.Fever.GuideView?.ShowHint("",false);
     }
     private void UpdateGuide()
@@ -55,7 +79,12 @@ public sealed partial class CursorDashPractice
         if(!stage.IsPlaying||Time.deltaTime<=0)return;guideClock+=Time.deltaTime;chapterAge+=Time.deltaTime;
         if(Chapter==CursorDashTutorialOverlay.Chapter.Move){AdvanceMove();return;}
         if(Chapter==CursorDashTutorialOverlay.Chapter.Circle&&Flow.CircleWins>=2)Begin(CursorDashTutorialOverlay.Chapter.Hex);
-        if(ghost!=null&&ghost.Opacity<1&&!Completing)ghost.Opacity=Mathf.Clamp01(chapterAge/.6f);
+        // The ghost fades in with its chapter; once its strike has been explained it steps back to a lighter tint while the
+        // player practises, and comes back to full strength when the next chapter starts.
+        if(ghost!=null&&!Completing){
+            float want=overlay!=null&&overlay.LessonDone?GhostRestOpacity:1;
+            ghost.Opacity=Mathf.MoveTowards(ghost.Opacity,want,Time.deltaTime/(want<ghost.Opacity?.9f:.6f));
+        }
         expired.Clear();
         foreach(var pair in targets){
             var node=pair.Key;var hex=node as ArrowNode;
@@ -66,7 +95,8 @@ public sealed partial class CursorDashPractice
         }
         foreach(var node in expired)targets.Remove(node);if(expired.Count>0&&targets.Count==0)nextSpawn=guideClock+PracticeGap;RefreshLastTarget();
         ghost?.Tick(Time.deltaTime);
-        if(CursorDashGuideRules.SupplyDue(guideClock,nextSpawn,targets.Count,1)){
+        if(demoRunning&&ghost!=null)AdvanceDemo();
+        if(!demoRunning&&CursorDashGuideRules.SupplyDue(guideClock,nextSpawn,targets.Count,1)){
             nextSpawn=guideClock+.3f; // No safe position: wait instead of evicting another target.
             int kind=Chapter==CursorDashTutorialOverlay.Chapter.Circle?0:1;SpawnGuide(kind);
         }
@@ -75,6 +105,7 @@ public sealed partial class CursorDashPractice
     {
         if(!Guided||stage==null||overlay==null)return;
         if(Completing&&Chapter!=CursorDashTutorialOverlay.Chapter.Ready)Chapter=CursorDashTutorialOverlay.Chapter.Ready;
+        PresentGuideScale(Time.unscaledDeltaTime);ghost?.PresentHighlight(Time.unscaledDeltaTime);
         bool pressed=Input.touchCount>0||Input.GetMouseButton(0);
         float fade=guideCancelled?0:Resetting?1-(float)CursorDashGuideFlow.Smooth((ResetProgress-.7f)/.3f):1;
         overlay.Present(Chapter,MoveProgress,Flow.CircleWins,Flow.HexWins,pressed,stage.IsPlaying&&!stage.IsUserPaused,ghost,fade,Time.unscaledDeltaTime);
@@ -90,12 +121,47 @@ public sealed partial class CursorDashPractice
         Chapter=chapter;chapterAge=0;nextSpawn=guideClock+PracticeGap;
         if(chapter==CursorDashTutorialOverlay.Chapter.Circle||chapter==CursorDashTutorialOverlay.Chapter.Hex)ShowGhost();
     }
-    // The gray ghost appears with the circle chapter and demonstrates only the current chapter's node.
+    // The ghost demonstrates the current chapter's node continuously; practice nodes wait for its first example.
     private void ShowGhost()
     {
         int kind=Chapter==CursorDashTutorialOverlay.Chapter.Hex?1:0;
         if(ghost==null){ghost=new CursorDashGhostDemonstration(stage,this);ghost.Opacity=0;}
-        ghost.Demonstrate(kind);
+        ghost.Demonstrate(kind);ghost.WatchMoment=true;
+        demoRunning=true;holdDone=false;demoEndAt=-1;killsAtDemo=kind==0?ghost.CircleKills:ghost.HexKills;
+        if(overlay!=null)overlay.LessonDone=false;
+    }
+    private void AdvanceDemo()
+    {
+        int kind=Chapter==CursorDashTutorialOverlay.Chapter.Hex?1:0;
+        if(!holdDone&&ghost.MomentDue){
+            holdDone=true;holding=true;lessonPlaying=false;ghost.WatchMoment=false;TweenGuideScale(0,.2f);ghost.Highlight(true);
+            lessonClock=0;lessonEndAt=-1;lessonNode=ghost.MomentNode;lessonExecution=lessonNode==null?0:lessonNode.ExecutionId;
+            overlay?.ShowMoment(kind,ghost.MomentFocus,ghost.MomentRadius,PlayLesson);
+        }
+        bool killed=(kind==0?ghost.CircleKills:ghost.HexKills)>killsAtDemo;
+        // A strike that was never explained (no clear freeze moment) does not count: wait for the next example.
+        if(killed&&!holdDone){killsAtDemo=kind==0?ghost.CircleKills:ghost.HexKills;killed=false;}
+        if(holding&&lessonPlaying){
+            lessonClock+=Time.deltaTime;
+            // The check completes once the strike has finished: the kill plus a short tail for the break.
+            if(killed&&lessonEndAt<0)lessonEndAt=lessonClock+CursorDashGhostDemonstration.LessonTail;
+            if(lessonEndAt>=0&&lessonClock>=lessonEndAt)FinishLesson();
+            // If the example misses after all, end the lesson instead of leaving the check button with nothing to finish.
+            else if(!killed&&(lessonNode==null||!lessonNode.gameObject.activeSelf||lessonNode.ExecutionId!=lessonExecution))FinishLesson();
+        }
+        if(demoEndAt<0&&killed){demoEndAt=guideClock+.9f;ghost.WatchMoment=false;}
+        if(demoEndAt>=0&&guideClock>=demoEndAt){demoRunning=false;demoEndAt=-1;nextSpawn=guideClock+.4f;overlay?.YourTurn();}
+    }
+    /// <summary>The check was tapped: after its short feedback the strike plays in slow motion.</summary>
+    public void PlayLesson()
+    {
+        if(!holding||lessonPlaying)return;lessonPlaying=true;TweenGuideScale(LessonSlow,.35f,.12f);
+    }
+    /// <summary>The strike has finished: the veil fades and the world eases back to speed.</summary>
+    private void FinishLesson()
+    {
+        if(!holding)return;holding=false;lessonPlaying=false;ghost?.Highlight(false);overlay?.HideMoment();if(overlay!=null)overlay.LessonDone=true;
+        TweenGuideScale(1,.6f);
     }
     public bool CanAccept(Node source,int kind)=>!Guided||!guideCancelled&&Flow.Current==CursorDashGuideFlow.Phase.Practicing&&source!=null&&source.Demonstration==null&&targets.TryGetValue(source,out var execution)&&source.ExecutionId==execution&&kind==(source is ArrowNode?1:0);
     public void Confirm(Node source,int kind)
@@ -103,7 +169,8 @@ public sealed partial class CursorDashPractice
         if(!Guided||!CanAccept(source,kind))return;
         bool accepted=Flow.Accept(kind,source.GetInstanceID(),source.ExecutionId);
         if (accepted && !IsReplay) CursorDashSession.SaveChecklist(Flow.CircleWins, Flow.HexWins);
-        TraceBeam(source,accepted?"practice credited":"practice already complete",source.transform.position);targets.Remove(source);if(targets.Count==0)nextSpawn=guideClock+PracticeGap;RefreshLastTarget();
+        TraceBeam(source,accepted?"practice credited":"practice already complete",source.transform.position);
+        targets.Remove(source);if(targets.Count==0)nextSpawn=guideClock+PracticeGap;RefreshLastTarget();
     }
     private void RefreshLastTarget(){LastSpawned=null;foreach(var pair in targets)if(pair.Key!=null&&pair.Key.gameObject.activeSelf)LastSpawned=pair.Key;WaitingForAction=targets.Count>0;}
     private Node SpawnGuide(int kind)
@@ -124,6 +191,8 @@ public sealed partial class CursorDashPractice
             var low=camera.WorldToViewportPoint(p-Vector2.one*radius);var high=camera.WorldToViewportPoint(p+Vector2.one*radius);
             if(low.x<.08f||high.x>.92f||low.y<.12f||high.y>.88f)continue;
             float clearance=stage.Fever.Visuals==null?.85f:stage.Fever.Visuals.tutorialNexusClearance;
+            // A hex needs room for its laser path to be read; relax to the normal clearance if the board is too small.
+            if(kind==1&&attempt<32)clearance=Mathf.Max(clearance,1.9f);
             if(Vector2.Distance(p,stage.NexusPosition)<stage.NexusRadius+radius+clearance||stage.Fever.OverlapsHud(p,radius,camera)||stage.Fever.GuideView?.BlocksSpawn(p,radius,camera)==true)continue;
             if(player!=null&&Vector2.Distance(player.transform.position,p)<radius+.30f||ghost!=null&&Vector2.Distance(ghost.Head,p)<radius+.30f)continue;
             bool free=true;
@@ -162,7 +231,7 @@ public sealed partial class CursorDashPractice
         if(Resetting)AdvanceGuideReset();
     }
     public double CircuitFront(double length)=>length*CursorDashGuideFlow.ResetCircuit(ResetProgress);
-    public void Cancel(){guideCancelled=true;Flow?.Cancel();ghost?.Clear();targets.Clear();LastSpawned=null;WaitingForAction=false;stage?.Fever?.GuideView?.ShowHint("",false);overlay?.Dispose();overlay=null;}
+    public void Cancel(){holding=false;lessonPlaying=false;scaleTweening=false;ghost?.Highlight(false,true);stage?.SetGuideTimeScale(1);overlay?.HideMoment();guideCancelled=true;Flow?.Cancel();ghost?.Clear();targets.Clear();LastSpawned=null;WaitingForAction=false;stage?.Fever?.GuideView?.ShowHint("",false);overlay?.Dispose();overlay=null;}
     private void OnDisable(){if(guideInitialized)Cancel();}
-    private void OnDestroy(){ghost?.Dispose();overlay?.Dispose();overlay=null;}
+    private void OnDestroy(){if(stage!=null)stage.SetGuideTimeScale(1);ghost?.Dispose();overlay?.Dispose();overlay=null;}
 }

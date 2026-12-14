@@ -23,7 +23,7 @@ public sealed partial class CursorDashMenuEconomy
     private const float GlitchEvery = 3.2f, GlitchFor = .3f;
     // Tiles sit low, above the footer: 100 × 76 with a 24 icon over a 14 name; stretched, icon and name sit side by side.
     private const float TilesFromBottom = 132f, TileWidth = 100f, TileHeight = 76f, TileGap = 10f;
-    private const float TileIcon = 24f, TileIconY = 11f, TileLabelY = -17f, TileFont = 14f, TileSpread = 10f;
+    private const float TileIcon = 24f, TileIconY = 11f, TileLabelY = -17f, TileFont = Kit.TypeLabel, TileSpread = 10f;
     private readonly LoginTileView[] tiles = new LoginTileView[3];
     private int pickedTile = -1, shownTile = -1;
     private float pickedAt, tileOpen;
@@ -70,9 +70,9 @@ public sealed partial class CursorDashMenuEconomy
         guestButton = LoginTile(0, "Guest login", Glyph.User, () => account.Login(account.NeedsNewGuest), false, out guestName);
         googleButton = LoginTile(1, "Google sign-in", Glyph.Google, () => account.BeginGoogle(), false, out googleName);
         offlineButton = LoginTile(2, "Offline", Glyph.Offline, ChooseOffline, true, out offlineName);
-        loginStatus = Text("Login status", loginControls, Mid, Vector2.zero, new Vector2(330, 20), 12, TextAlignmentOptions.Center, Kit.Dim, false);
-        loginFooter = Text("Login benefit", loginControls, new Vector2(.5f, 0), new Vector2(0, 28), new Vector2(360, 20), 12,
-            TextAlignmentOptions.Center, Kit.Muted, false);
+        loginStatus = Text("Login status", loginControls, Mid, Vector2.zero, new Vector2(330, 20), Kit.TypeLabel, TextAlignmentOptions.Center, Kit.Dim, false);
+        loginFooter = Text("Login benefit", loginControls, new Vector2(.5f, 0), new Vector2(0, 28), new Vector2(360, 20), Kit.TypeLabel,
+            TextAlignmentOptions.Center, Kit.Dim, false);
         BuildLanguageButton();
         loginLayer.gameObject.SetActive(false);
         if (account != null) account.Changed += OnSessionChanged;
@@ -174,9 +174,9 @@ public sealed partial class CursorDashMenuEconomy
     {
         var button = Kit.Hit("Language", loginControls, new Vector2(1, 1), new Vector2(-50, -34), new Vector2(84, 40), () => languageList.Toggle());
         Kit.Icon("Globe", button.transform, new Vector2(0, .5f), new Vector2(14, 0), 20, Glyph.Globe, Kit.Ink);
-        languageCode = Kit.Label("Code", button.transform, new Vector2(0, .5f), new Vector2(46, 0), new Vector2(30, 24), 15, TextAlignmentOptions.Center, Kit.Ink, fonts, BoldFont);
+        languageCode = Kit.Label("Code", button.transform, new Vector2(0, .5f), new Vector2(46, 0), new Vector2(30, 24), Kit.TypeLabel, TextAlignmentOptions.Center, Kit.Ink, fonts, BoldFont);
         languageChevron = Kit.Icon("Open", button.transform, new Vector2(0, .5f), new Vector2(72, 0), 14, Glyph.Down, Kit.Dim);
-        languageList = CursorDashLanguageList.Create(loginControls, new Vector2(1, 1), new Vector2(-74, -58), 124, 40, 15, true, fonts, BoldFont, ChooseLanguage);
+        languageList = CursorDashLanguageList.Create(loginControls, new Vector2(1, 1), new Vector2(-74, -58), 124, 40, Kit.TypeLabel, true, fonts, BoldFont, ChooseLanguage);
     }
 
     private void ShowLanguages(bool show) { if (languageList != null) languageList.Show(show); }
@@ -217,15 +217,15 @@ public sealed partial class CursorDashMenuEconomy
         guestButton.interactable = offlineButton.interactable = !busy;
         googleButton.interactable = GoogleAvailable && !busy;
         guestName.text = busy ? Copy.Text(Copy.Line.Connecting) : account.NeedsNewGuest ? Copy.Text(Copy.Line.NewGuest) :
-            CursorDashTuning.MenuLanguage == "ko" ? "게스트" : Copy.Text(Copy.Line.Guest);
+            T("게스트", Copy.Text(Copy.Line.Guest, "en"), Copy.Text(Copy.Line.Guest, "ja"), Copy.Text(Copy.Line.Guest, "zh-Hans"));
         loginStatus.text = account.LoginError;
         if (gateLanguage == CursorDashTuning.MenuLanguage) return;
         gateLanguage = CursorDashTuning.MenuLanguage;
         offlineName.text = Copy.Text(Copy.Line.Offline);
         googleName.text = "Google";
         languageCode.text = gateLanguage == "ko" ? "KO" : gateLanguage == "en" ? "EN" : gateLanguage == "ja" ? "JP" : "CN";
-        // New copy is Korean/English only: the bundled Japanese/Chinese menu fonts hold just the menu glyphs.
-        loginFooter.text = gateLanguage == "ko" ? "로그인하여 보상을 얻고 랭킹에 도전하세요" : "Sign in to earn rewards and climb the ranking";
+        loginFooter.text = T("로그인하여 보상을 얻고 랭킹에 도전하세요", "Sign in to earn rewards and climb the ranking",
+            "ログインして報酬を獲得し、ランキングに挑戦しよう", "登录领取奖励，挑战排行榜");
     }
 
     private void LeaveLogin()
@@ -268,7 +268,7 @@ public sealed partial class CursorDashMenuEconomy
             case Gate.Open:
             {
                 ChromeAlpha = 0f; controlsFade.alpha = 1f;
-                bool reduced = CursorDashTuning.Number("user.vfxReduction", 0) >= 1;
+                bool reduced = CursorDashTuning.VfxIntensity <= 0;
                 float burst = gateAge % GlitchEvery;
                 if (!reduced && gateAge > 1f && burst < GlitchFor)
                 {

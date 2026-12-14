@@ -76,7 +76,7 @@ public sealed partial class CursorDashSettingsView
             var divider=Rect("Menu divider",view.navigationPlacement,new Vector2(1,28),new Vector2(0,view.navigationHeight*.5f),new Vector2(.5f,0));Image(divider,new Color(.34f,.43f,.5f,.5f));view.navigationDivider=divider.gameObject.AddComponent<CanvasGroup>();
             view.contentPlacement.anchoredPosition=new Vector2(view.contentPlacement.anchoredPosition.x,-95);
             Existing("Audio heading","SOUND","サウンド","声音",-24);Existing("Effects heading","VISUAL EFFECTS","画面エフェクト","画面效果",-320);
-            var labels=new[]{new[]{"Master volume","全体音量","总音量"},new[]{"Music","BGM","背景音乐"},new[]{"Sound effects","効果音","音效"},new[]{"Reduce VFX","エフェクト軽減","减弱特效"},new[]{"Screen shake","画面の揺れ","屏幕震动"},new[]{"Flash","フラッシュ","闪光"},new[]{"Distortion / RGB","歪み・色収差","扭曲・色差"}};
+            var labels=new[]{new[]{"Master volume","全体音量","总音量"},new[]{"Music","BGM","背景音乐"},new[]{"Sound effects","効果音","音效"},new[]{"VFX intensity","エフェクト強度","特效强度"},new[]{"Screen shake","画面の揺れ","屏幕震动"},new[]{"Flash","フラッシュ","闪光"},new[]{"Distortion / RGB","歪み・色収差","扭曲・色差"}};
             float[] positions={-84,-163,-242,-380,-459,-538,-617};int n=0;
             foreach(var row in view.rows){if(!row.slider.transform.IsChildOf(view.contentAnimation))continue;var rowRoot=(RectTransform)row.slider.transform.parent;rowRoot.anchoredPosition=new Vector2(rowRoot.anchoredPosition.x,positions[n]);var label=rowRoot.Find(row.key+" label").GetComponent<TMP_Text>();texts.Add(new MenuText{label=label,english=labels[n][0],japanese=labels[n][1],chinese=labels[n][2]});n++;}
             view.resetAudio=Reset("Reset sound section",view.contentAnimation,-24);view.resetEffects=Reset("Reset effects section",view.contentAnimation,-320);

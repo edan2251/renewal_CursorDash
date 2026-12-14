@@ -223,6 +223,7 @@ public sealed class FeverBackgroundScore
             float alpha=Mathf.Lerp(mainAlpha,color.a,space.ScoreOpacityTravel);
             color=Color.Lerp(restTint,color,space.ScoreTintTravel);color.a=alpha;
         }
+        if(!tutorial&&space!=null&&space.IsStarting&&space.TutorialEntry)color.a*=1-CursorDashUiKit.Smooth(space.StartProgress/.25f);
         if(tutorial){glyphScale*=Mathf.Lerp(.025f,1,reveal);root.transform.position=Vector2.Lerp(stage.NexusPosition,destination,reveal);color.a*=reveal;}
         text.color=color;
         text.ForceMeshUpdate(); // Fresh base geometry each frame prevents vertex-pulse accumulation.

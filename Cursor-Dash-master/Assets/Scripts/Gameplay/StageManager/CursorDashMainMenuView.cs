@@ -22,7 +22,7 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
     private int presentedMultiplier;
     private float rewardLineWidth;
     private float economyScale = 2f;
-    private TMP_FontAsset authoredGuestFont, authoredPromptFont, authoredRewardFont;
+    private TMP_FontAsset authoredGuestFont, authoredPromptFont, authoredRewardFont, authoredCaptionFont;
     private string rewardLanguage;
     [SerializeField] private GameObject pauseButton;
     [SerializeField] private string bestLabel = "BEST";
@@ -42,12 +42,13 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
         economyScale = scale;
         promptPlacement.sizeDelta = new Vector2(300f,40f) * scale;
         prompt.color = new Color(CursorDashUiKit.Ink.r, CursorDashUiKit.Ink.g, CursorDashUiKit.Ink.b, .85f);
-        prompt.fontSize = prompt.fontSizeMax = 16f * scale;
-        prompt.fontSizeMin = 12f * scale;
+        prompt.fontSize = prompt.fontSizeMax = CursorDashUiKit.TypeBody * scale;
+        prompt.fontSizeMin = CursorDashUiKit.TypeLabel * scale;
         prompt.enableAutoSizing = true;
+        if (caption != null) { caption.enableAutoSizing = false; caption.fontSize = caption.fontSizeMax = CursorDashUiKit.TypeCaption * scale; }
         if (rewardLabel == null) return;
-        rewardLabel.fontSize = rewardLabel.fontSizeMax = 18f * scale;
-        rewardLabel.fontSizeMin = 15f * scale;
+        rewardLabel.fontSize = rewardLabel.fontSizeMax = CursorDashUiKit.TypeBody * scale;
+        rewardLabel.fontSizeMin = CursorDashUiKit.TypeLabel * scale;
         rewardLineWidth = rewardLabel.preferredWidth + 24f * scale;
     }
     public TMP_Text Caption => caption;
@@ -61,6 +62,7 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
         if (fonts != null) return;
         authoredPromptFont = prompt.font;
         if (rewardLabel != null) authoredRewardFont = rewardLabel.font;
+        authoredCaptionFont = caption.font;
         fonts = new CursorDashViewFonts(); fonts.Bind(prompt); fonts.Bind(caption);
         if (guestLabel != null) authoredGuestFont = guestLabel.font;
     }
@@ -144,7 +146,12 @@ public sealed class CursorDashMainMenuView : MonoBehaviour
         captionAnimation.anchoredPosition = canvasPoint;
         captionAnimation.localScale = Vector3.one * (1 + .10f * pulse);
         captionOpacity.alpha = Mathf.Clamp01(alpha);
-        caption.text = final ? (eligible ? finalLabel : excludedFinalLabel) : record ? newBestLabel : bestLabel;
+        // BEST / NEW BEST stay as authored in every language; the final-score caption is translated.
+        var regional = final ? CursorDashUiKit.RegionalFont(CursorDashTuning.MenuLanguage) : null;
+        fonts?.Bind(caption, regional != null ? regional : authoredCaptionFont);
+        caption.text = final ? (eligible ? CursorDashUiKit.T(finalLabel, "This run", "今回のスコア", "本局得分")
+            : CursorDashUiKit.T(excludedFinalLabel, "This run / not recorded", "今回のスコア / 記録対象外", "本局得分 / 不计入纪录"))
+            : record ? newBestLabel : bestLabel;
     }
 
     private void OnDestroy() { fonts?.Dispose(); fonts = null; }

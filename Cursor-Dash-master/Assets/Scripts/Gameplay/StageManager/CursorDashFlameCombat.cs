@@ -888,7 +888,7 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
     private void ShatterCursor()
     {
         bool effects=CursorDashTuning.Toggle("fx.enabled",true);
-        float gain=1-Mathf.Clamp01(CursorDashTuning.Number("user.vfxReduction",0));
+        float gain=CursorDashTuning.VfxIntensity;
         Vector2 incoming=beamDirection;
         if(LastCause==DeathCause.Zone){
             Vector2 axis=ZoneAxis,side=new Vector2(axis.y,-axis.x),contact=deathOrigin-zoneCenter;
@@ -1054,7 +1054,7 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
         float age=Mathf.Max(0,clock-blockClock);
         Vector2 normal=new Vector2(-blockTangent.y,blockTangent.x);
         if(Vector2.Dot(normal,beamDirection)>0)normal=-normal;
-        float gain=1-Mathf.Clamp01(CursorDashTuning.Number("user.vfxReduction",0));
+        float gain=CursorDashTuning.VfxIntensity;
         if(gain<=0)return;
         // The hex destruction supplies the first impact. Only later sparks come from the remaining feed.
         float feedAge=Mathf.Min(age,FeedEndClock-blockClock);

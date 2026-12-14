@@ -60,7 +60,7 @@ public sealed partial class CursorDashMenuEconomy
         noAdsMarkGraphics = noAdsCardMark.GetComponentsInChildren<Graphic>();
         noAdsTitle = Kit.Label("NO ADS", noAdsLayer, Mid, NoAdsCenter + new Vector2(0, -96), new Vector2(360, 56), 44, TextAlignmentOptions.Center, Kit.Ink, fonts, BoldFont);
         noAdsTitle.enableAutoSizing = false; noAdsTitle.fontStyle = FontStyles.Italic; noAdsTitle.characterSpacing = 4; noAdsTitle.text = "NO ADS!";
-        noAdsLine = Text("No ads line", noAdsLayer, Mid, NoAdsCenter + new Vector2(0, -136), new Vector2(340, 22), 15, TextAlignmentOptions.Center, Kit.Dim, false);
+        noAdsLine = Text("No ads line", noAdsLayer, Mid, NoAdsCenter + new Vector2(0, -136), new Vector2(340, 22), Kit.TypeBody, TextAlignmentOptions.Center, Kit.Dim, false);
         noAdsLayer.gameObject.SetActive(false);
     }
 
@@ -91,8 +91,7 @@ public sealed partial class CursorDashMenuEconomy
         }
         noAdsHeldAt = -1f; noAdsRelease = -1f;
         noAdsAt = Time.unscaledTime;
-        // New copy is Korean/English only (the Japanese/Chinese menu fonts hold just the menu glyphs).
-        noAdsLine.text = CursorDashTuning.MenuLanguage == "ko" ? "이제 광고가 나오지 않아요" : "Ads are gone for good";
+        noAdsLine.text = T("이제 광고가 나오지 않아요", "Ads are gone for good", "もう広告は出ません", "从此不再有广告");
         noAdsLayer.gameObject.SetActive(true);
         noAdsLayer.SetAsLastSibling();
     }

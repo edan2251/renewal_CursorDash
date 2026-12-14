@@ -160,6 +160,7 @@ public sealed partial class CursorDashSettingsView
             else{entry.label.font=entry.originalFont;entry.label.fontSharedMaterial=entry.originalMaterial;}
         }
         if (rankingBestCaption != null) deviceBestCaption = rankingBestCaption.text;
+        if (themed) CenterAccountContent();
         if(languageLabel!=null)languageLabel.text=language=="en"?"EN":language=="ja"?"JP":language=="zh-Hans"?"CN":"KO";
         if(languageFlag!=null)languageFlag.Kind=language=="en"?CursorDashMenuIcon.Symbol.English:language=="ja"?CursorDashMenuIcon.Symbol.Japan:language=="zh-Hans"?CursorDashMenuIcon.Symbol.China:CursorDashMenuIcon.Symbol.Korea;
     }

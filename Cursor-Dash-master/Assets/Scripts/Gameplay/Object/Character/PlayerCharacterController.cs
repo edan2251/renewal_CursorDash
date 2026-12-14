@@ -39,6 +39,13 @@ public class PlayerCharacterController : Singleton<PlayerCharacterController>
     public float MoveSpeed => CursorDashTuning.Number("player.speed",moveSpeed);
     public CursorDashGhostDemonstration Demonstration {get;private set;}
     public void SetDemonstration(CursorDashGhostDemonstration owner)=>Demonstration=owner;
+    /// <summary>The tutorial ghost always wears the default cursor, whatever the player has equipped.</summary>
+    internal void WearDefaultCursor(Sprite defaultArtwork)
+    {
+        CursorStyle=DashCursor.All[0];
+        if(defaultArtwork!=null)BaseArtwork=defaultArtwork;
+        if(cursorVisual!=null&&BaseArtwork!=null)cursorVisual.sprite=BaseArtwork;
+    }
 
     private void Awake()
     {

@@ -1375,7 +1375,7 @@ GameObject:
   - component: {fileID: 8489609627836718343}
   - component: {fileID: 7365384723405918366}
   m_Layer: 0
-  m_Name: user.vfxReduction slider
+  m_Name: user.vfx slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2784,7 +2784,7 @@ GameObject:
   - component: {fileID: 8220117924535099493}
   - component: {fileID: 8521329217078342479}
   m_Layer: 0
-  m_Name: user.vfxReduction value
+  m_Name: user.vfx value
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8304,7 +8304,7 @@ GameObject:
   - component: {fileID: 3695985021475950449}
   - component: {fileID: 7055738718009663289}
   m_Layer: 0
-  m_Name: user.vfxReduction label
+  m_Name: user.vfx label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8357,7 +8357,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC804\uCCB4 VFX \uC644\uD654"
+  m_text: "\uC804\uCCB4 VFX \uAC15\uB3C4"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9316dad2bd544b141b38b90e9e38f955, type: 2}
   m_sharedMaterial: {fileID: -6433686978657707538, guid: 9316dad2bd544b141b38b90e9e38f955,
@@ -9258,7 +9258,7 @@ GameObject:
   - component: {fileID: 3085472667340885253}
   - component: {fileID: 4239733532154476452}
   m_Layer: 0
-  m_Name: user.vfxReduction label
+  m_Name: user.vfx label
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9311,7 +9311,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC804\uCCB4 VFX \uC644\uD654"
+  m_text: "\uC804\uCCB4 VFX \uAC15\uB3C4"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9316dad2bd544b141b38b90e9e38f955, type: 2}
   m_sharedMaterial: {fileID: -6433686978657707538, guid: 9316dad2bd544b141b38b90e9e38f955,
@@ -10180,7 +10180,7 @@ GameObject:
   - component: {fileID: 5213540119381926743}
   - component: {fileID: 6441436674101394034}
   m_Layer: 0
-  m_Name: user.vfxReduction value
+  m_Name: user.vfx value
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10513,9 +10513,9 @@ MonoBehaviour:
     japanese: "\u52B9\u679C\u97F3"
     chinese: "\u97F3\u6548"
   - label: {fileID: 4239733532154476452}
-    english: Reduce VFX
-    japanese: "\u30A8\u30D5\u30A7\u30AF\u30C8\u8EFD\u6E1B"
-    chinese: "\u51CF\u5F31\u7279\u6548"
+    english: VFX intensity
+    japanese: "\u30A8\u30D5\u30A7\u30AF\u30C8\u5F37\u5EA6"
+    chinese: "\u7279\u6548\u5F3A\u5EA6"
   - label: {fileID: 5120991200564091630}
     english: Screen shake
     japanese: "\u753B\u9762\u306E\u63FA\u308C"
@@ -10586,7 +10586,7 @@ MonoBehaviour:
   - key: user.sfx
     slider: {fileID: 2606902687590481174}
     value: {fileID: 4860037330561408469}
-  - key: user.vfxReduction
+  - key: user.vfx
     slider: {fileID: 7365384723405918366}
     value: {fileID: 8521329217078342479}
   - key: user.shake
@@ -10601,7 +10601,7 @@ MonoBehaviour:
   - key: user.master
     slider: {fileID: 4791626492293043583}
     value: {fileID: 248337849970957582}
-  - key: user.vfxReduction
+  - key: user.vfx
     slider: {fileID: 6026552692200325776}
     value: {fileID: 6441436674101394034}
   replayTutorial: {fileID: 258546565463917463}
@@ -13249,7 +13249,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7238065875039694174}
   m_Layer: 0
-  m_Name: user.vfxReduction
+  m_Name: user.vfx
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15147,7 +15147,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1683022167242468959}
   m_Layer: 0
-  m_Name: user.vfxReduction
+  m_Name: user.vfx
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16960,7 +16960,7 @@ GameObject:
   - component: {fileID: 7631237297399671883}
   - component: {fileID: 6026552692200325776}
   m_Layer: 0
-  m_Name: user.vfxReduction slider
+  m_Name: user.vfx slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
