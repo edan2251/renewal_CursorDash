@@ -1,0 +1,17 @@
+{
+  "name": "CURSOR DASH",
+  "short_name": "CursorDash",
+  "description": "커서를 끌어 넥서스를 지켜라!",
+  "lang": "ko",
+  "start_url": "../",
+  "scope": "../",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#020511",
+  "theme_color": "#020511",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

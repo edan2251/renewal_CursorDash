@@ -208,6 +208,7 @@ public sealed class CursorDashCircuits : MonoBehaviour
     private void BeforeBoardRender(Camera camera){if(camera!=board||normalMaterial==null||view==null)return;bool active=Active;legacy.DynamicCircuits=active;view.enabled=active;if(active)Draw();}
     private double Front(int root,bool feverLayer)
     {
+        if(!feverLayer&&CursorDashAppIntro.Active)return graph.RootLengths[root]*CursorDashAppIntro.CircuitShare(root,graph.Roots.Length); // App start: lines draw back in.
         if(!feverLayer&&stage.Practice?.Resetting==true)return stage.Practice.CircuitFront(graph.RootLengths[root]);
         if(!feverLayer&&stage.Space!=null&&(stage.Space.IsStarting||stage.Space.IsReturning))return stage.Space.CircuitFront(graph.RootLengths[root]);
         if(dying)return Math.Min(deathFronts[root],DeathAt(root));

@@ -30,6 +30,7 @@ public sealed partial class CursorDashMenuEconomy
     private static readonly Color QuietLine = new Color(.957f, .949f, .98f, .32f);
     private Gate gate;
     private float gateAt, gateAge;
+    private bool introOpen;
     private string gateLanguage;
     private RectTransform loginLayer, chromeRoot, wordmark, loginControls;
     private CursorDashLanguageList languageList;
@@ -81,7 +82,7 @@ public sealed partial class CursorDashMenuEconomy
         {
             // A round launched straight from a scene load (practice, replay) never stops at login.
             if (CursorDashSession.IsPractice || CursorDashSession.EnterGameOnLoad) loginChosen = true;
-            else OpenLogin(true);
+            else OpenLogin(atStart: true);
         }
     }
 
@@ -188,18 +189,21 @@ public sealed partial class CursorDashMenuEconomy
         CursorDashTuning.SaveUser(out _);
     }
 
-    /// <summary>Shows login over the lobby: at app start (instant) or after signing out from settings (wordmark glitches in).</summary>
-    public void OpenLogin(bool instant = false)
+    /// <summary>Shows login over the lobby. At app start it is part of CursorDashAppIntro (lights, circuits, cursor,
+    /// then the wordmark glitches in and the tiles follow); after signing out the wordmark glitches in at once.</summary>
+    public void OpenLogin(bool atStart = false)
     {
         if (gate == Gate.Open || gate == Gate.Opening) return;
-        gate = instant ? Gate.Open : Gate.Opening; gateAt = Time.unscaledTime; gateAge = 0f;
+        gate = Gate.Opening; gateAt = Time.unscaledTime; gateAge = 0f; introOpen = atStart;
+        if (atStart) CursorDashAppIntro.Arm();
         loginLayer.gameObject.SetActive(true);
         loginFade.alpha = 1f;
-        controlsFade.alpha = instant ? 1f : 0f;
+        controlsFade.alpha = 0f;
+        glitchTop.Present(1f, 0f, 0); glitchBottom.Present(1f, 0f, 7);
         loginControls.anchoredPosition = Vector2.zero;
         pickedTile = shownTile = -1; tileOpen = 0f;
         ShowLanguages(false);
-        if (instant) ChromeAlpha = 0f;
+        if (atStart) ChromeAlpha = 0f;
         CursorDashGlitch.BestHeld = true;
         gateLanguage = null;
         RefreshLogin();
@@ -243,7 +247,8 @@ public sealed partial class CursorDashMenuEconomy
     {
         if (gate == Gate.Closed) { ChromeAlpha = 1f; ApplyChrome(); return; }
         float now = Time.unscaledTime, t = now - gateAt;
-        gateAge += Time.unscaledDeltaTime;
+        // Clamped: a long first frame after loading must not skip the opening glitch.
+        gateAge += Mathf.Min(Time.unscaledDeltaTime, .05f);
         int step = CursorDashGlitch.Step(now);
         if (gateLanguage != CursorDashTuning.MenuLanguage) RefreshLogin();
         languageChevron.rectTransform.localEulerAngles = new Vector3(0, 0, 180f * Kit.EaseOut(languageList.Openness));
@@ -257,12 +262,14 @@ public sealed partial class CursorDashMenuEconomy
             case Gate.Opening:
             {
                 // Signing out: the chrome steps back, BEST is gone, and the wordmark glitches in where it was.
-                ChromeAlpha = 1f - Kit.Smooth(t / .25f);
-                float p = Mathf.Clamp01((t - .12f) / .4f);
+                // App start: the chrome is already hidden and the same entrance runs on the intro's clock.
+                float o = introOpen ? CursorDashAppIntro.Elapsed - CursorDashAppIntro.TitleAt : gateAge;
+                if (!introOpen) ChromeAlpha = 1f - Kit.Smooth(o / .25f);
+                float p = Mathf.Clamp01((o - .12f) / .4f);
                 glitchTop.Present(1f, p <= 0f ? 0f : 1f - (1f - p) * (1f - p), step);
                 glitchBottom.Present(1f, Mathf.Clamp01(p * 1.2f - .2f), step + 7);
-                controlsFade.alpha = Kit.Smooth((t - .25f) / .3f);
-                if (t >= OpenSeconds) { gate = Gate.Open; gateAt = now; gateAge = 0f; glitchTop.Stop(); glitchBottom.Stop(); }
+                controlsFade.alpha = Kit.Smooth((o - .25f) / .3f);
+                if (o >= OpenSeconds) { gate = Gate.Open; gateAt = now; gateAge = 0f; introOpen = false; glitchTop.Stop(); glitchBottom.Stop(); }
                 break;
             }
             case Gate.Open:
@@ -297,7 +304,7 @@ public sealed partial class CursorDashMenuEconomy
                 break;
             }
         }
-        bool live = gate == Gate.Open || gate == Gate.Opening && t > .25f;
+        bool live = gate == Gate.Open || gate == Gate.Opening && (introOpen ? CursorDashAppIntro.Elapsed - CursorDashAppIntro.TitleAt : gateAge) > .25f;
         controlsFade.interactable = controlsFade.blocksRaycasts = live;
         ApplyChrome();
     }

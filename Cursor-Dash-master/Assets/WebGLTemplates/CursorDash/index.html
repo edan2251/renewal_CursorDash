@@ -4,9 +4,33 @@
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#060b1b">
+    <meta name="theme-color" content="#020511">
     <title>{{{ PRODUCT_NAME }}}</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <meta name="description" content="커서를 끌어 넥서스를 지켜라! 브라우저에서 바로 하는 세로형 아케이드">
+    <link rel="icon" href="TemplateData/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="TemplateData/icon-192.png">
+    <link rel="apple-touch-icon" href="TemplateData/apple-touch-icon.png">
+    <link rel="manifest" href="TemplateData/manifest.webmanifest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="CursorDash">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- Link previews (KakaoTalk, Discord, X...). Absolute URLs: crawlers do not resolve relative images. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CURSOR DASH">
+    <meta property="og:title" content="CURSOR DASH">
+    <meta property="og:description" content="커서를 끌어 넥서스를 지켜라! 브라우저에서 바로 플레이">
+    <meta property="og:url" content="https://cursordash.edan2251.workers.dev/">
+    <meta property="og:image" content="https://cursordash.edan2251.workers.dev/TemplateData/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="CURSOR DASH 아이콘과 로고">
+    <meta property="og:locale" content="ko_KR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CURSOR DASH">
+    <meta name="twitter:description" content="커서를 끌어 넥서스를 지켜라! 브라우저에서 바로 플레이">
+    <meta name="twitter:image" content="https://cursordash.edan2251.workers.dev/TemplateData/og-image.png">
+    <link rel="preload" href="TemplateData/icon-512.png" as="image">
     <link rel="stylesheet" href="TemplateData/style.css">
     <link rel="stylesheet" href="TemplateData/cursordash-tools.css">
     <script defer src="TemplateData/cursordash-tools.js"></script>
@@ -21,11 +45,22 @@
   <body>
     <div id="unity-container" class="unity-desktop">
       <canvas id="unity-canvas" width={{{ WIDTH }}} height={{{ HEIGHT }}} tabindex="-1" aria-label="CursorDash 게임"></canvas>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
+      <!-- Loading screen: plain dark navy (the game's unlit backdrop) and the app icon where the login cursor
+           appears; progress fills along the icon's rounded edge. When done the icon pops away and the game's own
+           entrance takes over (CursorDashAppIntro: lights, circuits, cursor, title, buttons). -->
+      <div id="cd-loader" role="progressbar" aria-label="CURSOR DASH 불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="cd-loader-mark">
+          <!-- The line fills by rotating two background-colored covers off a full gradient outline: rotation runs on the
+               browser's compositor, so it keeps moving even while the engine start freezes the page. -->
+          <div class="cd-ring" aria-hidden="true">
+            <svg class="cd-ring-ink" viewBox="0 0 100 100"><defs><linearGradient id="cd-ring-ink" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#23e9f0"/><stop offset="1" stop-color="#ff62d3"/></linearGradient></defs><path d="M50 2H73A25 25 0 0 1 98 27V73A25 25 0 0 1 73 98H27A25 25 0 0 1 2 73V27A25 25 0 0 1 27 2Z"/></svg>
+            <div class="cd-half cd-half-r"><div class="cd-cover"></div></div>
+            <div class="cd-half cd-half-l"><div class="cd-cover"></div></div>
+            <svg class="cd-ring-track" viewBox="0 0 100 100"><path d="M50 2H73A25 25 0 0 1 98 27V73A25 25 0 0 1 73 98H27A25 25 0 0 1 2 73V27A25 25 0 0 1 27 2Z"/></svg>
+          </div>
+          <img class="cd-loader-icon" src="TemplateData/icon-512.png" alt="">
         </div>
+        <div class="cd-loader-message"></div>
       </div>
       <div id="unity-warning"> </div>
       <div id="unity-footer">
@@ -149,6 +184,7 @@
         container.style.height = height + "px";
         container.style.left = (left + availableWidth / 2) + "px";
         container.style.top = (top + availableHeight / 2) + "px";
+        container.style.setProperty("--u", (height / 100) + "px");
       }
       window.addEventListener("resize", fitPortraitCanvas);
       if (window.visualViewport) window.visualViewport.addEventListener("resize", fitPortraitCanvas);
@@ -158,17 +194,135 @@
 #if BACKGROUND_FILENAME
       canvas.style.background = "url('" + buildUrl + "/{{{ BACKGROUND_FILENAME.replace(/'/g, '%27') }}}') center / cover";
 #endif
-      document.querySelector("#unity-loading-bar").style.display = "block";
+      var loader = document.querySelector("#cd-loader");
+      var coverR = loader.querySelector(".cd-half-r .cd-cover"), coverL = loader.querySelector(".cd-half-l .cd-cover");
+      // Progress line. Unity reports only the download (0 to 0.9) and then nothing while the engine starts, so the
+      // line blends that report with time: the download fills 0 to 70% and keeps creeping between uneven reports, the
+      // engine start eases on toward 97% (never reaching the end on its own), and the real finish sweeps the rest.
+      // Right after the engine code is ready the page freezes twice (engine start, first scene); from that hand-over on
+      // the line is a Web Animation of transforms, which the browser keeps running through the freezes.
+      var DOWNLOAD_SHARE = 0.7, START_CEILING = 0.95, START_SECONDS = 1.2, MAX_SPEED = 0.9;
+      var ENGINE_CEILING = 0.97, ENGINE_SECONDS = 8, ENGINE_PACE = 1.6, FINISH_SECONDS = 0.4, MIN_SHOWN_SECONDS = 0.6;
+      var pageStart = performance.now(), last = pageStart, reportedAt = pageStart, downloaded = 0, startedAt = 0;
+      var shown = 0, tick = 0, handedOver = false, finishing = false, run = null;
+      function angles(p) { var a = 360 * Math.max(0, Math.min(1, p)); return [Math.min(180, a), Math.max(0, a - 180)]; }
+      function drawFill(p) {
+        var a = angles(p);
+        coverR.style.transform = "rotate(" + a[0] + "deg)";
+        coverL.style.transform = "rotate(" + a[1] + "deg)";
+        loader.setAttribute("aria-valuenow", Math.round(100 * p));
+      }
+      // One eased run from `from` to `to`, baked into keyframes so both covers stay in step across the halfway split.
+      function animateFill(from, to, seconds, curve) {
+        stopRun();
+        var right = [], left = [];
+        for (var i = 0; i <= 32; i++) {
+          var a = angles(from + (to - from) * curve(i / 32));
+          right.push({ transform: "rotate(" + a[0] + "deg)" });
+          left.push({ transform: "rotate(" + a[1] + "deg)" });
+        }
+        var timing = { duration: 1000 * seconds, fill: "both" };
+        run = { from: from, to: to, seconds: seconds, curve: curve, anims: [coverR.animate(right, timing), coverL.animate(left, timing)] };
+        // Pin the start time to the real clock now. Left pending, it would be settled only after a freeze and the run
+        // would restart from its beginning (the line steps back); and the animation clock itself stands still during
+        // a freeze, so values are always read against performance.now().
+        var now = performance.now();
+        run.start = now;
+        run.anims.forEach((a) => { a.startTime = now; });
+        loader.setAttribute("aria-valuenow", Math.round(100 * to));
+        return run;
+      }
+      function runValue(now) {
+        if (!run) return shown;
+        var t = Math.max(0, Math.min(1, (now - run.start) / 1000 / run.seconds));
+        return run.from + (run.to - run.from) * run.curve(t);
+      }
+      function stopRun() {
+        if (!run) return;
+        drawFill(runValue(performance.now()));
+        run.anims.forEach((a) => a.cancel());
+        run = null;
+      }
+      function target(now) {
+        var t = (now - pageStart) / 1000;
+        var early = 0.12 * (1 - Math.exp(-t / 0.8)); // something moves at once, before the first report
+        // Between uneven download reports the line keeps creeping, at most 8% ahead of the last report.
+        var reported = DOWNLOAD_SHARE * Math.min(1, downloaded / 0.9);
+        var ahead = Math.min(DOWNLOAD_SHARE, reported + 0.08 * (1 - Math.exp(-(now - reportedAt) / 1500)));
+        var value = Math.max(early, startedAt ? reported : ahead);
+        if (startedAt) value = Math.max(value, DOWNLOAD_SHARE + (START_CEILING - DOWNLOAD_SHARE) * (1 - Math.exp(-(now - startedAt) / 1000 / START_SECONDS)));
+        return value;
+      }
+      function step(now) {
+        tick = 0;
+        if (handedOver || finishing) return;
+        var dt = Math.min(0.1, (now - last) / 1000); last = now;
+        var gap = target(now) - shown;
+        if (gap > 0) shown += Math.min(gap * Math.min(1, dt * 5), MAX_SPEED * dt);
+        drawFill(shown);
+        tick = requestAnimationFrame(step);
+      }
+      function showLoading(progress) {
+        if (progress > downloaded) { downloaded = progress; reportedAt = performance.now(); }
+        if (downloaded >= 0.9 && !startedAt) startedAt = performance.now();
+        if (!tick && !handedOver && !finishing) tick = requestAnimationFrame(step);
+      }
+      // The engine code is ready and the page is about to freeze: switch to a long eased run toward 97%, and hand the
+      // engine over only once that run has reached the compositor (two frames, at most a quarter second).
+      function handOver(result) {
+        if (handedOver || finishing) return result;
+        handedOver = true;
+        var k = 1 - Math.exp(-ENGINE_SECONDS / ENGINE_PACE);
+        animateFill(shown, Math.max(shown, ENGINE_CEILING), ENGINE_SECONDS, (t) => (1 - Math.exp(-t * ENGINE_SECONDS / ENGINE_PACE)) / k);
+        return new Promise((resolve) => {
+          var done = () => { clearTimeout(limit); resolve(result); }, limit = setTimeout(done, 250);
+          requestAnimationFrame(() => requestAnimationFrame(done));
+        });
+      }
+      function finishLoading() {
+        // A fast (cached) load still shows the line filling for a moment instead of flashing.
+        setTimeout(() => {
+          if (finishing) return;
+          finishing = true;
+          var from = run ? runValue(performance.now()) : shown;
+          // The rest fills speeding up, then the icon pops away. The first scene's freeze usually lands in here, so
+          // both run as Web Animations and carry on through it; the page cleans up whenever it is free again.
+          var seconds = FINISH_SECONDS * Math.max(0.5, 1 - from) / 0.3;
+          animateFill(from, 1, seconds, (t) => t * t);
+          var pop = loader.querySelector(".cd-loader-mark").animate([
+            { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
+            { transform: "translate(-50%, -50%) scale(1.06)", opacity: 1, offset: 0.3 },
+            { transform: "translate(-50%, -50%) scale(0)", opacity: 0.6 }
+          ], { duration: 360, delay: 1000 * seconds + 120, easing: "cubic-bezier(.5, 0, .75, 0)", fill: "forwards" });
+          pop.startTime = run.start; // pinned like the line, so a freeze cannot hold it back
+          pop.finished.then(dissolve, () => { });
+        }, Math.max(0, pageStart + 1000 * MIN_SHOWN_SECONDS - performance.now()));
+      }
+      function dissolve() {
+        // The icon has popped away: remove the screen and tell the game to start its entrance.
+        loader.remove();
+        try { window.cursorDashUnity.SendMessage("CursorDashWebBridge", "LoaderGone"); } catch (e) { }
+      }
+      function stopFill() { finishing = true; stopRun(); }
+      showLoading(0);
+      ["instantiate", "instantiateStreaming"].forEach((name) => {
+        var original = WebAssembly[name];
+        if (!original) return;
+        WebAssembly[name] = function () {
+          WebAssembly[name] = original; // only the game's own module
+          return original.apply(this, arguments).then(handOver);
+        };
+      });
 
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = () => {
         createUnityInstance(canvas, config, (progress) => {
-          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+          showLoading(progress);
               }).then((unityInstance) => {
                 window.cursorDashUnity = unityInstance;
                 document.documentElement.dataset.unityState = "ready";
-                document.querySelector("#unity-loading-bar").style.display = "none";
+                finishLoading();
 #if SHOW_DIAGNOSTICS
                 document.getElementById("diagnostics-icon").onclick = () => {
                   unityDiagnostics.openDiagnosticsDiv(unityInstance.GetMetricsInfo);
@@ -216,7 +370,10 @@
 #endif
               }).catch((message) => {
                 document.documentElement.dataset.unityState = "failed";
-                unityShowBanner(String(message), "error");
+                console.error(message);
+                stopFill();
+                loader.classList.add("cd-failed");
+                loader.querySelector(".cd-loader-message").textContent = "불러오기 실패! 새로고침해 주세요";
               });
             };
 

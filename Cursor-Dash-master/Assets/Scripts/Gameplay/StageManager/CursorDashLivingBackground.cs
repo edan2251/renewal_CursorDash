@@ -29,11 +29,19 @@ public sealed class CursorDashLivingBackground : MonoBehaviour
     private void LateUpdate()
     {
         if(quad==null)return;
-        float delta=stage.IsPlaying?Time.deltaTime:stage.AtmosphereActive?Time.unscaledDeltaTime:0;
+        // Capped: a loading hitch must not jump the color phase.
+        float delta=Mathf.Min(.05f,stage.IsPlaying?Time.deltaTime:stage.AtmosphereActive?Time.unscaledDeltaTime:0);
         if(stage.NormalThreatsSuppressed&&stage.Fever?.Flame?.Running!=true)hitEnergy=0;
         float recovery=profile==null?.38f:Mathf.Clamp(profile.backgroundHitRecovery,.08f,.6f);
         if(delta>0){clock+=delta*(1+hitEnergy*(profile==null?2.6f:Mathf.Clamp(profile.backgroundHitSpeed,0,3)));hitEnergy*=Mathf.Exp(-delta/recovery);drift*=Mathf.Exp(-delta/recovery);}
         ApplyFrame(material,profile,clock,hitEnergy,drift);
+        // App start: the field begins as plain navy (the web loader's color) and the teal and violet lights come up.
+        float light=CursorDashAppIntro.Light;
+        if(light<1){
+            Color navy=profile==null?new Color(.010f,.021f,.070f):profile.backgroundNavy;
+            material.SetVector("_Teal",Color.Lerp(navy,profile==null?new Color(.012f,.210f,.260f):profile.backgroundTeal,light));
+            material.SetVector("_Violet",Color.Lerp(navy,profile==null?new Color(.200f,.035f,.280f):profile.backgroundViolet,light));
+        }
         var overdrive=stage.Fever?.Overdrive;float flame=overdrive?.BackgroundWeight??0;
         if(overdrive!=null&&overdrive.DeathBurnActive&&flame>0){
             // Flame death (D-096): Cyberpunk inside the burnt-paper hole, Flame outside it.

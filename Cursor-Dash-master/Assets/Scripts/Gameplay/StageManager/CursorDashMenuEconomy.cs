@@ -360,7 +360,8 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
         UpdateSwipe(dt);
         AnimateStats(dt, false);
         // Coming back from a round the cursor grows in at the Nexus point.
-        showcaseAge = Mathf.Min(1f, showcaseAge + dt / .34f);
+        // App start: the cursor waits for the backdrop lights, then grows in the same way.
+        showcaseAge = CursorDashAppIntro.HoldsCursor ? 0f : Mathf.Min(1f, showcaseAge + dt / .34f);
         float grow = Mathf.Lerp(.45f, 1f, Kit.EaseOut(showcaseAge));
         // A slow float: the cursor rises and sinks a few units and leans a little, never resting still.
         float calm = CursorDashTuning.VfxIntensity;
