@@ -1,8 +1,8 @@
 {
-  "buildId": "cursordash-20261216-0016-0c95a88-dirty",
-  "sourceCommit": "0c95a882ba686a2702e1e279cf390d936c05b7c1",
+  "buildId": "cursordash-20261216-0108-b6d72ab-dirty",
+  "sourceCommit": "b6d72abc624feb4253e538eccae06208ef95a9fd",
   "unity": "6000.3.23f1",
   "compression": "Brotli",
   "decompressionFallback": true,
-  "builtUtc": "2026-12-15T15:20:57Z"
+  "builtUtc": "2026-12-15T16:12:52Z"
 }
