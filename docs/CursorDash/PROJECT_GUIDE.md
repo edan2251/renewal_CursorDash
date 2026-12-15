@@ -71,6 +71,7 @@
   - 13강 결제판: https://lecture13-iap-cursordash.edan2251.workers.dev/
 
 ## 7. 현재 상태와 다음 작업
+- 2026-12-16: 사운드 적용(`0c95a88`): 무거운 효과음 24종과 배경음 4곡(메인·사이버펑크·피버·불꽃), 육각 충전·불꽃 경고 박자음, 설정 시트에 CC BY 출처. 빌드 `cursordash-20261216-0016-0c95a88-dirty`(Brotli + Fallback, 275초, 오류 0·경고 17, 출력 20MB; `-dirty`는 미추적 `presentation/` 때문)를 GitHub Pages 루트·`/web/`와 Cloudflare 운영 Worker에 올렸다. Firebase 규칙은 바뀌지 않아 배포하지 않았다. 휴대폰 스피커로 실제로 들어 보는 검수는 아직 하지 않았다.
 - 2026-12-15: 앱 아이콘·링크 미리보기, 단순한 로딩 화면, 앱 시작 등장 연출(`64d8b9e`). 빌드 `cursordash-20261215-2014-64d8b9e-dirty`(Brotli + Fallback, 307초, 오류 0·경고 16, 출력 17MB; `-dirty`는 미추적 `presentation/` 때문)를 GitHub Pages 루트·`/web/`와 Cloudflare 운영 Worker에 올렸다. Firebase 규칙은 바뀌지 않아 배포하지 않았다. 실제 휴대폰 홈 화면 추가·카카오톡 링크 미리보기는 아직 확인하지 않았다.
 - 2026-12-15: 불꽃 테마 피드백(`690a41f`, 튜토리얼·글꼴 정리 `667b247` 포함). 빌드 `cursordash-20261215-0623-690a41f-dirty`(Brotli + Fallback, 323초, 오류 0·경고 14, 출력 17MB; `-dirty`는 미추적 `presentation/` 때문)를 GitHub Pages 루트·`/web/`와 Cloudflare 운영 Worker에 올렸다. Firebase 규칙은 바뀌지 않아 배포하지 않았다.
 - 2026-12-14: 14강 데이터 추적(`b7690da`). 빌드 `cursordash-20261214-0130-b7690da`(Brotli + Fallback, 847초, 오류 0·경고 14, 출력 15MB)를 GitHub Pages 루트·`/web/`와 Cloudflare 운영 Worker에 올렸고, Firebase 규칙에 `events`를 더해 배포했다. 배포에는 `Build`·`TemplateData`·`StreamingAssets`(로그인용 Firebase 웹 설정·Google 창)·`index.html`·`version.json`이 모두 들어가야 한다. 지표는 Firebase 콘솔에서 `events`를 JSON으로 내보내 `analytics/cursordash-metrics.html`에 넣는다(개발 중 테스트 계정 uid는 제외 칸에).
