@@ -135,7 +135,7 @@ public sealed class CursorDashFever : MonoBehaviour
             if(CursorDashSession.FirstFeverGuideNeeded&&!Model.PracticeOnly){entryNotice=true;noticeReveal=0;DrawNoticePresentation();GuideView?.ShowNotice(1);stage.ResetPresentationInput();stage.RefreshPresentationClock();}
             if(CursorDashTuning.Toggle("fx.enabled",true)){
                 stage.GetComponent<CameraShake>()?.Kick(Vector2.up,.08f*CursorDashTuning.EffectGain("user.shake"),.16f,2,24,.30f);ownsShake=true;
-                GameManager.instance.soundManager.PlaySFX(ClipTag.nodeExplosion,.65f,.80f);
+                CursorDashAudio.Play(SoundCue.Achieve,.8f);CursorDashAudio.Play(SoundCue.FeverIn);
             }
         }
     }
@@ -229,7 +229,7 @@ public sealed class CursorDashFever : MonoBehaviour
         if(feelGate.Stop(Clock,FeverSettings.Safe(Settings.bonusStopGap,.18,.08)))stage.RequestFeedbackStop(Mathf.Clamp((float)FeverSettings.Safe(Settings.bonusStop,.012,0)*gain,0,.035f));
         if(feelGate.Screen(Clock,FeverSettings.Safe(Settings.bonusScreenGap,.10,.06))){
             stage.GetComponent<CameraShake>()?.Kick(incoming,Mathf.Min(.40f,(float)FeverSettings.Safe(Settings.bonusShake,.06,0)*3*gain)*(Visuals==null?.45f:Mathf.Clamp01(Visuals.feverShakeScale))*CursorDashTuning.EffectGain("user.shake"),.14f,2,28,.35f);ownsShake=true;
-            GameManager.instance.soundManager.PlaySFX(ClipTag.nodeExplosion,.6f,Mathf.Lerp(.97f,1.12f,Mathf.Repeat(Clock*.7f,1)));
+            CursorDashAudio.Play(SoundCue.NodeBreak,.75f,1,(int)Mathf.Repeat(Clock*2.8f,4));
         }
     }
     public void NexusHit()=>Model.NexusHit();

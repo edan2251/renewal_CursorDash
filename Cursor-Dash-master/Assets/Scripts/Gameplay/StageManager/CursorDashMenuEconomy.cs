@@ -199,6 +199,7 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
     }
     private void CloseSheet()
     {
+        CursorDashAudio.Play(SoundCue.Back);
         if (confirming != null) { Confirm(false); return; }
         message = null;
         closingSheet = true;
@@ -289,6 +290,8 @@ public sealed partial class CursorDashMenuEconomy : MonoBehaviour
     }
     private void SetNotice(PurchaseState state)
     {
+        if (state == PurchaseState.Success) CursorDashAudio.Play(SoundCue.Achieve);
+        else if (state == PurchaseState.Failed) CursorDashAudio.Play(SoundCue.Fail);
         switch (state)
         {
             case PurchaseState.Success: message = T("구매 완료", "Purchased", "購入完了", "购买成功"); break;

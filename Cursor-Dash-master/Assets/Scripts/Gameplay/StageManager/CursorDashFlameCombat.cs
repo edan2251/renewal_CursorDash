@@ -598,6 +598,22 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
         zoneLaunchBeat=beat+FlameCrossPose.LaunchBeats;
         zonePhase=ZonePhase.Warning;
         fever.Overdrive.Thump(.6f);
+        CursorDashAudio.Play(SoundCue.Danger);
+    }
+    private int zoneTick=-1,laserTick=-1;
+    /// <summary>One warning tick per attack beat while a cross or laser charges; the last beat before the shot is accented.</summary>
+    private void AdvanceTelegraphTicks()
+    {
+        static void Tick(float from,float until,float beat,float now,ref int last)
+        {
+            if(beat<=0){last=-1;return;}
+            // Beats that start before the shot: 6 for the cross (2.88 s), 5 for the laser (fires half a beat later).
+            int total=Mathf.FloorToInt((until-from)/beat-.0001f)+1,i=Mathf.FloorToInt((now-from)/beat+.0001f);
+            if(i<0||i>=total||i==last)return;
+            last=i;CursorDashAudio.Play(i==total-1?SoundCue.FlameTickHi:SoundCue.FlameTick);
+        }
+        if(zonePhase==ZonePhase.Warning||zonePhase==ZonePhase.Holding)Tick(zoneWarningClock,ZoneLaunchClock,zoneBeat,clock,ref zoneTick);else zoneTick=-1;
+        if(laserPhase==LaserPhase.Warning)Tick(laserChargeClock,laserFireClock,AttackBeat,clock,ref laserTick);else laserTick=-1;
     }
     private void HoldZone()
     {
@@ -618,10 +634,11 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
             float speed=(ZoneReach()-zoneHalfSide)/FlameCrossPose.ReleaseSeconds;
             fever.Circuits?.FlameCrossWave(zoneCenter,ZoneAxis,zoneHalfSide,speed,settings.waveCircuitWidth,FlameCrossPose.ReleaseSeconds,ZoneLaunchClock-previousClock);
         }
-        GameManager.instance?.soundManager?.PlaySFX(ClipTag.nodeExplosion,.55f,.62f);
+        CursorDashAudio.Play(SoundCue.Overheat,.9f);
     }
     private void AdvanceRunning(float previousClock)
     {
+        AdvanceTelegraphTicks();
         if(zonePhase!=ZonePhase.Idle){
             Vector2 head=PlayerPosition(out bool hasPlayer);
             bool visible=zoneHead.Sample(hasPlayer?PlayerCharacterController.instance.CursorVisual:null,head);
@@ -778,7 +795,7 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
             if(clock<laserFireClock)return;
             laserPhase=LaserPhase.Outgoing;
             fever.Overdrive.Thump(.65f);
-            if(CursorDashTuning.Toggle("fx.enabled",true))GameManager.instance?.soundManager?.PlaySFX(ClipTag.laser,.72f,.94f);
+            if(CursorDashTuning.Toggle("fx.enabled",true))CursorDashAudio.Play(SoundCue.LaserFire);
         }
         Vector2 muzzle=LaserMuzzle,toHead=trackedHead-muzzle;
         float distance=toHead.magnitude;
@@ -909,7 +926,7 @@ public sealed class CursorDashFlameCombat : MonoBehaviour
         if(!effects)return;
         if(cursorBreak==null&&gain>0)fever.Overdrive?.CursorSparks.Explode(deathOrigin,.20f,Mathf.RoundToInt(24*gain));
         stage.Feedback?.EmitFlameCursorImpact(deathOrigin,incoming);
-        GameManager.instance?.soundManager?.PlaySFX(ClipTag.nodeExplosion,.9f,.8f);
+        CursorDashAudio.Play(SoundCue.Death);
     }
 
     // ---------------------------------------------------------------- drawing

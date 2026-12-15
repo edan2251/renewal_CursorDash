@@ -65,7 +65,7 @@ public class HitFeedback : MonoBehaviour
             DamageSignal(point);stage.Fever?.Circuits?.NexusDamaged(true);
         }
         else {shake?.Kick(incoming,.16f*CursorDashTuning.EffectGain("user.shake"),.24f,1.8f,26,.35f);flash?.Flash(Color.white,.28f*CursorDashTuning.EffectGain("user.flash"),.18f);distortion?.Add(point,.018f,.24f,.30f);}
-        GameManager.instance.soundManager.PlaySFX(ClipTag.coreDamaged,CursorDashTuning.Number("fx.nexusDamage.volume",.8f),CursorDashTuning.Number("fx.nexusDamage.pitch",1));
+        CursorDashAudio.Play(SoundCue.Death,CursorDashTuning.Number("fx.nexusDamage.volume",.8f)/.8f);
     }
     private void DamageSignal(Vector2? contact=null)
     {
@@ -128,8 +128,11 @@ public class HitFeedback : MonoBehaviour
         float opacity=Read("flash",0)*CursorDashTuning.EffectGain("user.flash");
         // Red/optics came exactly once from the authoritative HP-decrease notification.
         if(!(kind=="nexusDamage"&&(confirmedDamage||protectedContact))&&opacity>0)flash?.Flash(kind=="hexBlock"?Color.yellow:Color.white,opacity,CursorDashTuning.Number(prefix+"duration",.18f));
-        ClipTag clip=kind=="hexBlock"?ClipTag.arrowDefence:kind=="nexusDamage"?ClipTag.coreDamaged:ClipTag.nodeExplosion;
-        GameManager.instance.soundManager.PlaySFX(clip,CursorDashTuning.Number(prefix+"volume",.8f),CursorDashTuning.Number(prefix+"pitch",1));
+        float gain=CursorDashTuning.Number(prefix+"volume",.8f)/.8f;
+        if(kind=="hexBlock")CursorDashAudio.Play(SoundCue.Defend,gain);
+        else if(kind=="nexusDamage")CursorDashAudio.Play(SoundCue.NexusHit,gain);
+        // A reflected-laser kill is the heaviest break; circle kills climb with the streak toward fever.
+        else CursorDashAudio.Play(SoundCue.NodeBreak,gain,1,kind=="triangleBreak"?3:cause=="flameDot"?2:CursorDashAudio.StreakStep(NormalNode.DefenseStreak));
         if(skipParticles)return;
         fragments.RemoveAll(f=>f==null);
         int cap=CursorDashTuning.Integer("fx.burstCap",16);

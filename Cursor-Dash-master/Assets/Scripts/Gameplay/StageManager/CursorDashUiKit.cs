@@ -377,6 +377,7 @@ public sealed class CursorDashPressFeedback : MonoBehaviour, UnityEngine.EventSy
     {
         var selectable = GetComponent<Selectable>();
         if (held || selectable != null && !selectable.IsInteractable()) return;
+        CursorDashAudio.Play(SoundCue.Tap);
         if (group == null) group = GetComponent<CanvasGroup>();
         if (group == null) return;
         rest = group.alpha; group.alpha = rest * .55f; held = true;

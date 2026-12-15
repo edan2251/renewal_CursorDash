@@ -78,6 +78,7 @@ public sealed partial class CursorDashSettingsView : MonoBehaviour
         GetComponentInChildren<CursorDashSheetHandle>(true).owner = owner;
         replayTutorial.onClick.AddListener(owner.ReplayTutorial); if(resetSettings!=null)resetSettings.onClick.AddListener(owner.ResetSettings);
         resume.onClick.AddListener(owner.Resume); retry.onClick.AddListener(owner.Retry); home.onClick.AddListener(HomePressed);
+        EnsureMusicCredit();
         BindNavigation();
     }
 

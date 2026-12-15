@@ -185,7 +185,7 @@ public sealed class CursorDashOverdrive
         if(!CursorDashTuning.Toggle("fx.enabled",true))return;
         stage.RequestFeedbackStop(.06f);
         stage.GetComponent<CameraShake>()?.Kick(Vector2.up,.16f*CursorDashTuning.EffectGain("user.shake"),.22f,3,30,.32f);
-        GameManager.instance?.soundManager?.PlaySFX(ClipTag.nodeExplosion,.85f,.72f);
+        CursorDashAudio.Play(SoundCue.Overheat,.85f);
     }
     public void Advance(float step)
     {
@@ -245,7 +245,7 @@ public sealed class CursorDashOverdrive
         Camera.main?.GetComponent<LocalImpactDistortion>()?.AddSuccess(stage.NexusPosition,BurstDistortion,BurstRadius,BurstSeconds,2);
         stage.GetComponent<CameraShake>()?.Kick(Vector2.up,.20f*CursorDashTuning.EffectGain("user.shake"),.30f,2,22,.30f);
         embers.Explode(stage.NexusPosition,stage.NexusRadius,BurstShards);
-        GameManager.instance?.soundManager?.PlaySFX(ClipTag.nodeExplosion,.95f,.55f);
+        CursorDashAudio.Play(SoundCue.Overheat);
     }
     public void BeginReveal()=>BackgroundWeight=1;
     /// <summary>Ignites once: normally from Advance near the end of the burn; the exit-complete call is only a fallback.</summary>

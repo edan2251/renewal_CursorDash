@@ -155,6 +155,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         if(IsStarting)return false;
         stage.Ads?.BeginRound();
         CursorDashSession.EnterGameOnLoad=false;stage.PrepareSpace();stage.SetSpaceState(StageManager.RoundState.Starting);quick=fast;age=0;ringStarted=cursorStarted=false;
+        CursorDashAudio.Play(SoundCue.Start);
         bool lobbyLaunch=HasLobby&&!fast;arcLaunch=lobbyLaunch||fast;
         // From the lobby the cursor leaves first and the Nexus forms where it stood.
         double nexusAt=lobbyLaunch?.30:profile==null?.42:profile.spaceNexusAt;
@@ -347,6 +348,7 @@ public sealed class CursorDashSpaceFlow : MonoBehaviour
         finalBreathAge=0;returnMove=profile==null?.70f:Mathf.Clamp(profile.spaceReturnMove,.3f,1.2f);
         returnHold=profile==null?.80f:Mathf.Clamp(profile.spaceReturnHold,.25f,2);
         stage.SetSpaceState(StageManager.RoundState.Returning);SetHud(false);SetCursor(false,stage.NexusPosition);SetNexus(0,0);
+        if(record)CursorDashAudio.Play(SoundCue.Achieve);
         stage.Fever.Circuits?.ResetSpace();
         RefreshBest();
         SetMenuVisible(true);SetLogoPose(1,0);SetPromptAlpha(0);

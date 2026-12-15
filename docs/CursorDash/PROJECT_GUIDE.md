@@ -37,6 +37,7 @@
 | 광고 | `Scripts/Ads/CursorDashRoundAds`(asmdef `CursorDash.Ads`, 광고 표시·닫힘·보상 이벤트를 밖으로 알림), `DummyAds`, `DummyAdView` |
 | 데이터 추적 | `Assets/DummyAnalytics/`(수업 모듈, 고치지 않음), `Services/CursorDashAnalytics`(어디서 무엇을 기록할지, 모듈 오브젝트를 코드로 만듦). 초기화는 `CursorDashGuestSession.SetTokens`(로그인·토큰 갱신마다) |
 | 공통 | `Services/GameManager`(GameManager·SoundManager), `Services/System/ExtensionMethods` |
+| 사운드 | `Services/GameManager/CursorDashAudio`(SoundManager가 Awake에서 붙임: 효과음 14보이스 풀·`SoundCue`별 음량/동시 재생 수/최소 간격, 라운드 상태로 고르는 배경음 2소스 교차, 볼륨 더킹). 음원은 `Resources/CursorDash/Audio/SFX`(wav 24, 모노, Decompress On Load)·`BGM`(ogg 4, Compressed In Memory). 예전 `PlaySFX(ClipTag)`는 새 소리로 연결되고 `BGMSource`는 지금 들리는 배경음 소스를 돌려준다(일시정지·사망 피치 연출 유지). WebGL에는 오디오 필터가 없어 더킹은 음량만 쓴다 |
 
 ## 4. 웹 연동 파일 (삭제 금지)
 
@@ -63,7 +64,7 @@
 
 - 빌드: 위 `WebGL 빌드` 메뉴를 쓴다.
 - WebGL 플레이어 설정: 압축 Brotli + Decompression Fallback(GitHub Pages·Cloudflare 공용), IL2CPP 코드 생성 OptimizeSize, 관리 코드 스트리핑 Low.
-- 배경음악은 없다. `SoundManager.PlayBGM`은 정지만 하고 맵 정보·BGM AudioSource에 곡을 연결하지 않는다. 설정의 배경음 음량 항목은 남아 있다.
+- 사운드 출처: 효과음은 Mixkit 무료 효과음(게임 사용 가능, 출처 표기 불필요, 원본 파일 재배포 금지)과 OpenGameArt CC0을 가공·합성한 것. 배경음은 Bleak Terminal(메인, CC0)·New Factory(사이버펑크, Alexander Ehlers, CC0)·System Overload(피버, CC0, 오류 세상 가공)·Soul Ripper(불꽃, Alexandr Zhelanov, CC BY 4.0 — 게임 설정 화면에 출처 표시 필수). Mixkit 음악은 게임에 쓸 수 없어 쓰지 않는다.
 - 공개 위치:
   - GitHub Pages(`gh-pages` 브랜치): 루트, `/web/`, `/wasm-size/`, `/flame/`.
   - Cloudflare Workers 운영판: https://cursordash.edan2251.workers.dev/ (`gh-pages`의 `wrangler.jsonc`가 `./web` 제공)

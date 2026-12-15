@@ -236,6 +236,10 @@ public class ArrowNode : Node
         TimelineBeat=System.Math.Max(TimelineBeat,HexRotationTimeline.Beat(rotationClock,rotationMovement,rotationPause));
         int crossed=Timeline.DueEvents(TimelineBeat)&~timelineEvents;timelineEvents|=crossed;
         for(int bit=1;bit<=16;bit<<=1)if((crossed&bit)!=0)TimelineEventsHandled++;
+        // Charge sounds ride the same timeline events as the ring: lock, lock, then a rise sized to the morph.
+        if((crossed&4)!=0)CursorDashAudio.Play(SoundCue.ChargeMorph,1,1,morph<.14f?0:morph<.19f?1:2);
+        else if((crossed&2)!=0)CursorDashAudio.Play(SoundCue.ChargeLock2);
+        else if((crossed&1)!=0)CursorDashAudio.Play(SoundCue.ChargeLock1);
         ChargeRotationTurns=(float)NodeRhythmMath.RotationTurns(rotationClock,rotationMovement,rotationPause);
         if(Phase==NodePhase.Preparing){
             ChargeStepsCompleted=Timeline.CompletedCharges(TimelineBeat);
@@ -285,6 +289,7 @@ public class ArrowNode : Node
         // No scheduled callback: disabling/resetting this execution can never emit a delayed beam.
         if(oneRotator!=null)oneRotator.enabled=false;if(twoRotator!=null)twoRotator.enabled=false;
         preFiring=false;node.transform.localPosition=initialNodePosition;
+        CursorDashAudio.Play(SoundCue.LaserFire);
         Phase=NodePhase.Fired;elapsed=0;origin=transform.position;tip=origin;
         FiredAt=Time.time;beamArrived=false;fireElapsed=0;recoiling=true;
         AdvanceFiringRecoil(Mathf.Min(Time.deltaTime,.006f));

@@ -30,8 +30,11 @@ public class SoundManager : MonoBehaviour
     private float bgmVolume = 0.5f;
     private float sfxVolume = 0.5f;
 
-    public AudioSource BGMSource => bgmSource;
+    /// <summary>The music source currently heard (CursorDashAudio), so pause and death pitch-pull act on it.</summary>
+    public AudioSource BGMSource => CursorDashAudio.MusicSource != null ? CursorDashAudio.MusicSource : bgmSource;
     public AudioSource SFXSource => sfxSource;
+    public float SfxGain => sfxVolume * masterVolume;
+    public float BgmGain => bgmVolume * masterVolume;
 
     public float BGMVolume{
         get{
@@ -73,7 +76,7 @@ public class SoundManager : MonoBehaviour
         else{
             SFXVolume = 0.5f;
         }
-        
+        CursorDashAudio.Attach(this);
     }
 
     public void ChangeBGM(AudioClip clip){
@@ -82,7 +85,7 @@ public class SoundManager : MonoBehaviour
     }
 
     public void PlayBGM(){
-        // The current release has no background music; keep effects on their own sources.
+        // Music is chosen by CursorDashAudio from the round state; the legacy scene source stays silent.
         StopBGM();
     }
 
@@ -90,6 +93,8 @@ public class SoundManager : MonoBehaviour
         InitialSoundPitch(bgmSource);
         bgmSource.Stop();
     }
+
+    private static SoundCue Cue(ClipTag tag) => tag == ClipTag.arrowDefence ? SoundCue.Defend : tag == ClipTag.coreDamaged ? SoundCue.NexusHit : tag == ClipTag.laser ? SoundCue.LaserFire : SoundCue.NodeBreak;
 
     public void ChangeSFX(AudioClip clip){
         sfxSource.clip = clip;
@@ -101,9 +106,11 @@ public class SoundManager : MonoBehaviour
     }
 
     public void PlaySFX(ClipTag tag){
+        if (CursorDashAudio.Ready) { CursorDashAudio.Play(Cue(tag), 1, 1, tag == ClipTag.nodeExplosion ? CursorDashAudio.StreakStep(NormalNode.DefenseStreak) : 0); return; }
         if (sfxDictionary.TryGetValue(tag, out AudioSource source) && source != null){eventVolumes[source]=1;source.volume=sfxVolume*masterVolume;source.Play();}
     }
     public void PlaySFX(ClipTag tag,float volume,float pitch) {
+        if (CursorDashAudio.Ready) { CursorDashAudio.Play(Cue(tag), volume / .8f, 1, tag == ClipTag.nodeExplosion ? CursorDashAudio.StreakStep(NormalNode.DefenseStreak) : 0); return; }
         if(!sfxDictionary.TryGetValue(tag,out AudioSource source)||source==null)return;
         eventVolumes[source]=Mathf.Clamp01(volume);source.volume=sfxVolume*masterVolume*eventVolumes[source];source.pitch=Mathf.Clamp(pitch,.25f,3f);source.Play();
     }
