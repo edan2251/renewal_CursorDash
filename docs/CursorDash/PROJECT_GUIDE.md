@@ -72,6 +72,7 @@
   - 13강 결제판: https://lecture13-iap-cursordash.edan2251.workers.dev/
 
 ## 7. 현재 상태와 다음 작업
+- 2026-12-16: 광고 화면을 KnockBox 하우스 광고로(`b6d72ab`): 전면 썸네일, 보상형 영상 8개 교차, STOVE·트레일러 버튼. 빌드 `cursordash-20261216-0108-b6d72ab-dirty`(Brotli + Fallback, 256초, 오류 0·경고 16, 출력 22MB; `-dirty`는 미추적 `presentation/` 때문)를 GitHub Pages 루트·`/web/`와 Cloudflare 운영 Worker에 올렸다. Firebase 규칙은 바뀌지 않아 배포하지 않았다. 웹 빌드에서 실제 광고를 띄워 영상 교차와 버튼 새 탭 열기를 눌러 보는 검수, 휴대폰 확인은 아직 하지 않았다.
 - 2026-12-16: 사운드 적용(`0c95a88`): 무거운 효과음 24종과 배경음 4곡(메인·사이버펑크·피버·불꽃), 육각 충전·불꽃 경고 박자음, 설정 시트에 CC BY 출처. 빌드 `cursordash-20261216-0016-0c95a88-dirty`(Brotli + Fallback, 275초, 오류 0·경고 17, 출력 20MB; `-dirty`는 미추적 `presentation/` 때문)를 GitHub Pages 루트·`/web/`와 Cloudflare 운영 Worker에 올렸다. Firebase 규칙은 바뀌지 않아 배포하지 않았다. 휴대폰 스피커로 실제로 들어 보는 검수는 아직 하지 않았다.
 - 2026-12-15: 앱 아이콘·링크 미리보기, 단순한 로딩 화면, 앱 시작 등장 연출(`64d8b9e`). 빌드 `cursordash-20261215-2014-64d8b9e-dirty`(Brotli + Fallback, 307초, 오류 0·경고 16, 출력 17MB; `-dirty`는 미추적 `presentation/` 때문)를 GitHub Pages 루트·`/web/`와 Cloudflare 운영 Worker에 올렸다. Firebase 규칙은 바뀌지 않아 배포하지 않았다. 실제 휴대폰 홈 화면 추가·카카오톡 링크 미리보기는 아직 확인하지 않았다.
 - 2026-12-15: 불꽃 테마 피드백(`690a41f`, 튜토리얼·글꼴 정리 `667b247` 포함). 빌드 `cursordash-20261215-0623-690a41f-dirty`(Brotli + Fallback, 323초, 오류 0·경고 14, 출력 17MB; `-dirty`는 미추적 `presentation/` 때문)를 GitHub Pages 루트·`/web/`와 Cloudflare 운영 Worker에 올렸다. Firebase 규칙은 바뀌지 않아 배포하지 않았다.
