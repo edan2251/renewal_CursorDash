@@ -31,6 +31,7 @@ public sealed class DummyAds : CursorDashAdProvider
     private bool focused = true, paused;
     private Action<bool> onClose;
     private DummyAdView view;
+    private KnockBoxAdReel reel;
 
     private void OnEnable()
     {
@@ -74,6 +75,7 @@ public sealed class DummyAds : CursorDashAdProvider
         duration = remaining = Mathf.Max(0, kind == CursorDashAdKind.Rewarded ? rewardedSeconds : interstitialSeconds);
         segmentStart = Time.realtimeSinceStartupAsDouble;
         onClose = closed;
+        if (kind == CursorDashAdKind.Rewarded) (reel ??= new KnockBoxAdReel(transform)).Begin();
         displayed();
         return true;
     }
@@ -83,6 +85,7 @@ public sealed class DummyAds : CursorDashAdProvider
         var notify = onClose;
         onClose = null;
         currentAd = null;
+        reel?.Stop();
         if (isActiveAndEnabled) StartCoroutine(Load(currentKind));
         notify?.Invoke(earned);
     }
@@ -120,18 +123,24 @@ public sealed class DummyAds : CursorDashAdProvider
         Debug.Log($"비딩 100회 / 채움 {filled}% / 평균 eCPM ${(filled > 0 ? total / filled : 0):F2} / 예상 수익 ${total / 1000:F3} / 대기 {askSeconds:F2}초");
     }
 
+    private void Update()
+    {
+        if (currentAd != null && currentKind == CursorDashAdKind.Rewarded) reel?.Advance(Time.unscaledDeltaTime, focused && !paused);
+    }
+
     private void OnGUI()
     {
         if (currentAd == null) return;
-        if (view == null) view = new DummyAdView(CursorDashTypography.MediumFont);
+        if (view == null) view = new DummyAdView(CursorDashTypography.MediumFont, creativeArtwork);
         var safe = Screen.safeArea;
         double left = VisibleTimeLeft;
         bool rewarded = currentKind == CursorDashAdKind.Rewarded;
         if (view.Draw(new Rect(0, 0, Screen.width, Screen.height),
             new Rect(safe.xMin, Screen.height - safe.yMax, safe.width, safe.height),
-            creativeArtwork, currentAd.name, rewarded, duration, left))
+            rewarded ? reel : null, currentAd.name, rewarded, duration, left))
             Close(rewarded && left <= 0);
+        else if (view.PressedLink != null) CursorDashExternalLink.Open(view.PressedLink);
     }
 
-    private void OnDestroy() => view?.Dispose();
+    private void OnDestroy() { view?.Dispose(); reel?.Dispose(); }
 }
